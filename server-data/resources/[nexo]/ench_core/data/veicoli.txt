@@ -1,0 +1,24 @@
+# CATALOGO DEL CONCESSIONARIO (M2). Dopo una modifica: restarti ench_core o riavvia il server.
+# Una riga per veicolo, campi separati da |:
+#   modello | nome | marca | prezzo | categoria | tipo | colore1 | colore2
+# tipo: automobile (default), bike, boat, heli, plane, trailer, submarine, train.
+# colore1/colore2: indici colore GTA (0..159, facoltativi, default 0). Prezzo 0 = non in vendita.
+# EN: dealer catalogue: model | name | brand | price | category | type | color1 | color2. Price 0 = not for sale. Restart after a change.
+asea|Asea|Declasse|7500|berline|automobile|0|0
+blista|Blista|Dinka|10500|compatte|automobile|49|49
+issi2|Issi|Weeny|8000|compatte|automobile|12|12
+premier|Premier|Declasse|9500|berline|automobile|0|0
+tailgater|Tailgater|Obey|24000|berline|automobile|4|4
+baller2|Baller|Gallivanter|26000|suv|automobile|0|0
+dubsta|Dubsta|Benefactor|35000|suv|automobile|0|0
+granger|Granger|Declasse|28000|suv|automobile|0|0
+dominator|Dominator|Vapid|38000|muscle|automobile|0|0
+sabregt|Sabre Turbo|Declasse|18000|muscle|automobile|0|0
+sultan|Sultan|Karin|32000|sportive|automobile|0|0
+futo|Futo|Karin|13000|sportive|automobile|0|0
+kuruma|Kuruma|Karin|45000|sportive|automobile|0|0
+elegy2|Elegy RH8|Annis|60000|sportive|automobile|0|0
+zentorno|Zentorno|Pegassi|90000|super|automobile|0|0
+adder|Adder|Truffade|100000|super|automobile|0|0
+bati|Bati 801|Pegassi|12000|moto|bike|0|0
+akuma|Akuma|Dinka|10000|moto|bike|0|0

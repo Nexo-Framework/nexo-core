@@ -1,0 +1,5 @@
+# campo|Nome|spawn 1|spawn 2     (in gioco: F8, scrivi  pos  e copia la riga)
+# EN: field|Name|spawn 1|spawn 2     (field or campo; in game: F8, type  pos  and copy the line)
+campo|Pista di Sandy Shores|1700.0,3252.0,41.0,285|1745.0,3264.0,41.1,105
+campo|Grove Street|114.0,-1950.0,20.7,45|85.0,-1922.0,20.8,225
+campo|Legion Square|180.0,-960.0,30.1,330|205.0,-905.0,30.7,150

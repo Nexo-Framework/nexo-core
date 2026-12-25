@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Res>ench_core</Res><Side>Server</Side></PropertyGroup>
+  <Import Project="../../Side.props" />
+</Project>

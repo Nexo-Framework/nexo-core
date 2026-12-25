@@ -1,0 +1,23 @@
+# Solo nella radice: senza la "/" iniziale "server/" ignorerebbe anche src/*/Server/!
+/server/
+/backups/
+/server-data/secrets.cfg
+/server-data/cache/
+/server-data/db/
+/server-data/crashes/
+/server-data/logs/
+/server-data/.replxx_history
+**/bin/
+**/obj/
+**/node_modules/
+/test/out/
+*.tsbuildinfo
+/preview/
+/release/
+/.tools/
+# Dati dei giocatori scritti dal server: mai nel repository
+/server-data/resources/*/ench_core/data/backup-*.txt
+/server-data/resources/*/ench_core/data/note_giocatori.csv
+/video/out/
+/video/render/node_modules/
+/video/render/.remotion/

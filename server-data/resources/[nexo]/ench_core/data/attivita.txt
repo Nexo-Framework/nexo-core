@@ -1,0 +1,24 @@
+# Criminalità e attività (M8). Righe di cinque tipi:
+#   raccolta|id|nome|oggetto|quantita|cooldown_secondi|tetto_ora|x,y,z,dir
+#   stazione|id|tipo|nome|x,y,z,dir
+#   ricetta|id|stazione|nome|ingredienti(oggetto:quantita, ...)|risultato(oggetto:quantita)|secondi|costo
+#   mercato|id|nome|x,y,z,dir
+#   prezzo|oggetto|prezzo
+# Raccolta: cooldown per personaggio (5..3600 s) e tetto orario (quantita..1000 pezzi in un'ora, per personaggio).
+# Ricetta: secondi 1..300, costo in dollari (contanti poi banca). Il risultato si ottiene alla fine del tempo;
+# morendo, cambiando modalità o uscendo durante la preparazione ingredienti e costo vengono restituiti.
+# Furti e rapine non sono gestiti da NEXO (M8.4): restano a script esterni.
+# Coordinate di partenza: da verificare in gioco (M0) con pos.
+# EN: crime and activities. First column in Italian or in English (gather, station, recipe, market, price):
+#   gather|id|name|item|quantity|cooldown_seconds|hourly_cap|x,y,z,heading
+#   station|id|type|name|x,y,z,heading
+#   recipe|id|station|name|ingredients(item:quantity, ...)|result(item:quantity)|seconds|cost
+#   market|id|name|x,y,z,heading
+#   price|item|price
+raccolta|piantagione_nord|Piantagione Nord|canapa|3|45|15|1700.0,4800.0,42.0,0
+raccolta|piantagione_sud|Piantagione Sud|canapa|3|45|15|2187.0,3890.0,40.0,0
+stazione|laboratorio_rivera|laboratorio|Laboratorio Rivera|948.0,-1446.0,31.0,0
+stazione|laboratorio_porto|laboratorio|Laboratorio del porto|-1104.0,-1650.0,4.5,0
+ricetta|bustina|laboratorio|Bustina pronta|canapa:3|bustina:1|10|10
+mercato|mercatino|Mercato nero|1120.0,-1430.0,34.5,0
+prezzo|bustina|75

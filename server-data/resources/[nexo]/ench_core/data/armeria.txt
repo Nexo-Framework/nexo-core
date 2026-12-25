@@ -1,0 +1,14 @@
+# Armeria (M5.2): oggetto|prezzo_semi|prezzo_full
+# Valgono solo armi, munizioni e kit di riparazione definiti in src/Logic/Items.cs (i nomi sono quelli degli oggetti).
+# Prezzo 0 = non venduto in quella modalità. Righe sconosciute vengono segnalate in console e saltate.
+# Senza questo file l'armeria usa i prezzi predefiniti degli oggetti.
+# EN: gun shop: item|semi_price|full_price. Only weapons, ammo and repair kits. Price 0 = not sold. Unknown lines are reported in the console and skipped.
+knife|30|80
+bat|20|50
+pistol|400|1500
+ammo|15|30
+smg|1800|6000
+ammo_smg|20|45
+shotgun|1200|4000
+ammo_shotgun|18|40
+repairkit|30|80

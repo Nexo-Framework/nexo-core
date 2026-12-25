@@ -1,0 +1,31 @@
+# arrivo|x,y,z,direzione     dove si compare la prima volta     (in gioco: F8, scrivi  pos  e copia la riga)
+# ospedale|x,y,z,direzione   dove ci si risveglia
+# negozio|x,y,z              negozio generale (cibo, kit, zaini, ...)
+# deposito|x,y,z             deposito personale: lo stesso contenuto in tutti i punti (misure in server.cfg)
+# abbigliamento|x,y,z        negozio di abbigliamento (M5: capo o completo, con anteprima)
+# armeria|x,y,z              armeria (M5: armi, munizioni, kit di riparazione; prezzi in ench_core/data/armeria.txt)
+# EN: places of the city. First column in Italian or in English: arrival (first spawn), hospital, shop, storage, clothing, armory
+arrivo|195.2,-933.8,30.7,140
+ospedale|298.6,-584.5,43.3,70
+negozio|25.7,-1347.3,29.5
+negozio|-47.5,-1757.5,29.4
+negozio|-707.5,-914.3,19.2
+negozio|-1222.9,-907.0,12.3
+negozio|374.2,325.9,103.6
+negozio|1135.8,-982.3,46.4
+negozio|547.4,2671.7,42.2
+negozio|1961.5,3740.0,32.3
+negozio|-3038.9,585.9,7.9
+negozio|1729.2,6414.1,35.0
+deposito|149.9,-1040.4,29.4
+deposito|314.2,-278.8,54.2
+deposito|1175.1,2706.6,38.1
+deposito|-112.2,6469.3,31.6
+# Abbigliamento e armerie (M5): coordinate di partenza, da verificare in gioco con pos (M0).
+abbigliamento|-165.2,-304.9,39.7
+abbigliamento|-712.7,-153.5,37.4
+abbigliamento|72.3,-1391.7,29.4
+abbigliamento|-1208.1,-785.9,17.3
+armeria|-662.0,-935.3,21.8
+armeria|1692.6,3760.5,34.7
+armeria|-1314.1,-212.7,46.4

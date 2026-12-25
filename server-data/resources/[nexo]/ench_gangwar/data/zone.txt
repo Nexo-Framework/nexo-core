@@ -1,0 +1,8 @@
+# base|Nome squadra|spawn     (due righe, una per squadra)
+# zona|Nome|centro|raggio     (in gioco: F8, scrivi  pos  e copia la riga)
+# EN: base|Team name|spawn (two lines, one per team)   zone|Name|center|radius (zone or zona)
+base|Viola|-14.0,-1441.0,31.1,180
+base|Verdi|1138.0,-985.0,46.1,280
+zona|Grove Street|105.0,-1941.0,20.8|45
+zona|Legion Square|195.0,-934.0,30.7|45
+zona|Mirror Park|1060.0,-690.0,57.6|45

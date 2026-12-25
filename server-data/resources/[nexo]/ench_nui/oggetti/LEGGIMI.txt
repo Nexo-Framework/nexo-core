@@ -1,0 +1,3 @@
+Metti qui le immagini (.png) degli oggetti aggiunti da altri script, con lo stesso nome dell'oggetto: lockpick.png, radio.png. Senza immagine si vede un'icona.
+
+EN: put here the images (.png) of items added by other scripts, named like the item: lockpick.png, radio.png. Without an image an icon is shown.

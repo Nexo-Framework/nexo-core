@@ -1,0 +1,8 @@
+# modalita|x,y,z,direzione|larghezza in metri|altezza da terra in metri
+# Si piazzano anche in gioco, da admin: mettiti dove vuoi guardarlo e scrivi in chat  /schermo 9  (larghezza). /schermo via  toglie il piu' vicino.
+# EN: mode|x,y,z,heading|width in meters|height from the ground in meters. Admins can place them in game:  /screen 9  (width),  /screen remove  deletes the nearest.
+lobby|-1030.1,-2726.1,20.2,147|9|2.5
+arena|100,-1935,20.8,45|9|6
+arena|195,-934,30.7,230|9|6
+arena|1735,3265,41.1,20|9|6
+drift|-1297.5,-3025.7,13.9,150|14|3

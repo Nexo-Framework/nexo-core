@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* Inter variabile, solo latino + latino esteso (italiano): ~130 KB locali, nessuna richiesta a internet. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+
+/* La NUI e' un overlay: sfondo sempre trasparente, nessuna selezione testo accidentale. */
+html, body, #root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fuori da FiveM (npm run dev): sfondo finto per valutare vetro e contrasti. */
+body.nui-browser {
+  background:
+    radial-gradient(ellipse at 20% 15%, #4b5d7a 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 80%, #6b4a3a 0%, transparent 50%),
+    linear-gradient(160deg, #2a3442, #12161c) !important;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+@layer components {
+  /* Pannello in vetro: bordo sottile, luce dall'alto, ombra profonda. */
+  /* Versione leggera per PC lenti: nessuna sfocatura, sfondo piu' pieno. */
+  .glass {
+        position: relative;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.97));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  /* Riflesso sul bordo superiore. */
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0 12% auto 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    pointer-events: none;
+  }
+  /* Vetro "leggero" per gli elementi sempre a schermo (HUD): niente backdrop-filter = costo GPU minimo. */
+  .glass-lite {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(2, 6, 23, 0.78));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Entrata dei menu: solo opacity/transform (compositor GPU). */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.menu-enter { animation: menu-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Barre HUD: anima solo scaleX, mai width. */
+.hud-bar { transform-origin: left center; transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hud-fast { transition-duration: 60ms; transition-timing-function: linear; }
+
+/* Micro-animazioni HUD (attivate dal codice aggiungendo la classe, una sola volta). */
+@keyframes hud-hit {
+  0% { filter: brightness(2.2); transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+  100% { filter: none; transform: none; }
+}
+.hud-hit { animation: hud-hit 380ms ease-out; }
+
+@keyframes hud-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.hud-bump { animation: hud-bump 320ms ease-out; }
+
+/* Salute critica: pulsazione solo opacity. Attiva SOLO sotto soglia. */
+@keyframes hud-critical {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.hud-critical { animation: hud-critical 900ms ease-in-out infinite; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.slide-in { animation: slide-in 160ms ease-out both; }
+
+/* Riga admin: azioni rapide che compaiono all'hover. */
+.row-actions { opacity: 0; transform: translateX(4px); transition: opacity 120ms, transform 120ms; }
+.group:hover .row-actions { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-enter, .hud-hit, .hud-bump, .hud-critical { animation: none; }
+  .hud-bar { transition: none; }
+}
+
+/* Cursori del creatore. */
+.slider { appearance: none; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); cursor: pointer; }
+.slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #34d399; border: 2px solid #020617; }
+.slider:focus-visible { outline: 2px solid #34d399; outline-offset: 6px; }
+/* Solo anteprima: lascia posto alla barra delle schermate. */
+.nui-browser .creator { top: 64px; }

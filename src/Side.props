@@ -1,0 +1,19 @@
+<Project>
+  <!-- Comune a tutti i progetti: Res = risorsa, Side = Client|Server (impostati dal .csproj). -->
+  <PropertyGroup>
+    <!-- FiveM carica solo le assembly che finiscono in .net.dll -->
+    <AssemblyName>$(Res).$(Side).net</AssemblyName>
+    <RootNamespace>Nexo</RootNamespace>
+    <OutputPath>$(MSBuildThisFileDirectory)../server-data/resources/[nexo]/$(Res)/dist/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <!-- Logic = regole pure, senza una sola chiamata a FiveM: le stesse su Legacy ed Enhanced (test/logic le prova su .NET 10). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Logic/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Server/*.cs" Condition="'$(Side)' == 'Server'" />
+    <!-- 1.0.26803: ultima API pubblicata prima del salto a 1.0.38784. Il gioco fornisce la sua copia a runtime. -->
+    <PackageReference Include="CitizenFX.Core.$(Side)" Version="1.0.26803" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+# GARAGE, SEQUESTRI E CONCESSIONARI (M2). Dopo una modifica riavvia il server.
+# Una riga per punto, campi separati da |. L'id e' unico in tutto il file: un garage e un sequestro non possono avere lo stesso.
+# Formato:
+#   tipo | id | nome | x,y,z,direzione | valore
+#   garage          valore = posti totali (1..50)
+#   sequestro       valore = costo di uscita per quell'area (0..1.000.000)
+#   concessionario  valore ignorato (solo punto sulla mappa e riferimento)
+# In gioco: F8, scrivi pos, copia la riga.
+# EN: garages, impounds and dealers. type | id | name | x,y,z,heading | value. Ids are unique in the whole file.
+#   garage = total slots (1..50), impound (sequestro) = exit fee, dealer (concessionario) = value not used. In game: F8, type pos, copy the line.
+garage|centro|Garage Centro|215.9,-810.0,30.7,160|6
+garage|aeroporto|Garage Aeroporto|-1040.0,-2730.0,20.2,330|4
+garage|porto|Garage Porto|-300.0,-1360.0,40.0,90|6
+sequestro|comunale|Deposito Comunale|409.0,-1622.0,29.3,230|50
+sequestro|deposito_aeroporto|Deposito Aeroporto|-1010.0,-2710.0,20.2,30|50
+concessionario|pdm|Concessionario Premium|-56.0,-1096.0,26.4,115|0

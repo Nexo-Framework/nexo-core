@@ -1,0 +1,38 @@
+# Quanto tengono baule e cruscotto. Dopo una modifica riavvia il server.
+# modello | posti | kg | posti del cruscotto | kg del cruscotto        (0 posti = non c'e')
+# Senza una riga sua, un'auto usa quella del suo tipo: automobile, bike, boat, heli, plane, trailer, submarine, train.
+# EN: trunk and glovebox size. model | slots | kg | glovebox slots | glovebox kg   (0 slots = none). Restart the server after a change.
+# A car without its own line uses the one of its type.
+automobile | 30 | 80 | 5 | 5
+bike | 0 | 0 | 2 | 3
+boat | 20 | 80 | 5 | 5
+heli | 15 | 60 | 5 | 5
+plane | 20 | 100 | 5 | 5
+trailer | 80 | 1000 | 0 | 0
+submarine | 5 | 20 | 0 | 0
+train | 0 | 0 | 0 | 0
+
+# Furgoni e camion
+boxville2 | 60 | 400 | 5 | 5
+burrito3 | 50 | 300 | 5 | 5
+speedo | 50 | 300 | 5 | 5
+rumpo | 50 | 300 | 5 | 5
+youga | 45 | 250 | 5 | 5
+mule | 80 | 800 | 5 | 5
+benson | 80 | 800 | 5 | 5
+pounder | 100 | 1200 | 5 | 5
+trash | 40 | 300 | 5 | 5
+flatbed | 0 | 0 | 5 | 5
+
+# Fuoristrada e pick-up
+baller2 | 40 | 120 | 5 | 5
+dubsta | 40 | 120 | 5 | 5
+granger | 45 | 140 | 5 | 5
+bison | 40 | 200 | 5 | 5
+sandking | 40 | 200 | 5 | 5
+
+# Sportive
+adder | 10 | 25 | 5 | 5
+zentorno | 10 | 25 | 5 | 5
+t20 | 10 | 25 | 5 | 5
+infernus | 10 | 25 | 5 | 5

@@ -1,0 +1,150 @@
+# NEXO - FiveM Legacy
+
+Versione per FiveM normale (Legacy), separata da quella Enhanced. Non serve compilare e non serve MariaDB. Per usare script fatti per ESX, QBCore o Qbox: [COMPATIBILITA.md](COMPATIBILITA.md).
+
+## Cosa serve per la beta (chi apre il server)
+
+| Cosa | Dove / note |
+|---|---|
+| Windows 10 o 11 a 64 bit | PowerShell è già incluso, non serve installare altro |
+| GTA V **Legacy** + client **FiveM Legacy** (non Enhanced) | per giocare; il collegamento sul Desktop ti fa collegare da solo |
+| Server FiveM Legacy (`server.7z`) | non è incluso nella beta: scaricalo da https://docs.fivem.net/docs/server-download/ scegliendo **FiveM/RedM** (non Enhanced), **Windows**, **Recommended**, e scompattalo tutto dentro `server\` (deve esistere `server\FXServer.exe`) |
+| Una chiave Cfx.re gratuita | creala su https://portal.cfx.re (nuova, non quella di Enhanced) e mettila in `server-data\secrets.cfg` |
+
+Non servono .NET SDK, Node, Python, MariaDB, Visual Studio né compilare: i file già compilati sono nella cartella. MariaDB serve solo se accendi gli script ESX/QBCore/Qbox (`compat.cfg`, vedi [COMPATIBILITA.md](COMPATIBILITA.md)).
+
+## Prima volta sul portatile
+
+1. Scompatta questa cartella, per esempio in `C:\nexo_legacy` (non dentro OneDrive).
+2. Scarica il server da https://docs.fivem.net/docs/server-download/ scegliendo **FiveM/RedM** (non Enhanced), **Windows**, **Recommended** (`server.7z`, build 38435 il 24/12) e scompatta tutto dentro `server\`: deve esistere `server\FXServer.exe`.
+3. Crea una chiave gratuita nuova su https://portal.cfx.re.
+4. Doppio clic su **`prepara_server.bat`** (facoltativo: lo fa anche `avvia_server.bat`): controlla cosa manca e crea sul Desktop i due collegamenti con l'icona NEXO: **Avvia server NEXO** e **NEXO Legacy - FiveM**. Se il client FiveM non è ancora installato, il collegamento FiveM compare al primo avvio dopo l'installazione.
+5. Doppio clic su **`avvia_server.bat`** (o su **Avvia server NEXO**): la prima volta crea `server-data\secrets.cfg` e lo apre nel Blocco note. Metti la chiave tra le virgolette, salva, chiudi e rilancia. Se la chiave è ancora `METTI_QUI_LA_CHIAVE`, il file viene riaperto. A ogni avvio fa il backup in `backups\` e rifà i collegamenti sul Desktop.
+6. Per giocare: doppio clic su **NEXO Legacy - FiveM** (apre FiveM e si collega a `fivem://connect/127.0.0.1:30120`) oppure in FiveM premi `F8` e scrivi `connect 127.0.0.1`.
+7. Per diventare admin: nella console del server compare la tua license quando entri. Mettila in `secrets.cfg` come spiegato nel file e riavvia. Da F10, oltre a giocatori, ban, segnalazioni e accessi, trovi **Permessi** (dai a qualsiasi giocatore online tutto come te oppure solo alcuni permessi: teletrasporto, noclip, giocatori, soldi, ban, risorse, server), **Risorse** (avvia, ferma o riavvia le risorse), **Comandi** (moduli con elenchi, menu a tendina e pulsanti per tutti i comandi del server e della chat: soldi, oggetti, lavori, ban, `/skin`, `/report`, `/soccorso`, `/auto`, maxischermi, risorse e altro) e **Server** (meteo e punti di spawn di ogni modalità). In alto ci sono **Vai al segnaposto** (metti un segnaposto sulla mappa con ESC > Mappa, tasto destro, poi premi il pulsante o scrivi `/tp` in chat), **Torna indietro** (`/back` o `/torna`) e **Noclip** (`/noclip`).
+8. Chi può entrare (Steam, Discord, ruolo, lista approvati) e l'anti-cheat si scelgono in `server-data\sicurezza.cfg`: ogni voce è spiegata lì. Di fabbrica entra chiunque e l'anti-cheat avvisa soltanto.
+
+## Primo ingresso
+
+Schermata di caricamento NEXO, poi la stanza dei personaggi: la prima volta si apre subito il creatore, dopo scegli tra i tuoi personaggi (fino a 3). Soldi, statistiche, oggetti e aspetto appartengono al personaggio. Dal telefono, nella lobby, puoi modificare l'aspetto o cambiare personaggio; in chat (T), nella lobby, `/skin` riapre la creazione completa del personaggio (nome, cognome, corpo e aspetto) e salva sullo stesso tenendo soldi, oggetti e progressi.
+
+Se la stanza dei personaggi è nel posto sbagliato, correggi `ench_studio` in `server.cfg` (x,y,z,direzione). Altezza e corporatura non ci sono: su Enhanced bloccavano il personaggio.
+
+## Tasti
+
+| Tasto | Cosa fa |
+|---|---|
+| F5 | scelta modalità; la scheda "In arrivo" è fatta in Svelte (`web/src/modules/modes/ComingSoon.svelte`) |
+| F4 | Full RP e Semi RP, pagina a parte |
+| K | nell'RP: baule dell'auto, stando dietro |
+| E | nell'RP: negozi, depositi, centro impiego, sedi e compiti di lavoro |
+| F3 | telefono: banca, statistiche, classifiche, negozio (lobby e Drift), noleggio auto (RP), impostazioni |
+| TAB o F2 | inventario (lobby, Drift e RP); in auto, nell'RP, si apre anche il cruscotto |
+| da 1 a 5 | in lobby, Drift e RP usa l'oggetto in quel posto dell'inventario |
+| T | chat; TAB cambia canale (vicino, tutti, lavoro) |
+| ESC o P | menu pausa: personaggio, mappa, tasti, regolamento, opzioni |
+| F7 | mostra o nasconde l'HUD |
+| F10 | pannello admin (giocatori, ban, segnalazioni, accessi, permessi, risorse, comandi, server: meteo e spawn; strumenti teletrasporto, Torna indietro e noclip) |
+| Backspace | rimette l'auto alla partenza (solo Drift) |
+| numeri, rotellina | cambio arma nelle modalità |
+
+In chat (T): `/auto elegy2` cambia auto nel Drift; nella lobby `/skin` rifà il personaggio dalla creazione (tenendo soldi e oggetti). In F8: `pos` stampa la posizione.
+Nella console del server: `stato`, `salva`, `soldi <id> <importo>`, `dai <id> <oggetto> [quantità]`. `xp <id> <punti>` dà esperienza, `lavoro <id> <lavoro> [grado]` assegna un lavoro. Gli oggetti sono water, bread, apple, medkit, phone, backpack, knife, bat, pistol, ammo, repairkit; si danno anche da F10.
+Un personaggio eliminato resta nell'archivio con la chiave `deleted:char:<license>:<posto>` finché non ne elimini un altro nello stesso posto.
+
+## Moduli
+
+Ogni modalità è una risorsa. Per spegnerla metti `#` davanti alla sua riga in `server-data\server.cfg`, oppure nella console `stop ench_drift`: chi c'è dentro torna nella lobby.
+
+| Risorsa | Modalità | Dati da modificare |
+|---|---|---|
+| ench_loading | schermata di caricamento, in Svelte | `web/loading/Loading.svelte` |
+| ench_core | ingresso, personaggi, inventario, soldi, comparse, morti, premi | `server.cfg` |
+| ench_nui | interfaccia | `web/` |
+| ench_arena | Arena PvP, 25 eliminazioni o 10 minuti | `data/arene.txt` |
+| ench_gungame | Gungame, 15 livelli | `data/arene.txt` |
+| ench_duel | Duello, primo a 3 round | `data/campi.txt` |
+| ench_drift | Drift | `data/partenze.txt` |
+| ench_gangwar | Gang War, due squadre e tre zone | `data/zone.txt` |
+| ench_jobs | lavori dell'RP: corriere, netturbino, tassista, meccanico, medico, polizia | `config/lavori.cfg` |
+| ench_bridge, es_extended, qb-core, qbx_core | script e inventari di altri, spenti di serie | `compat.cfg`, `ench_bridge/dati/` |
+| esempio_nexo (`[esempio]`) | risorsa di esempio commentata in `server.cfg`: usa export, `nexo:playerLoaded`, `RegisterPhoneApp` e la RPC esterna `esempio:scheda` senza toccare `src/` | `[esempio]/esempio_nexo/README.md`; guide in `docs/templates/` |
+| ench_rp | Full RP e Semi RP | `data/citta.txt`; regole in `src/ench_rp/Server/RpModes.cs`, prezzi in `src/Logic/Items.cs` |
+
+I punti di comparsa si correggono senza compilare: vai nel posto giusto, F8, `pos`, copia la riga nel file e nella console scrivi `restart ench_arena`.
+
+## Lavori
+
+Ci si fa assumere al centro impiego (icona sulla mappa), poi si va in sede e si preme E. Il medico e la polizia si assumono solo su invito: per averne uno, `lavoro <id> medico 2` oppure `lavoro <id> police 0`. Paghe, gradi, sedi e tappe stanno in `ench_jobs/config/lavori.cfg`. Nell'RP il telefono ha le app Polizia (arresto in cella con timer, multa, scarcerazione anticipata per i gradi superiori) e Soccorso (chiama i medici in turno, come `/soccorso` in chat). Regolamento e link Discord del menu pausa: `ench_nui/data/pausa.json`. Come usare NEXO da altri script e come passare a Enhanced: [FRAMEWORK.md](FRAMEWORK.md).
+
+## Abbigliamento e armerie
+
+Nell'RP sulla mappa trovi i negozi di abbigliamento e le armerie (blip e marker, tasto E come i negozi). Dal negozio di abbigliamento provi dal vivo vestiti e accessori e compri il singolo capo o il completo; il vestito resta al personaggio. In armeria compri armi, munizioni e kit di riparazione; con `ench_gun_license "polizia"` in `server.cfg` le armi le comprano solo i poliziotti. Prezzi in `ench_core/data/armeria.txt` e `ench_core/data/abbigliamento.txt`, punti in `ench_rp/data/citta.txt`. Fuori dall'RP il negozio del telefono resta come prima.
+
+## Telefono: messaggi, rubrica, notifiche
+
+Nel telefono (F3) hai le app **Messaggi**, **Rubrica** e **Notifiche** con i pallini dei non letti. Il tuo numero è il codice del personaggio (lo leggi in Messaggi o Rubrica): scrivendo a quel numero il messaggio arriva anche se sei offline e lo trovi al rientro. In Rubrica salvi i contatti con un nome tuo; in Notifiche trovi messaggi, fatture, stipendi, sequestri e avvisi della casa. "Chiama" manda solo uno squillo al telefono del destinatario: per parlare serve una risorsa voce esterna (es. `pma-voice`), NEXO la voce non la gestisce.
+
+## Case
+
+Nell'RP sulla mappa trovi le porte delle case (blip e marker, tasto E apre il pannello Casa; lo stesso contenuto è nell'app Casa del telefono). Puoi affittare una casa a periodi (rinnovabili) o comprarla: una casa per personaggio. Alla porta della tua casa entri in un interno tutto tuo, apri l'armadio (deposito della casa) ed esci quando vuoi. Se l'affitto scade perdi la casa ma l'armadio resta al suo posto. Case, prezzi e giorni in `ench_core/data/case.txt`; posti e kg dell'armadio in `server.cfg`.
+
+## Attività e mercato nero
+
+Nell'RP sulla mappa trovi i punti di **raccolta** (piantagioni di canapa), le **stazioni** (laboratori) e il **mercato nero** (blip e tasto E come gli altri punti). Alla piantagione raccogli canapa con un'attesa tra una raccolta e l'altra e un tetto massimo all'ora; al laboratorio prepari la bustina con canapa e un piccolo costo, aspettando che finisca (se muori o cambi modalità ti tornano ingredienti e soldi); al mercato nero vendi quello che hai prodotto e vieni pagato in contanti. Punti, ricette, tempi e prezzi stanno in `ench_core/data/attivita.txt`.
+
+## Scrivere una risorsa propria
+
+NEXO si usa anche da fuori, senza toccare i suoi sorgenti: [FRAMEWORK.md](FRAMEWORK.md) elenca export, avvisi `nexo:*`, State Bag e RPC; in `docs/templates/` ci sono le guide brevi per una risorsa esterna (`NUOVO_SISTEMA.md`), un'app del telefono (`NUOVA_APP.md`), un lavoro (`NUOVO_LAVORO.md`) e una modalità PvP (`NUOVA_MODALITA.md`). Esempio completo e commentato: `server-data/resources/[esempio]/esempio_nexo/`, spento di serie in `server-data/server.cfg` (togli il `#` davanti a `ensure esempio_nexo` per provarlo). Per gli script ESX/QBCore/Qbox e gli inventari esterni vedi [COMPATIBILITA.md](COMPATIBILITA.md).
+
+## Depositi, bauli e usura
+
+- **Deposito personale:** quattro punti sulla mappa, stesso contenuto in tutti, 40 posti e 100 kg. Punti in `ench_rp/data/citta.txt`, misure in `server.cfg`.
+- **Deposito di lavoro:** comune ai colleghi, dal menu dei lavori in sede. Misure e grado minimo nella riga `deposito` di `lavori.cfg`.
+- **Baule e cruscotto:** misure per modello in `ench_core/data/bauli.txt`. Si salvano con la targa per le auto create da un garage o concessionario. Noleggi, mezzi di lavoro e traffico sono provvisori: il contenuto sparisce con l'auto. Un'auto chiusa a chiave non si apre.
+- Il telefono resta sempre con te. Depositi e bauli sono compresi nella copia di sicurezza in `ench_core/data`.
+- **Usura:** un colpo a segno consuma il coltello dell'1% e la mazza dello 0,5%, ogni caricatore consuma la pistola del 2%. A zero l'arma non si impugna più finché non usi un kit di riparazione. `set ench_wear 0` la spegne, `2` la raddoppia.
+
+## Esperienza
+
+Dal livello 1 al 2 servono 500 punti, poi 250 in più a ogni livello (livello 10 = 13.500, livello 50 = 318.500, massimo 100). A ogni livello il premio è 10 $ per il numero del livello.
+
+| Cosa | Punti |
+|---|---|
+| Eliminazione | 100 (20 se è la stessa persona entro 5 minuti) |
+| Vittoria in Arena o Gungame | 500 |
+| Duello vinto | 300 |
+| Gang War vinta | 400, più 150 per ogni zona presa |
+| Drift | 1 ogni 100 punti, massimo 60 per derapata |
+| RP | 50 ogni 10 minuti, 15 per ogni compito di lavoro |
+
+Eliminazione e premio si cambiano in `server.cfg` (`ench_xp_kill`, `ench_xp_kill_repeat`, `ench_level_pay`). Fame e sete scendono in lobby, Drift e RP, mai nelle partite: `ench_food_minutes` e `ench_water_minutes` dicono in quanti minuti si svuotano.
+
+## Maxischermi
+
+Un admin si mette dove starà chi legge, guarda il punto giusto e scrive in F8 `schermo 8` (8 = metri di larghezza); lo schermo compare davanti, girato verso di lui. `schermo via` toglie il più vicino. Nella lobby mostra le statistiche del personaggio e i migliori, al Drift il record e chi è in pista, in Arena la partita. Ogni giocatore li può spegnere da F3 > Impostazioni; per tutti: `setr ench_screens 0`.
+
+## Se il PC fatica
+
+- F3 > Impostazioni: spegni icone animate, animazioni grandi o maxischermi.
+- Logo 3D del caricamento: metti `false` in `ench_loading\ui\config.js`.
+
+- In FiveM: risoluzione più bassa, texture su Normale, ombre e riflessi al minimo.
+- `setr ench_hud_ms 100` in `server.cfg`.
+- Traffico e passanti sono già spenti.
+
+## Aggiungere un oggetto
+
+Due righe: peso ed effetto in `src/Logic/Items.cs`, nome, icona e descrizione in `web/src/lib/items.ts`. Poi `build.ps1` (Windows) o `build.sh` (Linux). Le icone animate sono in `web/rive/build.mjs` (`node rive/build.mjs` rifà il file .riv).
+
+## Regole di sicurezza nel codice
+
+- Soldi, premi, oggetti, personaggi, modalità e auto li decide il server.
+- Gli eventi interni tra risorse portano un token segreto (`src/Shared/Server/Token.cs`), perché nel C# di Legacy un client potrebbe chiamarli.
+- Gli eventi si registrano solo con `On.Event`, `OnServer.Net` e `OnServer.Local`: il runtime di Legacy cancella per sempre un gestore che lancia un'eccezione.
+- La vittima dichiara chi l'ha uccisa: il server controlla che sia nella stessa partita e a distanza credibile.
+
+## Differenze da Enhanced
+
+C# su Mono (.NET Framework 4.5.2) invece di .NET 10, JSON scritto da noi al posto di System.Text.Json, NUI senza sfocature né Framer Motion, dati nel KVP di FiveM invece di MariaDB.
+Prove della logica del server: `test.ps1` (Windows) o `test/run.sh` (Linux); dettagli in `docs/TESTING.md`.
