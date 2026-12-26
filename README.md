@@ -4,7 +4,7 @@
 
 Framework gratuito e aperto per server **FiveM Legacy**, scritto da zero in C#. *English below.*
 
-**Versione 0.1.0-beta.1: è una beta.** Le prove automatiche passano, ma molte funzioni sono ancora da provare in gioco con più persone. Prima di usarla per un server vero, provala sul tuo computer.
+**Versione 0.1.1-beta.1: è una beta.** Le prove automatiche passano, ma molte funzioni sono ancora da provare in gioco con più persone. Prima di usarla per un server vero, provala sul tuo computer.
 
 - Full RP e Semi RP: lavori, economia, veicoli, case, telefono, polizia, medici, negozi
 - Arena, Gungame, Duello, Drift e Gang War
@@ -30,16 +30,30 @@ Servono un PC Windows, GTA V Legacy, [FiveM](https://fivem.net) e una chiave gra
 4. Incolla la tua chiave quando la chiede e avvia la ricetta.
 5. Apri FiveM, premi F8 e scrivi `connect 127.0.0.1`.
 
-## Installazione a mano
+## Installazione con doppio clic
 
-1. Su questa pagina premi **Code > Download ZIP** e scompatta, per esempio in `C:\nexo`.
-2. Scarica il server FiveM come al punto 1 qui sopra e scompattalo dentro la cartella `server`: deve esistere `server\FXServer.exe`.
-3. Doppio clic su `avvia_server.bat`. La prima volta apre un file: metti la tua chiave tra le virgolette, salva, chiudi e rilancia.
-4. Apri FiveM, premi F8 e scrivi `connect 127.0.0.1`.
+1. Su questa pagina premi **Code > Download ZIP**. Poi **estrai lo ZIP prima di aprire qualsiasi file**: clic destro, **Estrai tutto**, per esempio in `C:\nexo`. Non avviare niente da dentro lo ZIP. Apri la cartella estratta `nexo-core-main`.
+2. Doppio clic su `avvia_server.bat` e segui la finestra. La prima volta:
+   - premi Invio e scarica da solo il server FiveM dal sito ufficiale di Cfx.re (45 MB);
+   - ti guida a creare la chiave gratuita: si apre il sito, premi **Copy Key**, torna nella finestra e premi Invio.
+3. Lascia aperta la finestra del server e apri **NEXO Legacy - FiveM** sul Desktop: avvia FiveM ed entra nel server. In alternativa apri FiveM, premi F8 e scrivi `connect 127.0.0.1`.
+
+### Icone sul Desktop
+
+Per crearle apri una volta `avvia_server.bat`: non serve altro.
+
+- **Avvia server NEXO** avvia il server.
+- **NEXO Legacy - FiveM** apre FiveM ed entra nel server. Compare solo se FiveM è installato: se lo installi dopo, riapri `avvia_server.bat`.
+
+Se sposti la cartella o cancelli le icone, riapri `avvia_server.bat` e tornano a posto.
+
+### Chiave e server
+
+Per cambiare la chiave apri `cambia_chiave.bat`. Se il download automatico non riesce, scarica il server come al punto 1 di txAdmin, crea una cartella `server` accanto ad `avvia_server.bat` ed estrai tutto lì: deve esistere `server\FXServer.exe`.
 
 ## Con un agente IA
 
-Dai al tuo agente la cartella del progetto e scrivi: «Leggi AGENTS.md e aiutami ad avviare il mio server». La chiave mettila tu nel file: non incollarla in chat.
+Dai al tuo agente la cartella del progetto e scrivi: «Leggi AGENTS.md e aiutami ad avviare il mio server». La chiave mettila tu nella finestra del server: non incollarla in chat.
 
 ## Chi può entrare
 
@@ -57,7 +71,7 @@ NEXO non è affiliato a Rockstar Games, Take-Two o Cfx.re.
 
 Free and open framework for **FiveM Legacy** servers, written from scratch in C#.
 
-**Version 0.1.0-beta.1 is a beta.** Automated tests pass, but many features still need in-game testing with several players. Try it on your own computer before running a real server.
+**Version 0.1.1-beta.1 is a beta.** Automated tests pass, but many features still need in-game testing with several players. Try it on your own computer before running a real server.
 
 - Full RP and Semi RP: jobs, economy, vehicles, houses, phone, police, medics, shops
 - Arena, Gungame, Duel, Drift and Gang War
@@ -82,16 +96,31 @@ You need a Windows PC, GTA V Legacy, [FiveM](https://fivem.net) and a free key f
 5. For English, set `setr ench_lang "en"` in `server.cfg` and restart.
 6. Open FiveM, press F8 and type `connect 127.0.0.1`.
 
-## Manual install
+## Double-click install
 
-1. On this page press **Code > Download ZIP** and extract it, for example to `C:\nexo`.
-2. Download the FiveM server as above and extract it into the `server` folder: `server\FXServer.exe` must exist.
-3. Double-click `avvia_server.bat`. The first time it opens a file: put your key between the quotes, save, close and run it again.
-4. Open FiveM, press F8 and type `connect 127.0.0.1`.
+1. On this page press **Code > Download ZIP**. Then **extract the ZIP before opening any file**: right-click, **Extract All**, for example to `C:\nexo`. Don't start anything from inside the ZIP. Open the extracted `nexo-core-main` folder.
+2. For English, set `setr ench_lang "en"` in `server-data\server.cfg`.
+3. Double-click `avvia_server.bat` and follow the window. The first time:
+   - press Enter and it downloads the FiveM server from the official Cfx.re website (45 MB);
+   - it helps you create the free key: the website opens, press **Copy Key**, come back to the window and press Enter.
+4. Keep the server window open and open **NEXO Legacy - FiveM** on the Desktop: it starts FiveM and joins the server. Or open FiveM, press F8 and type `connect 127.0.0.1`.
+
+### Desktop icons
+
+To create them, open `avvia_server.bat` once: nothing else is needed.
+
+- **Start NEXO server** (**Avvia server NEXO** in Italian) starts the server.
+- **NEXO Legacy - FiveM** opens FiveM and joins the server. It appears only if FiveM is installed: if you install it later, open `avvia_server.bat` again.
+
+If you move the folder or delete the icons, open `avvia_server.bat` again and they are fixed.
+
+### Key and server
+
+To change the key open `cambia_chiave.bat`. If the automatic download fails, get the server as in step 1 of txAdmin, create a `server` folder next to `avvia_server.bat` and extract everything there: `server\FXServer.exe` must exist.
 
 ## With an AI agent
 
-Give your agent the project folder and write: "Read AGENTS.md and help me start my server". Put the key in the file yourself: do not paste it in the chat.
+Give your agent the project folder and write: "Read AGENTS.md and help me start my server". Put the key in the server window yourself: do not paste it in the chat.
 
 ## Who can join
 

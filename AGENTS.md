@@ -15,9 +15,9 @@ EN: you are helping someone who downloaded NEXO Core, a FiveM Legacy server fram
 ## Avviare il server la prima volta (Windows)
 
 1. Controlla che ci siano Windows 10 o 11, GTA V Legacy e FiveM (non Enhanced).
-2. Se manca `server/FXServer.exe`: scarica **FiveM/RedM, Windows, Recommended** dalla pagina ufficiale e scompatta tutto in `server/`. Build minima: `$minFxVersion` in `txadmin/recipe.yaml`.
-3. Copia `server-data/secrets.cfg.example` in `server-data/secrets.cfg`. Chiedi alla persona di creare una chiave gratuita su https://portal.cfx.re e di scriverla lei al posto di `METTI_QUI_LA_CHIAVE`.
-4. Avvia `avvia_server.bat` in una finestra che resti aperta. Con l'input chiuso il server si spegne da solo: non è un errore.
+2. Se manca `server/FXServer.exe`, `avvia_server.bat` lo scarica da solo dalla pagina ufficiale (`scarica_server.ps1`). A mano: scarica **FiveM/RedM, Windows, Recommended** e scompatta tutto in `server/`. Build minima: `$minFxVersion` in `txadmin/recipe.yaml`. Non mettere mai FXServer nel repository: le condizioni di Cfx.re non danno il permesso di ridistribuirlo.
+3. Chiedi alla persona di aprire lei `avvia_server.bat` con un doppio clic: la prima volta la finestra la guida a creare la chiave gratuita e la salva in `server-data/secrets.cfg`. Per cambiarla c'è `cambia_chiave.bat`.
+4. Dagli avvii successivi puoi lanciare tu `avvia_server.bat`, in una finestra che resti aperta. Con l'input chiuso il server si spegne da solo: non è un errore.
 5. Nella console devono comparire le risorse `ench_*` avviate e `[ench_jobs] lavori pronti`. Non servono database, .NET o Node.
 6. La persona apre FiveM, preme F8 e scrive `connect 127.0.0.1`.
 7. Per diventare admin: quando entra, la console mostra la sua licenza. In `secrets.cfg` va aggiunta la riga `add_principal identifier.license:LICENZA group.admin`, poi si riavvia. In gioco F10 apre il pannello.
