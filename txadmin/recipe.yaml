@@ -1,45 +1,45 @@
-# NEXO Legacy - ricetta txAdmin
+# NEXO Core Legacy - ricetta txAdmin
 # Indirizzi e tag seguono VERSION: si aggiornano a ogni nuova release.
 # Dettagli e checklist: docs/RELEASE.md nel repository.
 #
-# EN: NEXO Legacy txAdmin recipe. URLs and tag follow VERSION.
+# EN: NEXO Core Legacy txAdmin recipe. URLs and tag follow VERSION.
 # See docs/RELEASE.md in the repository.
 
 $engine: 3
 $minFxVersion: 38435
 $onesync: on
 
-name: NEXO Legacy
-version: 0.1.0-beta.1
+name: NEXO Core Legacy
+version: 0.2.0-beta.1
 author: NEXO
 description: "Server FiveM Legacy completo: Full RP e Semi RP, lavori, economia, veicoli, case, telefono, modalita PvP, pannello admin F10 e permessi staff. Nessun database richiesto."
 
 tasks:
-  # 1. Release pulita creata da prepara_release.ps1 (solo resources e configurazioni, senza segreti).
-  #    Va allegata a una GitHub Release con tag v0.1.0-beta.1 e nome file NEXO-0.1.0-beta.1.zip.
+  # 1. Archivio che GitHub crea da solo dal tag v0.2.0-beta.1: si copia solo server-data (resources e configurazioni).
+  #    Contiene gli stessi file dello zip di prepara_release.ps1, quindi non serve allegare niente alla release.
   - action: ensure_dir
     path: ./tmp
 
   - action: download_file
-    url: https://github.com/Nexo-Framework/nexo-core/releases/download/v0.1.0-beta.1/NEXO-0.1.0-beta.1.zip
-    path: ./tmp/NEXO-0.1.0-beta.1.zip
+    url: https://github.com/Nexo-Framework/nexo-core/archive/refs/tags/v0.2.0-beta.1.zip
+    path: ./tmp/NEXO-0.2.0-beta.1.zip
 
   - action: unzip
-    src: ./tmp/NEXO-0.1.0-beta.1.zip
+    src: ./tmp/NEXO-0.2.0-beta.1.zip
     dest: ./tmp/nexo
 
   - action: copy_path
-    src: ./tmp/nexo/
+    src: ./tmp/nexo/nexo-core-0.2.0-beta.1/server-data/
     dest: ./
     overwrite: true
 
   - action: remove_path
     path: ./tmp
 
-  # 2. server.cfg per txAdmin: i segnaposto {{svLicense}}, {{serverEndpoints}}, {{maxClients}} e
+  # 2. server.cfg per txAdmin, dallo stesso tag della release (cosi' le due cose vanno sempre insieme): i segnaposto {{svLicense}}, {{serverEndpoints}}, {{maxClients}} e
   #    {{addPrincipalsMaster}} vengono riempiti dal deployer di txAdmin.
   - action: download_file
-    url: https://raw.githubusercontent.com/Nexo-Framework/nexo-core/v0.1.0-beta.1/txadmin/server.cfg
+    url: https://raw.githubusercontent.com/Nexo-Framework/nexo-core/v0.2.0-beta.1/txadmin/server.cfg
     path: ./server.cfg
 
   # 3. secrets.cfg dalle impostazioni di esempio (token Discord e MySQL si aggiungono dopo, se servono).
