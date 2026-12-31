@@ -31,6 +31,17 @@ namespace Nexo
             return veh;
         }
 
+        /// <summary>Auto temporanea lasciata sul posto, per chi la vuole prendere. 0 = non riuscito.</summary>
+        public static int Leave(string model, Spot s, int bucket, int color)
+        {
+            int veh = Spawn(model, "automobile", s);
+            if (veh == 0) { Debug.WriteLine(L.T("[{0}] auto non creata: {1}", GetCurrentResourceName(), model)); return 0; }
+            BaseScript.TriggerEvent(Ev.LTempCar, Token.Get(), veh);
+            SetEntityRoutingBucket(veh, bucket);
+            SetVehicleColours(veh, color, color);
+            return veh;
+        }
+
         private static int Spawn(string model, string type, Spot s)
             => CreateVehicleServerSetter((uint)GetHashKey(model), type, s.X, s.Y, s.Z + 0.5f, s.H);
 

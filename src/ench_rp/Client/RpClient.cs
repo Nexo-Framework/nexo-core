@@ -20,10 +20,12 @@ namespace Nexo
         public RpClient()
         {
             On.Event(EventHandlers, Ev.CMode, a => Set(Ev.IsRp(a.Str(0))));
+            Target.Init(EventHandlers, id => { if (_on && id.StartsWith("rp:") && int.TryParse(id.Substring(3), out int i) && i >= 0 && i < _points.Count) Use(_points[i]); });
             On.Event(EventHandlers, Ev.CTrunk, a => Lid(a.Int(0), a.Bool(1)));
             RegisterCommand("ench_baule", new Action<int, List<object>, string>((s, a, r) => { if (_on) Trunk(); }), false);
             RegisterKeyMapping("ench_baule", L.T("NEXO: baule dell'auto vicina"), "keyboard", "K");
             On.Event(EventHandlers, "onClientResourceStop", a => { if (a.Str(0) == GetCurrentResourceName()) Set(false); });
+            Set(Ev.IsRp(GetStateBagValue("player:" + GetPlayerServerId(PlayerId()), Ev.BagMode) as object as string)); // riavvio a partita in corso
         }
 
         private void Set(bool on)
@@ -33,6 +35,7 @@ namespace Nexo
             foreach (int b in _blips) { int blip = b; RemoveBlip(ref blip); }
             _blips.Clear();
             _points.Clear();
+            Target.Clear("rp:");
             _near = -1;
             if (!on) { Tick -= Look; Tick -= Draw; return; }
 
@@ -44,6 +47,7 @@ namespace Nexo
             AddGarages();
             AddHouses();
             AddActivities();
+            for (int i = 0; i < _points.Count; i++) Target.Set("rp:" + i, _points[i].At, _points[i].Label, L.T("Apri"));
             Tick += Look;
             Tick += Draw;
         }
@@ -120,6 +124,7 @@ namespace Nexo
                     || !float.TryParse(pos[2], System.Globalization.NumberStyles.Float, inv, out float z)) continue;
                 int sprite = p[0] == "garage" ? 357 : p[0] == "sequestro" ? 50 : 225;
                 int color = p[0] == "garage" ? 3 : p[0] == "sequestro" ? 1 : 5;
+                if (p[0] == "concessionario") _points.Add(new Point { At = new Vector3(x, y, z), Label = L.T("Catalogo del concessionario"), Kind = "dealer" });
                 string label = (p[0] == "garage" ? L.T("Garage: ") : p[0] == "sequestro" ? L.T("Sequestro: ") : L.T("Concessionario: ")) + p[2];
                 int blip = AddBlipForCoord(x, y, z);
                 SetBlipSprite(blip, sprite);
@@ -208,12 +213,18 @@ namespace Nexo
             var point = _points[_near];
             Vector3 s = point.At;
             DrawMarker(1, s.X, s.Y, s.Z - 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1.4f, 1.4f, 0.5f, 52, 211, 153, 130, false, false, 2, false, null, null, false);
+            if (Target.Ready) return; // pallino, scheda e tasto li gestisce nexo_target
             if (Vector3.Distance(GetEntityCoords(PlayerPedId(), true), s) > 2.2f || IsPedInAnyVehicle(PlayerPedId(), false)) return;
             BeginTextCommandDisplayHelp("STRING");
             AddTextComponentSubstringPlayerName("~INPUT_CONTEXT~ " + point.Label);
             EndTextCommandDisplayHelp(0, false, true, -1);
-            if (!IsControlJustPressed(0, ControlUse)) return;
+            if (IsControlJustPressed(0, ControlUse)) Use(point);
+        }
+
+        private static void Use(Point point)
+        {
             if (point.Kind == "deposit") { TriggerServerEvent(Ev.Deposit); return; }
+            if (point.Kind == "dealer") TriggerEvent(Ev.CPush, Json.Obj("action", "dealerCar", "model", ""));
             if (point.Kind == "cloth") TriggerEvent("ench_core:client:clothPreview");
             TriggerEvent("ench_nui:client:open", point.Kind);
         }

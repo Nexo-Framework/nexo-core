@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title NEXO Legacy
+title NEXO Core Legacy
 cd /d "%~dp0"
 set "EN="
 findstr /R /I /C:"^setr* *ench_lang *.en" "server-data\server.cfg" >nul 2>nul && set "EN=1"
@@ -26,8 +26,15 @@ if defined MANCA (
   pause >nul
   exit /b 1
 )
-rem Ogni avvio rifa i collegamenti sul Desktop con l'icona NEXO (Avvia server NEXO e NEXO Legacy - FiveM).
+rem Ogni avvio rifa i collegamenti sul Desktop con l'icona NEXO (Avvia Nexo Core Legacy e NEXO Core Legacy - FiveM).
 if exist "prepara_server.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prepara_server.ps1" -Tranquillo
+rem Server FiveM estratto accanto alla cartella di Nexo invece che dentro: lo sposta al posto giusto. EN: moves a FiveM server extracted next to this folder.
+if not exist "server" if exist "..\server\FXServer.exe" if exist "..\server\citizen" (
+  echo Sposto il server FiveM nella cartella giusta...
+  move "..\server" "server" >nul 2>nul
+  rem Cartella aperta in un'altra finestra: non si sposta, si copia. EN: folder in use, copy it instead.
+  if not exist "server\FXServer.exe" xcopy "..\server" "server" /E /I /Q /Y >nul
+)
 rem Se manca il server FiveM lo scarica dal sito ufficiale; se non riesce spiega come farlo a mano. EN: downloads the FiveM server if missing.
 if not exist "server\FXServer.exe" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scarica_server.ps1"
 if not exist "server\FXServer.exe" (

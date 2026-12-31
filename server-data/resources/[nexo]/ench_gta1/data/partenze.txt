@@ -1,0 +1,7 @@
+# GTA alle origini: dove si compare. Formato: nome|x,y,z,direzione
+# EN: Back to GTA 1: spawn points. Format: name|x,y,z,heading
+Legion Square|195.17,-933.77,30.69,144
+Pershing Square|-240.9,-984.6,29.3,250
+Pillbox Hill|-30.6,-1105.6,26.4,70
+Strawberry|126.7,-1282.6,29.3,120
+Vespucci|-1037.6,-1397.5,5.55,75

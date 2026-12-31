@@ -1,0 +1,22 @@
+# Cambio manuale delle auto in Drift. Marce e forza arrivano dal modello dell'auto, qui c'e' il resto.
+# Dopo una modifica: restart ench_drift dalla console del server. EN: manual gearbox of the Drift cars; restart ench_drift after a change.
+
+[auto]
+# si = per cambiare bisogna tirare la frizione. EN: clutch required to shift.
+frizione_obbligatoria = si
+
+# Giri al minuto sul tachimetro: motore al minimo e al limitatore. EN: idle and limiter rpm.
+giri_minimo = 850
+giri_limitatore = 7500
+
+# Frizione lasciata di colpo coi giri alti: quanto tira in piu' il motore (0-4). Piu' alto = la coda parte piu' facile. EN: clutch kick strength.
+strappo_frizione = 1
+
+# Quanto carico tengono le gomme prima di pattinare, m/s2. Piu' alto = piu' fumo e motore che si spegne piu' facilmente. EN: tyre load limit.
+presa_gomme = 24
+
+# Frenata con la levetta destra tutta giù, in m/s2. EN: full right-stick braking.
+frenata_massima = 10
+
+# Danno al motore a ogni marcia grattata (0 = nessuno); non scende mai sotto 850 su 1000. EN: engine damage per grind.
+grattata_danno = 5

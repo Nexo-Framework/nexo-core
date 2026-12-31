@@ -12,19 +12,25 @@ namespace Nexo
     {
         // Minimappa, scritte di GTA e ruota armi nascoste ovunque: le armi si cambiano con numeri e rotellina.
         private static readonly int[] HiddenHud = { 1, 2, 3, 4, 6, 7, 8, 9, 13, 19, 20, 22 };
+        private const int HudWeapon = 2; // icona e munizioni
         private const int ControlWeaponWheel = 37;
         private const int ControlAttack = 24;
 
+        private readonly ModeEmblem _emblem = new ModeEmblem();
         private bool _started, _playing, _dressed, _down;
         private bool _lobby = true, _jailed;
         private int _spawnId;
+        private int _tpId;
+        private bool _moving; // spostamento lontano a schermo nero: lo riaccende lui
+        private int _seatAt, _seated; // quando il server ha mandato l'ultimo veicolo e quando ci siamo saliti
         private int _protectUntil, _frozenUntil;
 
         public ClientMain()
         {
             On.Event(EventHandlers, Ev.CSpawn, a => OnSpawn(a.Float(0), a.Float(1), a.Float(2), a.Float(3), a.Int(4)));
             On.Event(EventHandlers, Ev.CLoadout, a => OnLoadout(a.Str(0) ?? "", a.Int(1)));
-            On.Event(EventHandlers, Ev.CMode, a => _lobby = a.Str(0) == Ev.Lobby);
+            On.Event(EventHandlers, Ev.CMode, a => { _lobby = a.Str(0) == Ev.Lobby; _emblem.Enter(a.Str(0) ?? ""); });
+            On.Event(EventHandlers, "ench_core:client:spawned", a => _emblem.Spawned());
             On.Event(EventHandlers, Ev.CFreeze, a => { _frozenUntil = GetGameTimer() + a.Int(0); FreezeEntityPosition(PlayerPedId(), true); });
             On.Event(EventHandlers, Ev.CTeam, a => OnTeam(a.Int(0)));
             On.Event(EventHandlers, Ev.CVehicle, a => OnVehicle(a.Int(0), a.Bool(1)));
@@ -35,7 +41,9 @@ namespace Nexo
             On.Event(EventHandlers, Ev.CWeapon, a => OnWeapon(a.Str(0) ?? "", a.Int(1)));
             On.Event(EventHandlers, Ev.CHurt, a => OnHurt(a.Int(0), a.Int(1)));
             On.Event(EventHandlers, Ev.CWeather, a => ApplyWeather(a.Str(0)));
+            On.Event(EventHandlers, Ev.CClock, a => { _clock = ClockRules.Wrap(a.Int(0)); _clockRuns = a.Bool(1); _clockFrom = GetGameTimer(); ApplyClock(); });
             AddStudio();
+            AddHands();
 
             RegisterCommand("pos", new Action<int, List<object>, string>((s, a, r) =>
             {
@@ -53,17 +61,31 @@ namespace Nexo
             if (_started || !NetworkIsSessionStarted()) return;
             _started = true;
             Tick -= StartTick;
+            _ = LoadInteriors();
 
             SetTextChatEnabled(false); // la chat e' la nostra (ench_nui, tasto T)
             SetMaxWantedLevel(0);
             for (int i = 1; i <= 15; i++) EnableDispatchService(i, false);
             DisplayRadar(false);
-            NetworkOverrideClockTime(12, 0, 0);
+            ApplyClock();
             ApplyWeather(WeatherRules.Default);
             TriggerServerEvent(Ev.Ready);
             Tick += FrameTick;
             Tick += WatchTick;
+            Tick += ClockTick;
         }
+
+        private int _clock = 43200, _clockFrom; // secondi di gioco dalla mezzanotte e momento in cui sono arrivati
+        private bool _clockRuns;
+
+        /// <summary>Orario scelto dal server (F10 > Server): qui si ripete ogni secondo, fermo o che scorre, così nessun altro script lo cambia.</summary>
+        private void ApplyClock()
+        {
+            int s = _clockRuns ? ClockRules.Wrap(_clock + (GetGameTimer() - _clockFrom) * (long)ClockRules.Speed / 1000) : _clock;
+            NetworkOverrideClockTime(s / 3600, s / 60 % 60, s % 60);
+        }
+
+        private async Task ClockTick() { ApplyClock(); _emblem.Update(); await Delay(1000); }
 
         /// <summary>Meteo scelto dal server (pannello admin): vale per tutti e resta finché il server non lo cambia.</summary>
         private static void ApplyWeather(string kind)
@@ -78,7 +100,9 @@ namespace Nexo
         {
             int id = ++_spawnId; // una comparsa piu' recente annulla quella in corso
             StopNoclip(true);
-            _playing = _down = false;
+            _playing = _down = _moving = false;
+            // Primo ingresso, stanza dei personaggi o un'altra zona: si guarda solo quando e' tutto caricato. Vicino si ricompare subito.
+            bool far = _studio || !_dressed || MapLoad.IsFar(x, y, z);
             try
             {
                 if (!IsScreenFadedOut()) { DoScreenFadeOut(150); await Delay(160); }
@@ -86,7 +110,8 @@ namespace Nexo
 
                 CloseStudio();
                 EndClothPreview();
-                if (_lookChanged || !_dressed) { await ApplyLook(); _dressed = true; }
+                bool changed = _lookChanged || !_dressed;
+                if (changed) { await ApplyLook(); _dressed = true; }
                 if (id != _spawnId) return;
 
                 RequestCollisionAtCoord(x, y, z);
@@ -98,12 +123,14 @@ namespace Nexo
                 RemoveAllPedWeapons(ped, true);
                 ClearPlayerWantedLevel(PlayerId());
 
-                int limit = GetGameTimer() + 8000;
+                if (far) await MapLoad.Area(x, y, z, () => id == _spawnId);
+                int limit = GetGameTimer() + (far ? 1000 : 8000);
                 while (!HasCollisionLoadedAroundEntity(ped) && GetGameTimer() < limit)
                 {
                     RequestCollisionAtCoord(x, y, z);
                     await Delay(50);
                 }
+                if (changed) await MapLoad.Dressed(() => id == _spawnId);
                 if (id != _spawnId) return;
                 PutOnGround(ped, x, y, z);
 
@@ -113,7 +140,28 @@ namespace Nexo
                 SetPlayerHealthRechargeMultiplier(PlayerId(), 0f);
                 NetworkSetFriendlyFireOption(true);
                 SetCanAttackFriendly(ped, true, false);
-                ClearPedBloodDamage(ped);
+                CleanSkin(ped);
+                if (far)
+                {
+                    // Le modalità danno il veicolo solo dopo la comparsa: lo si aspetta a schermo nero, al riparo dai colpi.
+                    SetPlayerInvincible(PlayerId(), true);
+                    int asked = GetGameTimer(), tp = _tpId;
+                    ShutdownLoadingScreen();
+                    ShutdownLoadingScreenNui();
+                    TriggerEvent("ench_core:client:spawned"); // locale: la NUI toglie la schermata di morte
+                    TriggerServerEvent(Ev.Spawned);
+                    while (id == _spawnId && GetGameTimer() < asked + (_seatAt >= asked ? 4000 : 700) && _seated < asked) await Delay(50);
+                    if (id != _spawnId) return;
+                    ped = PlayerPedId();
+                    if (_jailed || tp != _tpId)
+                    {
+                        // Appena entrato e' stato portato in cella o altrove: fermo e invincibile li gestisce quello spostamento.
+                        if (!_jailed) SetPlayerInvincible(PlayerId(), false);
+                        _playing = true;
+                        if (!_moving) DoScreenFadeIn(250);
+                        return;
+                    }
+                }
                 SetPlayerInvincible(PlayerId(), protectMs > 0);
                 _protectUntil = protectMs > 0 ? GetGameTimer() + protectMs : 0;
                 if (GetGameTimer() >= _frozenUntil) FreezeEntityPosition(ped, false);
@@ -122,8 +170,11 @@ namespace Nexo
                 ShutdownLoadingScreenNui();
                 DoScreenFadeIn(250);
                 _playing = true;
-                TriggerEvent("ench_core:client:spawned"); // locale: la NUI toglie la schermata di morte
-                TriggerServerEvent(Ev.Spawned);
+                if (!far)
+                {
+                    TriggerEvent("ench_core:client:spawned"); // locale: la NUI toglie la schermata di morte
+                    TriggerServerEvent(Ev.Spawned);
+                }
             }
             catch (Exception ex)
             {
@@ -138,10 +189,19 @@ namespace Nexo
         /// ground = true (segnaposto sulla mappa): scende in verticale sul terreno vero dopo aver caricato la zona.</summary>
         private async void Teleport(float x, float y, float z, bool ground = false)
         {
-            int id = _spawnId, ped = PlayerPedId();
-            if (ground) StopNoclip(true);
+            int id = _spawnId, tp = ++_tpId, ped = PlayerPedId();
+            if (ground || _landing) StopNoclip(true);
+            Vector3 from = GetEntityCoords(ped, true);
+            bool far = Vector3.Distance(new Vector3(from.X, from.Y, 0f), new Vector3(x, y, 0f)) > MapLoad.Far || _moving; // _moving: lo schermo e' gia' nero, tocca a questo riaccenderlo
             try
             {
+                if (far)
+                {
+                    _moving = true;
+                    DoScreenFadeOut(150);
+                    await Delay(160);
+                    if (id != _spawnId || tp != _tpId) return; // la comparsa o lo spostamento piu' recente riaccende lo schermo
+                }
                 if (ground)
                 {
                     float gz = 0f;
@@ -162,7 +222,8 @@ namespace Nexo
                 else z += 1f;
                 SetEntityCoordsNoOffset(ped, x, y, z, false, false, false);
                 FreezeEntityPosition(ped, true);
-                int limit = GetGameTimer() + 5000;
+                if (far) await MapLoad.Area(x, y, z, () => id == _spawnId && tp == _tpId);
+                int limit = GetGameTimer() + (far ? 1000 : 5000);
                 do { RequestCollisionAtCoord(x, y, z); await Delay(100); }
                 while (id == _spawnId && !HasCollisionLoadedAroundEntity(ped) && GetGameTimer() < limit);
                 if (id == _spawnId && ground)
@@ -173,6 +234,7 @@ namespace Nexo
                 }
             }
             catch (Exception ex) { Debug.WriteLine("[ench_core] " + L.T("spostamento: ") + ex); }
+            finally { if (far && id == _spawnId && tp == _tpId) { _moving = false; DoScreenFadeIn(250); } }
             if (id == _spawnId && !_jailed && _frozenUntil == 0 && !_noclip) FreezeEntityPosition(ped, false);
         }
 
@@ -200,6 +262,7 @@ namespace Nexo
                 var p = w.Split(':');
                 if (p.Length != 2 || !int.TryParse(p[1], out int ammo)) continue;
                 uint hash = (uint)GetHashKey(p[0]);
+                if (!IsWeaponValid(hash)) continue; // arma di un modulo che qui non c'e'
                 GiveWeaponToPed(ped, hash, ammo, false, first);
                 if (first) SetCurrentPedWeapon(ped, hash, true);
                 first = false;
@@ -214,7 +277,7 @@ namespace Nexo
             if (IsEntityDead(ped)) return;
             int max = GetEntityMaxHealth(ped);
             SetEntityHealth(ped, amount <= 0 ? max : Math.Min(max, GetEntityHealth(ped) + amount));
-            if (amount <= 0) ClearPedBloodDamage(ped);
+            if (amount <= 0) CleanSkin(ped);
         }
 
         private static void OnWeapon(string name, int ammo)
@@ -246,6 +309,7 @@ namespace Nexo
         private async void OnVehicle(int netId, bool stock)
         {
             int spawn = _spawnId;
+            _seatAt = GetGameTimer();
             for (int i = 0; i < 100 && !NetworkDoesNetworkIdExist(netId); i++) await Delay(50);
             int veh = NetworkDoesNetworkIdExist(netId) ? NetworkGetEntityFromNetworkId(netId) : 0;
             if (veh == 0 || spawn != _spawnId) return;
@@ -258,13 +322,17 @@ namespace Nexo
                 ToggleVehicleMod(veh, 18, true); // turbo
             }
             SetVehicleEngineOn(veh, true, true, false);
+            _seated = GetGameTimer();
         }
 
         /// <summary>Arresto/rilascio (M4): in cella il ped è ammanettato e bloccato, niente armi né fuga; al rilascio torna dove era.</summary>
-        private void OnJail(bool jailed, float x, float y, float z, float h, int seconds, string reason)
+        private async void OnJail(bool jailed, float x, float y, float z, float h, int seconds, string reason)
         {
             int ped = PlayerPedId();
             _jailed = jailed;
+            int id = _spawnId, tp = ++_tpId;
+            bool far = _moving || MapLoad.IsFar(x, y, z);
+            if (far) { _moving = true; DoScreenFadeOut(0); }
             if (jailed)
             {
                 StopNoclip(true);
@@ -278,10 +346,17 @@ namespace Nexo
             else
             {
                 SetEnableHandcuffs(ped, false);
-                FreezeEntityPosition(ped, false);
+                FreezeEntityPosition(ped, far);
                 SetPlayerInvincible(PlayerId(), false);
                 SetEntityCoordsNoOffset(ped, x, y, z, false, false, false);
             }
+            if (!far) return;
+            try { await MapLoad.Area(x, y, z, () => id == _spawnId && tp == _tpId); }
+            catch (Exception ex) { Debug.WriteLine("[ench_core] " + L.T("spostamento: ") + ex); }
+            if (id != _spawnId || tp != _tpId) return;
+            if (!_jailed && _frozenUntil == 0) FreezeEntityPosition(ped, false);
+            _moving = false;
+            DoScreenFadeIn(250);
         }
 
         // ================================================================== ogni frame: solo il minimo
@@ -289,6 +364,9 @@ namespace Nexo
         {
             if (_noclip) NoclipFrame();
             foreach (int id in HiddenHud) HideHudComponentThisFrame(id);
+            // Le munizioni di GTA in alto a destra tornavano anche col riquadro dell'arma nascosto: spente, e il riquadro sta fuori dallo schermo.
+            DisplayAmmoThisFrame(false);
+            SetHudComponentPosition(HudWeapon, 2f, 2f);
             DisableControlAction(0, ControlWeaponWheel, true);
             if (_jailed)
             {
@@ -304,11 +382,29 @@ namespace Nexo
         }
 
         /// <summary>10 volte al secondo: morte, fine protezione, fine blocco.</summary>
+        private const int SkinHead = 1, SkinZones = 6;
+        private int _facesAt;
+
+        /// <summary>Toglie sangue, lividi e graffi. ClearPedBloodDamage da sola toglie solo il sangue: i segni restavano sul viso anche cambiando aspetto.</summary>
+        private static void CleanSkin(int ped)
+        {
+            ClearPedBloodDamage(ped);
+            ResetPedVisibleDamage(ped);
+            for (int zone = 0; zone < SkinZones; zone++) ClearPedDamageDecalByZone(ped, zone, "ALL");
+        }
+
         private async Task WatchTick()
         {
             await Delay(100);
             int ped = PlayerPedId();
             int now = GetGameTimer();
+
+            // Lividi e graffi ognuno li vede per conto suo: ogni computer pulisce i visi di tutti i giocatori vicini.
+            if (now >= _facesAt)
+            {
+                _facesAt = now + 2000;
+                foreach (var p in Players) ClearPedDamageDecalByZone(GetPlayerPed(p.Handle), SkinHead, "ALL");
+            }
 
             if (_frozenUntil != 0 && now >= _frozenUntil)
             {
@@ -335,7 +431,9 @@ namespace Nexo
             if (killer != 0 && IsEntityAVehicle(killer)) killer = GetPedInVehicleSeat(killer, -1);
             int killerId = 0;
             if (killer != 0 && IsEntityAPed(killer) && IsPedAPlayer(killer)) killerId = GetPlayerServerId(NetworkGetPlayerIndexFromPed(killer));
-            TriggerServerEvent(Ev.Died, killerId, GetPedCauseOfDeath(ped));
+            int bone = 0;
+            bool head = killerId != 0 && GetPedLastDamageBone(ped, ref bone) && bone == BoneHead;
+            TriggerServerEvent(Ev.Died, killerId, GetPedCauseOfDeath(ped), head);
         }
     }
 }

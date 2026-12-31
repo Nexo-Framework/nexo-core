@@ -30,15 +30,15 @@ export function start(canvas: HTMLCanvasElement): () => void {
   const camera = new PerspectiveCamera(28, canvas.clientWidth / canvas.clientHeight, 1, 300);
   camera.position.set(0, 4, 57);
   camera.lookAt(0, 0, 0);
-  scene.add(new AmbientLight(0xbfffe6, 0.9));
+  scene.add(new AmbientLight(0xcfe9ff, 0.9));
   const key = new DirectionalLight(0xffffff, 3);
   key.position.set(-20, 30, 40);
-  const rim = new DirectionalLight(0x34d399, 3);
+  const rim = new DirectionalLight(0x38bdf8, 3);
   rim.position.set(40, -10, -10);
   scene.add(key, rim);
 
-  const face = new MeshPhongMaterial({ color: 0x34d399, specular: 0xffffff, shininess: 70 });
-  const side = new MeshPhongMaterial({ color: 0x0b5a44, specular: 0x7df5cd, shininess: 40 });
+  const face = new MeshPhongMaterial({ color: 0x38bdf8, specular: 0xffffff, shininess: 70 });
+  const side = new MeshPhongMaterial({ color: 0x123a66, specular: 0x9fd8ff, shininess: 40 });
   const all = letters();
   const width = all.reduce((sum, l) => sum + l.w + 1.2, -1.2);
   const spin = new Group();

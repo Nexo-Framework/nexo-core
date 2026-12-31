@@ -8,13 +8,13 @@ using static CitizenFX.Core.Native.API;
 namespace Nexo
 {
     /// <summary>
-    /// Personalizzazione del server dal pannello admin (F10 > Server): meteo attuale e punti di spawn delle modalità.
+    /// Personalizzazione del server dal pannello admin (F10 > Server): meteo, orario e punti di spawn delle modalità.
     /// Lobby e stanza personaggi si salvano in KVP e valgono subito; gli altri punti stanno nei data/*.txt delle
     /// risorse, si riscrivono con SaveResourceFile e la risorsa viene riavviata per rileggerli.
     /// </summary>
     public sealed partial class ServerMain
     {
-        private const string WeatherKey = "server_weather", LobbySpawnKey = "server_spawn_lobby", StudioSpawnKey = "server_spawn_studio";
+        private const string WeatherKey = "server_weather", ClockKey = "server_clock", LobbySpawnKey = "server_spawn_lobby", StudioSpawnKey = "server_spawn_studio";
         private const string ArenaFile = "data/arene.txt", DriftFile = "data/partenze.txt", DuelFile = "data/campi.txt", GangWarFile = "data/zone.txt", CityFile = "data/citta.txt";
         private const string ResRp = "ench_rp", ResArena = "ench_arena", ResGungame = "ench_gungame", ResDuel = "ench_duel", ResDrift = "ench_drift", ResGangwar = "ench_gangwar";
 
@@ -33,9 +33,13 @@ namespace Nexo
         private void LoadServerOptions()
         {
             _weather = WeatherRules.Normalize(GetResourceKvpString(WeatherKey)) ?? WeatherRules.Default;
+            _clock = ClockRules.Normalize(GetResourceKvpString(ClockKey));
             _lobby = ReadSpotKvp(LobbySpawnKey) ?? ParseSpotConvar("ench_lobby_spawn", "-1037.7,-2737.8,20.2,327", new Spot(-1037.7f, -2737.8f, 20.2f, 327f));
             _studio = ReadSpotKvp(StudioSpawnKey) ?? ParseSpotConvar("ench_studio", "402.9,-996.8,-99.0,180", new Spot(402.9f, -996.8f, -99f, 180f));
         }
+
+        private static long UtcSeconds => DateTime.UtcNow.Ticks / TimeSpan.TicksPerSecond;
+        private void SendClock(Player player) => player.TriggerEvent(Ev.CClock, ClockRules.Now(_clock, UtcSeconds), ClockRules.Runs(_clock));
 
         private void AddServerOptions()
         {
@@ -48,6 +52,14 @@ namespace Nexo
                 SetResourceKvp(WeatherKey, _weather);
                 foreach (var player in Players) player.TriggerEvent(Ev.CWeather, _weather);
                 AddAction(s.Cid, "admin:meteo", _weather);
+                return ServerStateJson();
+            };
+            _rpc["admin:clock"] = (s, text, n) =>
+            {
+                _clock = ClockRules.FromRequest(text, UtcSeconds) ?? throw new UserError(L.T("Orario non valido"));
+                SetResourceKvp(ClockKey, _clock);
+                foreach (var player in Players) SendClock(player);
+                AddAction(s.Cid, "admin:orario", text);
                 return ServerStateJson();
             };
             _rpc["admin:run"] = (s, text, n) => AdminRun(s, text);
@@ -168,11 +180,11 @@ namespace Nexo
                 }
                 case "drift":
                 {
-                    if (group != "spawn") throw new UserError(L.T("Punto non valido"));
+                    if (group != "spawn" && group != "checkpoint") throw new UserError(L.T("Punto non valido"));
                     string old = LoadDataFile(ResDrift, DriftFile), changed;
-                    if (op == "set") changed = SpawnFiles.SetSpawnList(old, index, point, out ok);
-                    else if (op == "add") changed = SpawnFiles.AddSpawnList(old, point, out ok);
-                    else changed = SpawnFiles.RemoveSpawnList(old, index, out ok);
+                    if (op == "set") changed = SpawnFiles.SetSpawnList(old, index, point, out ok, group);
+                    else if (op == "add") changed = SpawnFiles.AddSpawnList(old, point, out ok, group);
+                    else changed = SpawnFiles.RemoveSpawnList(old, index, out ok, group, group == "spawn" ? 1 : 0);
                     SaveDataFile(mode, ResDrift, DriftFile, changed, ok);
                     break;
                 }
@@ -260,15 +272,15 @@ namespace Nexo
             modes.Add(Json.Obj("id", "duello", "label", "Duello", "resource", ResDuel, "live", false,
                 "groups", Json.Arr(fields.Select((f, i) => GroupJson(i.ToString(), f.Name, "fixed", new[] { f.A, f.B })))));
 
-            var drift = SpawnFiles.ReadSpawnList(LoadResourceFile(ResDrift, DriftFile) ?? "");
+            string driftText = LoadResourceFile(ResDrift, DriftFile) ?? "";
             modes.Add(Json.Obj("id", "drift", "label", "Drift", "resource", ResDrift, "live", false,
-                "groups", Json.Arr(new[] { GroupJson("spawn", "Partenze", "list", drift, 1) })));
+                "groups", Json.Arr(new[] { GroupJson("spawn", "Partenze", "list", SpawnFiles.ReadSpawnList(driftText), 1), GroupJson("checkpoint", "Checkpoint della gara", "list", SpawnFiles.ReadSpawnList(driftText, "checkpoint")) })));
 
             var bases = SpawnFiles.ReadBases(LoadResourceFile(ResGangwar, GangWarFile) ?? "");
             modes.Add(Json.Obj("id", "gangwar", "label", "Gang War", "resource", ResGangwar, "live", false,
                 "groups", Json.Arr(bases.Select((b, i) => GroupJson(i.ToString(), "Base " + b.Name, "single", new[] { b.Spot })))));
 
-            return Json.Obj("undo", _spawnChanges.Count > 0 ? _spawnChanges[_spawnChanges.Count - 1].Mode : "", "weather", _weather, "weathers", Quoted(WeatherRules.All), "modes", Json.Arr(modes));
+            return Json.Obj("undo", _spawnChanges.Count > 0 ? _spawnChanges[_spawnChanges.Count - 1].Mode : "", "weather", _weather, "weathers", Quoted(WeatherRules.All), "clock", ClockRules.Now(_clock, UtcSeconds), "clockRuns", ClockRules.Runs(_clock), "modes", Json.Arr(modes));
         }
     }
 }

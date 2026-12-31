@@ -13,6 +13,14 @@ namespace Nexo
         public const string Deposit = "ench_core:server:deposit";
         public const string StashClose = "ench_core:server:stashClose";
         public const string Died = "ench_core:server:died";
+        /// <summary>Oggetto tenuto in mano: 0 = rimettilo via, 1 = posalo a terra.</summary>
+        public const string Hand = "ench_core:server:hand";
+        /// <summary>id di chi deve riceverlo</summary>
+        public const string HandGive = "ench_core:server:handGive";
+        /// <summary>id di chi lo sta porgendo</summary>
+        public const string HandTake = "ench_core:server:handTake";
+        /// <summary>numero dell'oggetto a terra</summary>
+        public const string Pick = "ench_core:server:pick";
 
         // ---- server -> client (rete) ----
         public const string CSpawn = "ench_core:client:spawn";
@@ -27,6 +35,8 @@ namespace Nexo
         public const string CHurt = "ench_core:client:hurt";
         public const string CTeleport = "ench_core:client:teleport";
         public const string CHeal = "ench_core:client:heal";
+        /// <summary>Oggetto consumato (nome): il client mostra l'animazione di cibo/bevanda (nexo_consumi).</summary>
+        public const string CConsumed = "ench_core:client:consumed";
         /// <summary>Aspetto da usare alle prossime comparse (vedi Look.cs).</summary>
         public const string CLook = "ench_core:client:look";
         /// <summary>Stanza di scelta e creazione del personaggio.</summary>
@@ -35,13 +45,26 @@ namespace Nexo
         public const string CPush = "ench_nui:client:push";
         /// <summary>Meteo scelto dal pannello admin (tipi GTA V, es. "EXTRASUNNY"): il client lo applica a tutti.</summary>
         public const string CWeather = "ench_core:client:weather";
+        /// <summary>Orario scelto dal pannello admin: secondi di gioco dalla mezzanotte, scorre (bool).</summary>
+        public const string CClock = "ench_core:client:clock";
         /// <summary>Noclip (bool): acceso = vola attraverso i muri, spento = torna a terra (pannello admin o /noclip).</summary>
         public const string CNoclip = "ench_core:client:noclip";
+        /// <summary>Locale, da ench_core a ench_nui: acceso, marcia, marce, km/h. Mostra i tasti e la velocità del volo.</summary>
+        public const string CNoclipHint = "ench_nui:client:noclip";
         /// <summary>In cella (bool), x, y, z, direzione, secondi, motivo: teleporta, blocca e mostra il feedback; false = rilascio alle coordinate date.</summary>
         public const string CJail = "ench_core:client:jail";
 
         /// <summary>id di rete dell'auto, aperto (bool): solo il portellone</summary>
         public const string CTrunk = "ench_core:client:trunk";
+
+        /// <summary>Passaggio di mano: fase ("porgi", "ricevi", "passa", "prendi", ""), id dell'altra persona, nome dell'oggetto.</summary>
+        public const string CHand = "ench_core:client:hand";
+        /// <summary>Oggetti a terra nella stessa zona del giocatore: numero|oggetto|quantità|x|y|z|nome;...</summary>
+        public const string CGround = "ench_core:client:ground";
+        /// <summary>State bag del giocatore: oggetto in mano ("nome", o "nome|1" mentre lo porge), "" = niente. Ogni client ci attacca il suo oggetto.</summary>
+        public const string BagHand = "inmano";
+        /// <summary>State bag globale: posizioni e modelli degli oggetti in mano cambiati dallo staff (HandPose.PackAll). Lo legge anche resources/nexo_consumi.</summary>
+        public const string GlobalPoses = "nexo_mano";
 
         // ---- server -> server (locali). Il primo argomento e' SEMPRE il token: vedi Token.cs ----
         public const string LRegister = "ench_core:l:register";
@@ -77,6 +100,8 @@ namespace Nexo
         public const string LSOS = "ench_core:l:sos";
         /// <summary>id, modello (facoltativo): cambia l'auto nel Drift (pannello admin / chat)</summary>
         public const string LDriftCar = "ench_drift:l:car";
+        /// <summary>id, testo dopo /gara ("" = apri o entra, numero = giri, "esci", "stop"): gare a checkpoint nel Drift</summary>
+        public const string LDriftRace = "ench_drift:l:race";
         /// <summary>id dell'admin, argomento (larghezza o "via"): piazza/toglie un maxischermo come se il comando lo scrivesse il giocatore</summary>
         public const string LScreen = "ench_nui:l:screen";
         /// <summary>id: un medico rialza un giocatore a terra (lo gestisce ench_rp)</summary>
@@ -98,6 +123,9 @@ namespace Nexo
         public const string BagCash = "cash";
         public const string BagBank = "bank";
         public const string BagMode = "gamemode";
+        /// <summary>Modalità in cui il giocatore ora non può entrare: "arena,pvp|motivo da mostrare". Lo scrive un modulo sul server (nexo_regole_pvp).</summary>
+        public const string BagModeBlock = "bloccomodo";
+        public const string BagTorch = "torcia", Torch = "ench_nui:server:torch";
         public const string BagChar = "charname";
         public const string BagKills = "kills";
         public const string BagDeaths = "deaths";
@@ -141,6 +169,8 @@ namespace Nexo
         public const string GlobalPhoneApps = "ench_phone_apps";
         /// <summary>tipo|id|nome|x,y,z,dir|valore;... garage (posti), sequestro (costo), concessionario (0) da data/garage.txt</summary>
         public const string GlobalGarages = "ench_garages";
+        /// <summary>modello|scritta|x,y,z,dir|colore1|colore2;... auto esposte, da data/concessionario.txt</summary>
+        public const string GlobalShowroom = "ench_showroom";
 
         public const string Lobby = "lobby";
         public const string Drift = "drift";

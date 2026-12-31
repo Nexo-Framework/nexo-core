@@ -49,7 +49,6 @@ namespace Nexo
         {
             new ItemDef { Name = "water", Label = "Acqua", Grams = 500, Water = 35, Usable = true, Price = 1, SemiPrice = 1, FullPrice = 1 },
             new ItemDef { Name = "bread", Label = "Panino", Grams = 300, Food = 35, Usable = true, Price = 2, SemiPrice = 2, FullPrice = 2 },
-            new ItemDef { Name = "apple", Label = "Mela", Grams = 200, Food = 12, Water = 8, Usable = true, Price = 1, SemiPrice = 1, FullPrice = 1 },
             new ItemDef { Name = "medkit", Label = "Kit medico", Grams = 1200, Heal = 100, Max = 5, Usable = true, Price = 40, SemiPrice = 40, FullPrice = 60 },
             new ItemDef { Name = "bandage", Label = "Benda", Grams = 100, Heal = 25, Max = 10, Usable = true, Price = 5, SemiPrice = 5, FullPrice = 8 },
             new ItemDef { Name = "phone", Label = "Smartphone", Grams = 200, Max = 1, Usable = true, Keep = true },
@@ -67,6 +66,56 @@ namespace Nexo
             // Criminalità (M8): non si comprano, si raccolgono e si lavorano (data/attivita.txt).
             new ItemDef { Name = "canapa", Label = "Canapa", Grams = 50, Max = 40 },
             new ItemDef { Name = "bustina", Label = "Bustina pronta", Grams = 20, Max = 20 },
+
+            // Inventario RP completo (dal vecchio server, adattato a NEXO).
+            // Cibo
+            new ItemDef { Name = "snack", Label = "Patatine", Grams = 150, Max = 5, Food = 12, Heal = 10, Usable = true, Price = 8, SemiPrice = 8, FullPrice = 8 },
+            // Bevande
+            new ItemDef { Name = "coffee", Label = "Caffè", Grams = 300, Max = 5, Water = 20, Heal = 10, Usable = true, Price = 15, SemiPrice = 15, FullPrice = 15 },
+            new ItemDef { Name = "soda", Label = "Bibita", Grams = 350, Max = 5, Water = 20, Heal = 10, Usable = true, Price = 12, SemiPrice = 12, FullPrice = 12 },
+            new ItemDef { Name = "energy_drink", Label = "Energy Drink", Grams = 350, Max = 5, Water = 10, Usable = true, Price = 25, SemiPrice = 25, FullPrice = 25 },
+            // Medicina
+            new ItemDef { Name = "painkiller", Label = "Antidolorifico", Grams = 50, Max = 5, Heal = 20, Usable = true, Price = 60, SemiPrice = 60, FullPrice = 60 },
+            // Elettronica e strumenti
+            new ItemDef { Name = "radio", Label = "Radio Ricetrasmittente", Grams = 300, Max = 1, Price = 450, SemiPrice = 450, FullPrice = 450 },
+            new ItemDef { Name = "flashlight", Label = "Torcia", Grams = 250, Max = 1, Price = 120, SemiPrice = 120, FullPrice = 120 },
+            new ItemDef { Name = "lockpick", Label = "Grimaldello", Grams = 50, Max = 5, Price = 150, SemiPrice = 150, FullPrice = 150 },
+            new ItemDef { Name = "screwdriver", Label = "Cacciavite", Grams = 200, Max = 1, Price = 90, SemiPrice = 90, FullPrice = 90 },
+            new ItemDef { Name = "duct_tape", Label = "Nastro Adesivo", Grams = 150, Max = 3, Price = 35, SemiPrice = 35, FullPrice = 35 },
+            new ItemDef { Name = "rope", Label = "Corda", Grams = 500, Max = 1, Price = 60, SemiPrice = 60, FullPrice = 60 },
+            // Valori (non in vendita al negozio: si trovano o si scambiano in RP)
+            new ItemDef { Name = "money_case", Label = "Valigetta Contanti", Grams = 2000, Max = 1 },
+            new ItemDef { Name = "gold_bar", Label = "Lingotto d'Oro", Grams = 1000, Max = 1 },
+            new ItemDef { Name = "diamond", Label = "Diamante", Grams = 100, Max = 1 },
+            // Documenti e oggetti personali
+            new ItemDef { Name = "id_card", Label = "Carta d'Identità", Grams = 20, Max = 1, Keep = true, Price = 30, SemiPrice = 30, FullPrice = 30 },
+            new ItemDef { Name = "documents", Label = "Documenti", Grams = 50, Max = 1, Keep = true, Price = 40, SemiPrice = 40, FullPrice = 40 },
+            new ItemDef { Name = "handcuffs", Label = "Manette", Grams = 300, Max = 1, Price = 180, SemiPrice = 180, FullPrice = 180 },
+            new ItemDef { Name = "wallet", Label = "Portafoglio", Grams = 100, Max = 1, Keep = true, Price = 80, SemiPrice = 80, FullPrice = 80 },
+            // Pasticceria (ingredienti, impasti e biscotti)
+            new ItemDef { Name = "flour", Label = "Farina", Grams = 100, Max = 10, Price = 2, SemiPrice = 2, FullPrice = 2 },
+            new ItemDef { Name = "sugar", Label = "Zucchero", Grams = 100, Max = 10, Price = 2, SemiPrice = 2, FullPrice = 2 },
+            new ItemDef { Name = "butter", Label = "Burro", Grams = 100, Max = 10, Price = 3, SemiPrice = 3, FullPrice = 3 },
+            new ItemDef { Name = "eggs", Label = "Uova", Grams = 60, Max = 10, Price = 2, SemiPrice = 2, FullPrice = 2 },
+            new ItemDef { Name = "choc_chips", Label = "Gocce di Cioccolato", Grams = 50, Max = 10, Price = 4, SemiPrice = 4, FullPrice = 4 },
+            new ItemDef { Name = "dough_classic", Label = "Impasto Classico", Grams = 400, Max = 3, Price = 10, SemiPrice = 10, FullPrice = 10 },
+            new ItemDef { Name = "dough_choco", Label = "Impasto al Cioccolato", Grams = 450, Max = 3, Price = 14, SemiPrice = 14, FullPrice = 14 },
+            new ItemDef { Name = "dough_butter", Label = "Impasto al Burro", Grams = 400, Max = 3, Price = 12, SemiPrice = 12, FullPrice = 12 },
+            new ItemDef { Name = "cookie_classic", Label = "Biscotto Classico", Grams = 30, Max = 12, Food = 8, Heal = 5, Usable = true, Price = 6, SemiPrice = 6, FullPrice = 6 },
+            new ItemDef { Name = "cookie_choco", Label = "Biscotto al Cioccolato", Grams = 30, Max = 12, Food = 10, Heal = 5, Usable = true, Price = 8, SemiPrice = 8, FullPrice = 8 },
+            new ItemDef { Name = "cookie_butter", Label = "Biscotto al Burro", Grams = 30, Max = 12, Food = 9, Heal = 5, Usable = true, Price = 7, SemiPrice = 7, FullPrice = 7 },
+            new ItemDef { Name = "cookie_burnt", Label = "Biscotto Bruciato", Grams = 30, Max = 12, Food = 2, Usable = true, Price = 1, SemiPrice = 1, FullPrice = 1 },
+
+            // Cyber Bar NEXO 6: bibite della casa (si vendono al bancone, non nei negozi generali)
+            new ItemDef { Name = "nexo_lager", Label = "NEXO Lager", Grams = 500, Max = 10, Water = 32, Usable = true },
+            new ItemDef { Name = "nexo_classic", Label = "NEXO Classic", Grams = 500, Max = 10, Water = 30, Usable = true },
+            new ItemDef { Name = "nexo_ipa", Label = "NEXO IPA", Grams = 500, Max = 10, Water = 28, Usable = true },
+            new ItemDef { Name = "nexo_sunrise", Label = "NEXO Sunrise", Grams = 300, Max = 10, Water = 24, Usable = true },
+            new ItemDef { Name = "nexo_power", Label = "NEXO Power", Grams = 350, Max = 10, Water = 20, Food = 5, Usable = true },
+            new ItemDef { Name = "nexo_ice", Label = "NEXO Ice", Grams = 350, Max = 10, Water = 28, Usable = true },
+            new ItemDef { Name = "nexo_milk", Label = "NEXO Milk", Grams = 350, Max = 10, Water = 22, Food = 8, Usable = true },
+            new ItemDef { Name = "nexo_energy", Label = "NEXO Energy", Grams = 300, Max = 10, Water = 15, Usable = true },
+            new ItemDef { Name = "nexo_juice", Label = "NEXO Juice", Grams = 350, Max = 10, Water = 26, Usable = true },
         };
         private static readonly Dictionary<string, ItemDef> ByName = All.ToDictionary(d => d.Name);
 
@@ -118,7 +167,8 @@ namespace Nexo
         public static bool Add(ItemStack[] bag, ItemDef def, int count, string meta = null, int slot = -1, int limit = 0)
         {
             if (!Fits(bag, def, count, meta, limit)) return false;
-            if (slot >= 0 && slot < bag.Length && bag[slot] == null && count <= def.Max) { bag[slot] = new ItemStack { Def = def, Count = count, Meta = meta }; return true; }
+            bool own = limit == 0 && bag.Length == Slots; // i posti dell'equipaggiamento prendono solo il loro oggetto
+            if (slot >= 0 && slot < bag.Length && bag[slot] == null && count <= def.Max && (!own || BagLayout.Allows(slot, def))) { bag[slot] = new ItemStack { Def = def, Count = count, Meta = meta }; return true; }
             foreach (var s in bag.Where(s => s != null && s.Def == def && s.Meta == meta))
             {
                 int n = Math.Min(count, Math.Max(0, def.Max - s.Count));
@@ -127,7 +177,7 @@ namespace Nexo
             }
             for (int i = 0; i < bag.Length && count > 0; i++)
             {
-                if (bag[i] != null) continue;
+                if (bag[i] != null || own && !BagLayout.Allows(i, def)) continue;
                 int n = Math.Min(count, def.Max);
                 bag[i] = new ItemStack { Def = def, Count = n, Meta = meta };
                 count -= n;
@@ -140,7 +190,8 @@ namespace Nexo
             if (def == null || count <= 0 || count > (long)bag.Length * def.Max) return false;
             int max = limit > 0 ? limit : Math.Max(MaxWeight(bag), BaseGrams + def.ExtraGrams);
             if (Weight(bag) + (long)def.Grams * count > max) return false;
-            return bag.Sum(s => s == null ? (long)def.Max : s.Def == def && s.Meta == meta ? Math.Max(0, def.Max - s.Count) : 0L) >= count;
+            bool own = limit == 0 && bag.Length == Slots;
+            return bag.Select((s, i) => s == null ? own && !BagLayout.Allows(i, def) ? 0L : (long)def.Max : s.Def == def && s.Meta == meta ? Math.Max(0, def.Max - s.Count) : 0L).Sum() >= count;
         }
 
         public static int Count(ItemStack[] bag, string name, string meta = null)

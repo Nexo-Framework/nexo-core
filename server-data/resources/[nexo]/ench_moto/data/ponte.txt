@@ -1,0 +1,54 @@
+# Moto Sprint, pista del Ponte: 3.4 km di autostrada costiera, da sud fino a Paleto Bay passando sul ponte di Cassidy Creek. 1 giro.
+# Punti presi dalle strade del gioco e quote misurate sull'asfalto (collisioni di GTA).
+# EN: Moto Sprint, bridge track: coastal highway north to Paleto Bay over the Cassidy Creek bridge. Heights measured on the road surface.
+# moto = modello, nome = nome della pista, desc = descrizione breve, giri = giri della gara,
+# raggio = metri entro cui un checkpoint vale, spawn = griglia (x,y,z,direzione),
+# checkpoint = nell'ordine in cui si prendono, l'ultimo e' il traguardo. In gioco: F8, scrivi  pos  e copia la riga.
+# EN: moto = model, nome = track name, desc = short description, giri = laps, raggio = checkpoint radius in metres,
+# spawn = grid, checkpoint = in order, the last one is the finish line.
+# versione = cambiala quando rifai il percorso: i record vecchi non valgono piu'. EN: change it when the route changes, old records are dropped.
+nome|Ponte
+desc|Autostrada costiera: dritti veloci, il ponte di Cassidy Creek e arrivo a Paleto Bay, 3,4 km.
+versione|2
+moto|bati2
+giri|1
+raggio|18
+
+spawn|-2554.7,3415.1,12.2,345
+spawn|-2551.5,3411.3,12.2,345
+spawn|-2556.1,3409.7,12.2,345
+spawn|-2553.0,3405.9,12.2,345
+spawn|-2557.6,3404.3,12.2,345
+spawn|-2554.4,3400.5,12.2,346
+spawn|-2558.9,3398.8,12.2,347
+spawn|-2555.7,3395.1,12.2,347
+spawn|-2560.2,3393.3,12.3,347
+spawn|-2556.9,3389.7,12.3,347
+
+checkpoint|-2501.7,3536.3,13.7,335
+checkpoint|-2478.8,3657.2,12.8,354
+checkpoint|-2455.4,3780.6,18.7,341
+checkpoint|-2404.4,3895.4,23.6,342
+checkpoint|-2358.5,4012.4,26.8,341
+checkpoint|-2323.1,4132.9,36.3,339
+checkpoint|-2260.6,4241.4,43.0,324
+checkpoint|-2196.8,4348.3,50.3,343
+checkpoint|-2131.9,4445.9,62.5,276
+checkpoint|-2021.7,4493.0,56.0,330
+checkpoint|-1934.9,4583.9,56.0,315
+checkpoint|-1845.5,4672.8,56.0,315
+checkpoint|-1756.0,4761.4,56.4,313
+checkpoint|-1658.0,4840.3,60.0,313
+checkpoint|-1567.5,4928.0,60.5,314
+checkpoint|-1482.6,5021.0,61.6,314
+checkpoint|-1380.5,5094.3,60.1,294
+checkpoint|-1307.0,5188.1,57.9,349
+checkpoint|-1227.4,5252.2,49.3,259
+checkpoint|-1118.9,5302.4,49.7,307
+checkpoint|-1014.2,5367.9,41.4,314
+checkpoint|-901.2,5420.0,35.4,286
+checkpoint|-791.8,5480.2,33.1,301
+checkpoint|-685.3,5547.4,37.1,304
+checkpoint|-595.6,5633.9,37.8,331
+checkpoint|-543.1,5748.3,35.3,337
+checkpoint|-486.2,5860.4,32.7,328

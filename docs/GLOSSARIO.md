@@ -62,6 +62,8 @@ I nomi italiani usati nel progetto (codice, UI, documenti) e cosa significano. T
 | **Arena** | Tutti contro tutti, 25 eliminazioni o 10 minuti. |
 | **Gungame** | Eliminazioni fanno passare all'arma successiva (15 livelli); il coltello ruba un livello. |
 | **Duello** | 1 contro 1, primo a 3 round, coda e bucket dedicato per coppia (`701+`). |
+| **PvP Mappe** | PvP su luoghi di GTA: all'ingresso si sceglie mappa, arma (una sola, non si cambia) e formato 1v1/2v2/3v3; coda per mappa e formato, primo a 3 round, bucket dedicato per partita (`50000+`). |
+| **PvP Squadre** | PvP a squadre (3v3, 4v4, 5v5) su Arena X5 e luoghi di GTA: si sceglie squadra A o B, una sola arma e facoltativamente la mappa; coda separata per A e B, mappe in rotazione o vinte dal voto dei giocatori in coda, primo a 3 round, bucket dedicato per partita (`51000+`). |
 | **Drift** | Derapata libera all'aeroporto, punteggio misurato dal client e validato dal server; Backspace rimette l'auto in pista. |
 | **Gang War** | Due squadre, tre zone da conquistare. |
 | **Premio** (pay) | Pagamento in denaro per un'azione di gioco, con tetto orario (`ench_hour_cap`). |

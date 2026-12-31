@@ -5,20 +5,30 @@
   import { ui } from '../../svelte/ui';
   import { fetchNui, fetchRpc } from '../../lib/nui';
   import { closeMenu, notify } from '../../store/ui';
-  import { tr } from '../../lib/i18n';
+  import { locale, tr } from '../../lib/i18n';
+  import { chatLook, hasNear } from './looks';
+  import { readable } from 'svelte/store';
+  import { placeIn, spotTransform, useHudLayout } from '../../store/hudLayout';
+  import './chat.css';
 
-  const VISIBLE_MS = 9000;
-  const TONE = { all: 'text-emerald-300', near: 'text-sky-300', me: 'text-violet-200', job: 'text-amber-200', system: 'text-slate-300' };
+  const layout = readable(useHudLayout.getState(), (set) => { set(useHudLayout.getState()); return useHudLayout.subscribe(set); });
+
+  const TONE = { all: 'text-accent-300', near: 'text-sky-300', me: 'text-violet-200', do: 'text-emerald-200', try: 'text-violet-200', dice: 'text-violet-200', ooc: 'text-slate-400', job: 'text-amber-200', system: 'text-slate-300' };
 
   const open = $derived($ui.menu === 'chat');
   const lines = $derived($ui.chat);
   const last = $derived(lines[lines.length - 1]?.key);
   const mode = $derived($ui.stats.mode);
   const rp = $derived(mode.startsWith('rp'));
+  const near = $derived(hasNear(mode));
+  const look = $derived(chatLook(mode));
+  const place = $derived(placeIn($layout.layouts, mode, 'chat')); // posto scelto da F7
+  const edit = $derived($layout.edit);
+  const clock = (at: number) => new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
   // Canali: scrivono il prefisso al posto tuo. Il server decide comunque chi riceve.
   const channels = $derived([
-    ...(rp ? [{ id: 'near', label: tr('Vicino'), prefix: '' }, { id: 'all', label: tr('Tutti'), prefix: '//' }] : [{ id: 'all', label: tr('Tutti'), prefix: '' }]),
+    ...(rp ? [{ id: 'near', label: tr('Vicino'), prefix: '' }, { id: 'all', label: tr('Tutti'), prefix: '//' }] : [{ id: 'all', label: tr('Tutti'), prefix: '' }, ...(near ? [{ id: 'near', label: tr('Vicino'), prefix: '/v ' }] : [])]),
     ...($ui.stats.job ? [{ id: 'job', label: tr('Lavoro'), prefix: '/l ' }] : []),
   ]);
   let picked = $state('');
@@ -29,7 +39,13 @@
     ...(mode === 'lobby' ? [{ name: '/skin', help: tr('rifai il personaggio') }] : []),
     { name: '/report', help: tr('segnala un problema agli admin') },
     { name: '/soccorso', help: tr('chiama i medici in turno') },
-    ...(rp ? [{ name: '/me', help: tr('descrive un gesto del personaggio') }] : []),
+    ...(near ? [
+      { name: '/me', help: tr('descrive un gesto del personaggio') },
+      { name: '/do', help: tr('descrive la scena intorno') },
+      { name: '/try', help: tr('ci prova: decide la sorte') },
+      { name: '/dices', help: tr('tira due dadi') },
+      { name: '/ooc', help: tr('parla fuori dal personaggio') },
+    ] : []),
     ...$ui.chatHints,
   ]);
 
@@ -42,7 +58,7 @@
   $effect(() => {
     if (!last) return;
     recent = true;
-    const t = setTimeout(() => (recent = false), VISIBLE_MS);
+    const t = setTimeout(() => (recent = false), look.visibleMs);
     return () => clearTimeout(t);
   });
   $effect(() => {
@@ -65,7 +81,7 @@
         notify('ok', tr('Teletrasportato al segnaposto'));
         return;
       }
-      const own = t.startsWith('//') || /^\/(me|l|skin|soccorso|sos|report|auto|car|back|torna|noclip|nc)(\s|$)/i.test(t);
+      const own = t.startsWith('//') || /^\/(me|do|try|prova|dices|dadi|ooc|v|vicino|l|skin|soccorso|sos|report|auto|car|back|torna|noclip|nc)(\s|$)/i.test(t);
       if (t.startsWith('/') && !own) await fetchNui('command', { text: t.slice(1) });
       else await fetchRpc('chat:send', own ? t : channel.prefix + t);
     } catch (e) {
@@ -88,25 +104,28 @@
   const focus = (el: HTMLElement) => el.focus();
 </script>
 
-{#if open || lines.length}
-  <div class={['fixed bottom-52 left-7 w-[380px] font-sans text-sm text-slate-100 transition-opacity duration-300', !open && !recent && 'opacity-0', !open && 'pointer-events-none']}>
+{#if open || lines.length || edit}
+  <div data-hud="chat" style:transform={spotTransform(place) || null} style:opacity={place.off && !open ? (edit ? 0.3 : 0) : null} style:--hw="380px" style:--hh="110px" class={['chat hud-spot fixed bottom-[290px] left-7 w-[380px] font-sans', look.compact ? 'text-[13px]' : 'text-sm', `chat--${look.skin}`, ' text-main transition-opacity duration-300', !open && !recent && !edit && 'opacity-0', !open && 'pointer-events-none']}>
     <div class={['flex max-h-56 flex-col-reverse gap-1 rounded-xl', open ? 'glass-lite overflow-y-auto p-2.5' : 'overflow-hidden']}>
-      {#each [...(open ? lines : lines.slice(-6))].reverse() as l (l.key)}
-        <p in:fly={{ x: -18, duration: 180 }} class={['w-fit max-w-full shrink-0 break-words leading-snug', !open && 'rounded-lg bg-slate-950/70 px-2.5 py-1']}>
+      {#each [...(open ? lines : lines.slice(-look.lines))].reverse() as l (l.key)}
+        <p in:fly={{ x: -18, duration: 180 }} class={['w-fit max-w-full shrink-0 break-words leading-snug', !open && 'chat-line']}>
           {#if l.admin}<ShieldCheck size={13} class="mr-1 inline text-amber-300" aria-label="Admin" />{/if}
-          {#if l.kind === 'me'}<i class={TONE.me}>{l.from} {l.text}</i>
-          {:else}{#if l.from}<b class={l.admin ? 'text-amber-300' : TONE[l.kind]}>{l.from}</b>{/if} <span class={l.kind === 'system' ? TONE.system : ''}>{l.text}</span>{/if}
+          {#if look.time && l.at}<time class="ui-num mr-1 text-[0.85em] text-faint">{clock(l.at)}</time>{/if}
+          {#if l.kind === 'me' || l.kind === 'try' || l.kind === 'dice'}<i class={TONE[l.kind]}>{l.from} {l.text}</i>
+          {:else if l.kind === 'do'}<i class={TONE.do}>{l.text} ({l.from})</i>
+          {:else if l.kind === 'ooc'}<span class={TONE.ooc}>(( {l.from}: {l.text} ))</span>
+          {:else}{#if look.ids && l.id > 0}<span class="ui-num mr-1 text-[0.85em] text-faint">#{l.id}</span>{/if}{#if l.from}<b class={l.admin ? 'text-amber-300' : TONE[l.kind]}>{l.from}</b>{/if} <span class={l.kind === 'system' ? TONE.system : ''}>{l.text}</span>{/if}
         </p>
       {/each}
-      {#if !lines.length}<p class="text-slate-400">{tr('Ancora nessun messaggio.')}</p>{/if}
+      {#if !lines.length}<p class="text-dim">{tr('Ancora nessun messaggio.')}</p>{/if}
     </div>
     {#if open}
-      <div class="glass mt-2 flex items-center gap-2.5 rounded-xl px-3 py-2.5 focus-within:border-emerald-400/50">
+      <div class="glass mt-2 flex items-center gap-2.5 rounded-xl px-3 py-2.5 focus-within:border-accent-400/50">
         <button onclick={() => (picked = channels[(channels.indexOf(channel) + 1) % channels.length].id)} class={['font-semibold', TONE[channel.id as keyof typeof TONE]]}>{channel.label}</button>
-        <input use:focus bind:value={text} maxlength={200} onkeydown={onKey} placeholder={channels.length > 1 ? tr('Scrivi, TAB cambia canale') : tr('Scrivi un messaggio')} aria-label={tr('Messaggio')} class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-500" />
+        <input use:focus bind:value={text} maxlength={200} onkeydown={onKey} placeholder={channels.length > 1 ? tr('Scrivi, TAB cambia canale') : tr('Scrivi un messaggio')} aria-label={tr('Messaggio')} class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint" />
       </div>
       {#each shown as h (h.name)}
-        <p class="mt-1 rounded-lg bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300"><b class="text-slate-100">{h.name}</b>&nbsp; {h.help}</p>
+        <p class="mt-1 rounded-lg bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300"><b class="text-main">{h.name}</b>&nbsp; {h.help}</p>
       {/each}
     {/if}
   </div>

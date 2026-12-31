@@ -1,1 +1,0 @@
-import{n,t}from"./CasaPanel-CJDIqC1m.js";import{t as e}from"./Shell-CiO4kjdK.js";import{c as r}from"./index-dFSUCDMA.js";import{Z as i}from"./start-CCYY7zza.js";var a=i();function o(){return a.jsx(e,{title:r(`Casa`),subtitle:r(`Contratto, entra ed esci, armadio`),icon:a.jsx(n,{size:18}),className:`w-[440px]`,children:a.jsx(t,{})})}export{o as default};

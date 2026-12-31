@@ -50,6 +50,8 @@ namespace Nexo
         /// <summary>Applica le regole dell'uccisione. Ritorna true se killer ha vinto la partita.</summary>
         internal abstract bool Score(Member victim, Member killer, int weapon);
         internal virtual string ValueOf(Member m) => m.Score.ToString();
+        /// <summary>Riquadro proprio della modalità sopra la classifica (JSON), null = nessuno.</summary>
+        internal virtual string Panel(Member m) => null;
         internal virtual void ResetMember(Member m) { }
         protected virtual void OnNewMatch() { }
         internal virtual int Rank(Member m) => m.Score;
@@ -136,7 +138,8 @@ namespace Nexo
         internal void Push()
         {
             string sub = Paused ? L.T("Prossima arena tra poco") : _live ? Current.Name : L.T("{0} - riscaldamento, in attesa di un avversario", Current.Name);
-            PushAll(MatchJson(_title, sub, _live && !Paused ? _left : -1, Ranking().Take(8), ValueOf));
+            var top = Ranking().Take(8).ToList();
+            foreach (var m in Members.Values) Ui.Push(P(m), MatchJson(_title, sub, _live && !Paused ? _left : -1, top, ValueOf, Panel(m)));
         }
     }
 }

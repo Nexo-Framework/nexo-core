@@ -1,0 +1,5 @@
+Foto dall'alto delle arene (grove, legion, sandy), 1,6 pixel per metro, e di tutta la mappa (mondo), 0,22 pixel per metro.
+Fonte: https://github.com/CreepPork/GTAV-Maps, cartella "satellite", livelli 7 e 5. Licenza MIT, copyright 2019 Ralfs Garkaklis (testo in LICENZA-GTAV-Maps.txt).
+Ritagliate e allineate alle coordinate del gioco, scritte dei quartieri tolte, ombre schiarite.
+La licenza MIT e' quella della raccolta; la citta' ritratta e' di GTA V, che appartiene a Rockstar Games.
+EN: aerial photos of the arenas, cropped from the MIT-licensed GTAV-Maps collection; the pictured world belongs to Rockstar Games.

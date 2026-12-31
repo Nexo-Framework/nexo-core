@@ -1,0 +1,15 @@
+using CodeWalker.GameFiles; using CodeWalker.Utils; using System.Globalization;
+CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+var gta=args[2];
+GTA5Keys.LoadFromPath(gta,null);
+var m=new RpfManager(); m.Init(gta,s=>{},e=>{},false,true);
+var want=args[1].Split(','); var O=args[0]; Directory.CreateDirectory(O);
+foreach(var v in want){ RpfFileEntry yft=null,ytd=null;
+ foreach(var f in m.AllRpfs){ if(f.AllEntries==null||f.Path.StartsWith("mods"))continue; foreach(var e in f.AllEntries) if(e is RpfFileEntry x){ if(x.NameLower==v+".yft")yft=x; if(x.NameLower==v+".ytd")ytd=x; } }
+ var y=RpfFile.GetFile<YtdFile>(ytd,ytd.File.ExtractFile(ytd));
+ foreach(var t in y.TextureDict.Textures.data_items) if(t.Name.ToLower().Contains("sign")||t.Name.ToLower().Contains("liver")){ var px=DDSIO.GetPixels(t,0); File.WriteAllBytes($"{O}/{v}@{t.Name.ToLower()}@{t.Width}x{t.Height}.bgra",px); }
+ var fr=RpfFile.GetFile<YftFile>(yft,yft.File.ExtractFile(yft)); var w=new StreamWriter($"{O}/{v}.tri");
+ void D(DrawableBase d,string tag,float ox,float oy,float oz){ if(d?.DrawableModels?.High==null)return; foreach(var mo in d.DrawableModels.High) foreach(var g in mo.Geometries){ var tex=string.Join(",",g.Shader.ParametersList.Parameters.Where(p=>p.Data is TextureBase).Select(p=>((TextureBase)p.Data).Name)); 
+   var vd=g.VertexData; var ids=g.IndexBuffer.Indices; bool l=tex.ToLower().Contains("sign")||tex.ToLower().Contains("liver"); Console.WriteLine($"{v} {tag} sh={g.Shader.Name} file={g.Shader.FileName} tri={ids.Length/3} {tex}");
+   if(!l)continue; w.WriteLine($"# {tag} {g.Shader.Name} {tex}"); foreach(var i in ids){ var p=vd.GetVector3(i,0); string s=$"{p.X+ox:F4} {p.Y+oy:F4} {p.Z+oz:F4}"; for(int c=6;c<10;c++) if(((uint)vd.Info.Flags>>c&1)==1){ var u=vd.GetVector2(i,c); s+=$" {u.X:F5} {u.Y:F5}"; } w.WriteLine(s);} } }
+ D(fr.Fragment.Drawable,"corpo",0,0,0); var ch=fr.Fragment.PhysicsLODGroup?.PhysicsLOD1?.Children?.data_items; if(ch!=null) foreach(var c in ch) D(c.Drawable1,"pezzo"+c.BoneTag,0,0,0); w.Close(); }

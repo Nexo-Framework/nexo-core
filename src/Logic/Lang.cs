@@ -59,7 +59,7 @@ namespace Nexo
             { "gather", "raccolta" }, { "station", "stazione" }, { "recipe", "ricetta" }, { "market", "mercato" }, { "price", "prezzo" },
             { "impound", "sequestro" }, { "dealer", "concessionario" }, { "field", "campo" }, { "zone", "zona" },
             { "arrival", "arrivo" }, { "hospital", "ospedale" }, { "shop", "negozio" }, { "storage", "deposito" }, { "clothing", "abbigliamento" }, { "armory", "armeria" },
-            { "top", "maglia" }, { "undershirt", "sotto" }, { "arms", "braccia" }, { "pants", "pantaloni" }, { "shoes", "scarpe" }, { "neck", "collane" }, { "hat", "cappello" }, { "glasses", "occhiali" },
+            { "top", "maglia" }, { "undershirt", "sotto" }, { "arms", "braccia" }, { "pants", "pantaloni" }, { "shoes", "scarpe" }, { "neck", "collane" }, { "hat", "cappello" }, { "glasses", "occhiali" }, { "earrings", "orecchini" }, { "watch", "orologio" }, { "bracelet", "bracciale" },
             // lavori.cfg, valori
             { "deliveries", "consegne" }, { "rides", "corse" }, { "callouts", "interventi" }, { "free", "libero" }, { "open", "libera" }, { "invite", "invito" },
             { "appointment", "nomina" }, { "police", "polizia" }, { "yes", "si" }, { "none", "no" }, { "car", "auto" }, { "injured", "ferito" },

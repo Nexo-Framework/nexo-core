@@ -1,18 +1,32 @@
-import { ArrowLeft, Bell, BriefcaseBusiness, Car, HeartPulse, Home, Landmark, Medal, MessageSquare, Receipt, Settings, ShieldCheck, ShoppingCart, Signal, Trophy, UserRound, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowLeft, Bell, BriefcaseBusiness, Camera, Car, Crosshair as CrosshairIcon, Flashlight, HeartPulse, Home, Images, Landmark, Map as MapIcon, Medal, MessageSquare, Receipt, Settings, ShieldCheck, ShoppingCart, Signal, Trophy, UserRound, Users } from 'lucide-react';
+import { useEffect, useState, type FocusEvent } from 'react';
 import { fmt, levelOf } from '../../lib/level';
-import { fetchRpc } from '../../lib/nui';
+import { fetchNui, fetchRpc, isPhoneScreen, toMod } from '../../lib/nui';
+import { setPhonePanel, usePhonePose } from '../../lib/phonePose';
+import { photosElsewhere, takeStartApp } from '../../lib/phoneLink';
+import { PhoneCursor } from './PhoneCursor';
+import { PhoneRemote } from './PhoneRemote';
 import { pref, setPref } from '../../lib/prefs';
 import type { Boards, ChatResult, ContactList, DealerResult, GarageResult, InboxResult, InvoiceList, NoticeList, PhoneApp, PhoneAppResult, PoliceInfo } from '../../lib/types';
 import { closeMenu, notify, openMenu, useUi } from '../../store/ui';
+import { usePhoto, useTorch } from '../../store/phone';
 import { CasaPanel } from '../casa/CasaPanel';
 import { locale, tr } from '../../lib/i18n';
+import { GalleryApp } from './GalleryApp';
+import { GpsApp } from './GpsApp';
+import { MirinoApp } from './MirinoApp';
+import PhotoCamera from './PhotoCamera';
+import { RaidCarApp } from './RaidCarApp';
 
-type AppId = 'bank' | 'stats' | 'server' | 'char' | 'boards' | 'settings' | 'shop' | 'rent' | 'jobs' | 'garage' | 'dealer' | 'bills' | 'police' | 'sos' | 'casa' | 'messages' | 'contacts' | 'notices';
+type AppId = 'gps' | 'mirino' | 'camera' | 'gallery' | 'bank' | 'stats' | 'server' | 'char' | 'boards' | 'settings' | 'shop' | 'rent' | 'jobs' | 'garage' | 'dealer' | 'bills' | 'police' | 'sos' | 'casa' | 'messages' | 'contacts' | 'notices' | 'raidcar';
 const APPS: { id: AppId; label: string; icon: typeof Landmark; color: string }[] = [
   { id: 'messages', label: tr('Messaggi'), icon: MessageSquare, color: 'from-sky-400 to-cyan-600' },
   { id: 'contacts', label: tr('Rubrica'), icon: Users, color: 'from-teal-400 to-emerald-600' },
   { id: 'notices', label: tr('Notifiche'), icon: Bell, color: 'from-amber-400 to-orange-600' },
+  { id: 'gps', label: 'GPS', icon: MapIcon, color: 'from-lime-400 to-emerald-700' },
+  { id: 'camera', label: tr('Fotocamera'), icon: Camera, color: 'from-zinc-400 to-zinc-700' },
+  { id: 'gallery', label: tr('Galleria'), icon: Images, color: 'from-orange-400 to-rose-600' },
+  { id: 'mirino', label: tr('Mirino'), icon: CrosshairIcon, color: 'from-red-400 to-red-700' },
   { id: 'bank', label: tr('Banca'), icon: Landmark, color: 'from-emerald-400 to-teal-600' },
   { id: 'stats', label: tr('Statistiche'), icon: Trophy, color: 'from-amber-400 to-orange-600' },
   { id: 'char', label: tr('Personaggio'), icon: UserRound, color: 'from-sky-400 to-blue-600' },
@@ -23,6 +37,7 @@ const APPS: { id: AppId; label: string; icon: typeof Landmark; color: string }[]
 
 // Il negozio dal telefono non c'e' nell'RP (si va di persona); il noleggio c'e' solo li'.
 const appsIn = (mode: string) => [
+  ...(mode === 'gangwar' ? [{ id: 'raidcar' as const, label: tr('Auto'), icon: Car, color: 'from-orange-400 to-red-600' }] : []),
   ...APPS,
   ...(mode === 'lobby' || mode === 'drift' ? [{ id: 'shop' as const, label: tr('Negozio'), icon: ShoppingCart, color: 'from-rose-400 to-pink-600' }] : []),
   ...(mode.startsWith('rp') ? [
@@ -61,32 +76,61 @@ export default function Phone() {
   useEffect(() => {
     fetchRpc<PhoneApp[]>('phone:apps').then((list) => setExtras(Array.isArray(list) ? list : []), () => {});
   }, []);
+  // Avvisi per chi tiene il telefono in mano al personaggio (modulo a parte): telefono aperto, si sta scrivendo.
+  const pose = usePhonePose();
+  useEffect(() => { if (!isPhoneScreen) void toMod('telefono', 'pronto'); }, []);
+  useEffect(() => { const a = takeStartApp(); if (a) setApp(a as AppId); }, [pose]);
+  const typing = (on: boolean) => (e: FocusEvent) => {
+    if (!isPhoneScreen && (e.target as HTMLElement).matches('input, textarea')) void toMod('telefono', 'scrive', on ? '1' : '0');
+  };
+  const openApp = (id: AppId) => {
+    if (id === 'messages') setChatWith('');
+    if (!(id === 'gallery' && photosElsewhere())) setApp(id);
+  };
+  const place = isPhoneScreen ? 'left-0 top-0 h-[640px]' : pose === 'hand' ? 'left-0 top-0 h-[640px] origin-top-left [will-change:transform]'
+    : `menu-enter bottom-8 right-10 h-[min(640px,calc(100vh-80px))] ${pose === 'wait' ? 'invisible' : ''}`;
+  const frame = isPhoneScreen ? '' : 'rounded-[2.4rem] border-[5px] border-slate-900 shadow-[0_20px_60px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)]';
+  const photo = usePhoto((s) => s.on);
+  const torch = useTorch((s) => s.on);
+  const flip = () => fetchNui<{ on?: boolean }>('torch', { on: !torch }).then((r) => useTorch.setState({ on: !!r.on }), () => undefined);
+  if (photo) return <PhotoCamera />; // il telefono torna dov'era quando si esce dalla fotocamera
+  if (pose === 'model' && !isPhoneScreen) return <><PhoneCursor /><PhoneRemote /></>; // lo disegna il gioco sul modello: da qui solo mouse e tastiera
   const mine = extras.filter((a) => !APPS.some((b) => b.id === a.id) && (!a.modes || a.modes.split(',').includes(mode)));
   return (
-    <div className="menu-enter fixed bottom-8 right-10 flex h-[min(560px,calc(100vh-80px))] w-[280px] flex-col overflow-hidden rounded-[2.2rem] border-[5px] border-slate-900 bg-gradient-to-b from-[#1e3a5f] to-[#05070d] font-sans text-white shadow-2xl">
+    <div ref={setPhonePanel} onFocus={typing(true)} onBlur={typing(false)} className={`phone fixed ${place} flex w-[308px] flex-col overflow-hidden ${frame} bg-[radial-gradient(ellipse_at_top,#1e3a5f_0%,#0b1220_55%,#05070d_100%)] font-sans text-white`}>
+      {!isPhoneScreen && <PhoneCursor />}
       <div className="flex items-center justify-between px-5 pt-3 text-xs text-white/70">
         <span>{new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</span>
-        <button onClick={closeMenu} className="rounded px-1.5 hover:bg-white/10" aria-label={tr('Chiudi')}>✕</button>
+        <button onClick={() => void flip()} aria-pressed={torch} aria-label={torch ? tr('Spegni la torcia') : tr('Accendi la torcia')}
+          className={`relative -my-1.5 ml-auto mr-1 flex h-7 w-9 items-center justify-center rounded-lg after:absolute after:-bottom-1.5 after:-left-2 after:right-0 after:-top-3 ${torch ? 'bg-amber-300 text-slate-900' : 'hover:bg-slot-hover'}`}>
+          <Flashlight size={16} />
+        </button>
+        <button onClick={closeMenu} className="relative -my-1.5 -mr-2 flex h-7 w-9 items-center justify-center rounded-lg text-base after:absolute after:-inset-x-3 after:-bottom-1.5 after:-top-3 hover:bg-slot-hover" aria-label={tr('Chiudi')}>✕</button>
       </div>
       <div className="flex-1 overflow-auto p-5">
         {ext ? (
           <>
-            <button onClick={() => setExt(null)} className="mb-4 flex items-center gap-2 text-sm font-semibold hover:text-emerald-300">
+            <button data-pad-back onClick={() => setExt(null)} className="mb-4 flex items-center gap-2 text-sm font-semibold hover:text-accent-300">
               <ArrowLeft size={16} /> {ext.label}
             </button>
             <ExternalApp app={ext} />
           </>
         ) : current ? (
           <>
-            <button onClick={() => setApp(null)} className="mb-4 flex items-center gap-2 text-sm font-semibold hover:text-emerald-300">
+            <button data-pad-back onClick={() => setApp(null)} className="mb-4 flex items-center gap-2 text-sm font-semibold hover:text-accent-300">
               <ArrowLeft size={16} /> {current.label}
             </button>
+            {app === 'gps' && <div className="absolute inset-x-0 bottom-0 top-20 overflow-hidden rounded-b-[2.1rem]"><GpsApp /></div>}
+            {app === 'camera' && <CameraApp />}
+            {app === 'gallery' && <GalleryApp />}
+            {app === 'mirino' && <MirinoApp />}
             {app === 'bank' && <Bank />}
             {app === 'stats' && <StatsApp />}
             {app === 'char' && <CharacterApp />}
             {app === 'boards' && <BoardsApp />}
             {app === 'settings' && <SettingsApp />}
             {app === 'server' && <Server />}
+            {app === 'raidcar' && <RaidCarApp />}
             {app === 'garage' && <GarageApp />}
             {app === 'dealer' && <DealerApp />}
             {app === 'bills' && <BillsApp />}
@@ -105,7 +149,7 @@ export default function Phone() {
                 <button key={a.id} onClick={() => {
                   if (a.id === 'shop' || a.id === 'jobs') openMenu(a.id);
                   else if (a.id === 'rent') rent();
-                  else { if (a.id === 'messages') setChatWith(''); setApp(a.id); }
+                  else openApp(a.id);
                 }} className="flex flex-col items-center gap-1.5">
                   <span className={`relative flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br ${a.color}`}>
                     <a.icon size={24} />
@@ -115,6 +159,10 @@ export default function Phone() {
                 </button>
               );
             })}
+            <button onClick={() => void flip()} aria-pressed={torch} className="flex flex-col items-center gap-1.5">
+              <span className={`flex h-13 w-13 items-center justify-center rounded-2xl ${torch ? 'bg-amber-300 text-slate-900 shadow-[0_0_22px_rgba(252,211,77,0.75)]' : 'bg-gradient-to-br from-yellow-500 to-amber-800'}`}><Flashlight size={24} /></span>
+              <span className="text-[11px] text-white/80">{tr('Torcia')}</span>
+            </button>
             {mine.map((a) => {
               const Icon = EXTRA_ICONS[a.icon] ?? BriefcaseBusiness;
               const color = EXTRA_COLORS[a.color] ?? EXTRA_COLORS.slate;
@@ -157,6 +205,23 @@ function ExternalApp({ app }: { app: PhoneApp }) {
   );
 }
 
+/** La fotocamera la apre il gioco: se non puo' (in auto, a terra) risponde con il motivo. */
+function CameraApp() {
+  const [error, setError] = useState('');
+  const start = () => {
+    setError('');
+    fetchNui<{ ok: boolean; error?: string }>('photoMode', { on: true }).then((r) => setError(r.ok ? '' : (r.error ?? '')), (e: Error) => setError(e.message));
+  };
+  return (
+    <div className="grid place-items-center gap-4 rounded-2xl bg-white/10 p-7 text-center text-sm">
+      <Camera size={44} />
+      <p className="text-xs leading-relaxed text-white/70">{tr('Le foto restano nella Galleria, solo sul tuo PC.')}</p>
+      <button onClick={start} className="w-full rounded-xl bg-accent-600 py-2.5 text-sm font-medium hover:bg-accent-500">{tr('Apri la fotocamera')}</button>
+      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+    </div>
+  );
+}
+
 async function rent() {
   try {
     await fetchRpc('rp:rent');
@@ -179,7 +244,7 @@ function BoardsApp() {
   const rows = data?.[board] ?? [];
   return (
     <>
-      <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-lg bg-black/30 p-0.5 text-[11px]" role="tablist">
+      <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-lg bg-inset p-0.5 text-[11px]" role="tablist">
         {BOARDS.map(([id, label]) => <button key={id} role="tab" aria-selected={id === board} onClick={() => setBoard(id)} className={`rounded-md py-1.5 ${id === board ? 'bg-white/20 font-semibold' : 'text-white/70 hover:text-white'}`}>{label}</button>)}
       </div>
       {error && <p className="text-xs text-rose-300">{error}</p>}
@@ -213,7 +278,7 @@ function Toggle({ k, label }: { k: Parameters<typeof pref>[0]; label: string }) 
   return (
     <button role="switch" aria-checked={on} onClick={() => { setPref(k, !on); setOn(!on); }} className="flex items-center justify-between rounded-xl bg-white/10 px-3.5 py-2.5 text-sm hover:bg-white/15">
       {label}
-      <span className={`flex h-5 w-9 rounded-full p-0.5 transition-colors ${on ? 'bg-emerald-500' : 'bg-black/50'}`}><i className={`h-4 w-4 rounded-full bg-white transition-transform ${on ? 'translate-x-4' : ''}`} /></span>
+      <span className={`flex h-5 w-9 rounded-full p-0.5 transition-colors ${on ? 'bg-accent-500' : 'bg-black/50'}`}><i className={`h-4 w-4 rounded-full bg-white transition-transform ${on ? 'translate-x-4' : ''}`} /></span>
     </button>
   );
 }
@@ -247,10 +312,10 @@ function Bank() {
         value={text}
         onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 9))}
         placeholder={tr('Importo')}
-        className="mt-2 rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 font-mono outline-none placeholder:text-white/40 focus:border-emerald-400"
+        className="mt-2 rounded-xl border border-line bg-inset px-3.5 py-2.5 font-mono outline-none placeholder:text-white/40 focus:border-accent-400"
       />
       <div className="grid grid-cols-2 gap-2">
-        <button disabled={amount < 1 || amount > cash} onClick={() => move(amount)} className="rounded-xl bg-emerald-600 py-2.5 text-sm font-medium enabled:hover:bg-emerald-500 disabled:opacity-40">{tr('Versa')}</button>
+        <button disabled={amount < 1 || amount > cash} onClick={() => move(amount)} className="rounded-xl bg-accent-600 py-2.5 text-sm font-medium enabled:hover:bg-accent-500 disabled:opacity-40">{tr('Versa')}</button>
         <button disabled={amount < 1 || amount > bank} onClick={() => move(-amount)} className="rounded-xl bg-white/15 py-2.5 text-sm font-medium enabled:hover:bg-white/25 disabled:opacity-40">{tr('Preleva')}</button>
       </div>
     </div>
@@ -339,21 +404,21 @@ function PoliceApp() {
               ) : (
                 <>
                   {!picked.near && <p className="text-[11px] text-amber-200">{tr('Avvicinati entro 6 m per agire.')}</p>}
-                  <div className="border-t border-white/10 pt-2">
+                  <div className="border-t border-line pt-2">
                     <p className="mb-1 text-[11px] font-semibold">{tr('Arresta')}</p>
                     <div className="flex gap-1.5">
-                      <input value={seconds} onChange={(e) => setSeconds(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder={tr('Secondi')} aria-label={tr('Secondi in cella')} className="w-20 rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
-                      <input value={jailReason} onChange={(e) => setJailReason(e.target.value.slice(0, 160))} placeholder={tr('Motivo')} aria-label={tr('Motivo arresto')} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                      <input value={seconds} onChange={(e) => setSeconds(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder={tr('Secondi')} aria-label={tr('Secondi in cella')} className="w-20 rounded-lg border border-line bg-inset px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                      <input value={jailReason} onChange={(e) => setJailReason(e.target.value.slice(0, 160))} placeholder={tr('Motivo')} aria-label={tr('Motivo arresto')} className="min-w-0 flex-1 rounded-lg border border-line bg-inset px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
                     </div>
-                    <button disabled={!picked.near} onClick={() => act('police:arrest', `${seconds}|${jailReason}`, tr('Arrestato'))} className="mt-1.5 w-full rounded-lg bg-blue-500 py-1.5 text-[11px] font-semibold text-blue-950 enabled:hover:bg-blue-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Arresta')}</button>
+                    <button disabled={!picked.near} onClick={() => act('police:arrest', `${seconds}|${jailReason}`, tr('Arrestato'))} className="mt-1.5 w-full rounded-lg bg-blue-500 py-1.5 text-[11px] font-semibold text-blue-950 enabled:hover:bg-blue-400 disabled:bg-white/10 disabled:text-dim">{tr('Arresta')}</button>
                   </div>
-                  <div className="border-t border-white/10 pt-2">
+                  <div className="border-t border-line pt-2">
                     <p className="mb-1 text-[11px] font-semibold">{tr('Multa')}</p>
                     <div className="flex gap-1.5">
-                      <input value={fineAmount} onChange={(e) => setFineAmount(e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder={tr('Importo')} aria-label={tr('Importo multa')} className="w-20 rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 font-mono text-xs outline-none focus:border-blue-400" />
-                      <input value={fineReason} onChange={(e) => setFineReason(e.target.value.slice(0, 80))} placeholder={tr('Motivo')} aria-label={tr('Motivo multa')} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                      <input value={fineAmount} onChange={(e) => setFineAmount(e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder={tr('Importo')} aria-label={tr('Importo multa')} className="w-20 rounded-lg border border-line bg-inset px-2 py-1.5 font-mono text-xs outline-none focus:border-blue-400" />
+                      <input value={fineReason} onChange={(e) => setFineReason(e.target.value.slice(0, 80))} placeholder={tr('Motivo')} aria-label={tr('Motivo multa')} className="min-w-0 flex-1 rounded-lg border border-line bg-inset px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
                     </div>
-                    <button disabled={!picked.near} onClick={() => act('police:fine', `${fineAmount}|${fineReason}`, tr('Multa emessa'))} className="mt-1.5 w-full rounded-lg bg-amber-500 py-1.5 text-[11px] font-semibold text-amber-950 enabled:hover:bg-amber-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Multa')}</button>
+                    <button disabled={!picked.near} onClick={() => act('police:fine', `${fineAmount}|${fineReason}`, tr('Multa emessa'))} className="mt-1.5 w-full rounded-lg bg-amber-500 py-1.5 text-[11px] font-semibold text-amber-950 enabled:hover:bg-amber-400 disabled:bg-white/10 disabled:text-dim">{tr('Multa')}</button>
                   </div>
                 </>
               )}
@@ -436,7 +501,7 @@ function BillsApp() {
               <div className="mt-2">
                 {confirm === i.id
                   ? <button onClick={() => pay(i.id, i.amount)} className="w-full rounded-lg bg-rose-500 py-1.5 text-[11px] font-semibold text-rose-950">{tr('Confermi il pagamento di $ {0}?', fmt(i.amount))}</button>
-                  : <button disabled={data.money < i.amount} onClick={() => setConfirm(i.id)} className="w-full rounded-lg bg-emerald-500 py-1.5 text-[11px] font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Paga ($ {0})', fmt(i.amount))}</button>}
+                  : <button disabled={data.money < i.amount} onClick={() => setConfirm(i.id)} className="w-full rounded-lg bg-accent-500 py-1.5 text-[11px] font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:bg-white/10 disabled:text-dim">{tr('Paga ($ {0})', fmt(i.amount))}</button>}
               </div>
             )}
           </div>
@@ -470,7 +535,7 @@ function GarageApp() {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between text-[11px] text-white/60"><span>{tr('Posti auto: {0}/{1}', data.used, data.max)}</span><span className="font-mono">$ {fmt(data.money)}</span></div>
       {!data.open && <p className="rounded-lg bg-amber-500/15 px-2.5 py-2 text-xs text-amber-200">{data.why}</p>}
-      {near && <p className="text-[11px] text-emerald-300">{tr('Sei al {0}', near.label)}</p>}
+      {near && <p className="text-[11px] text-accent-300">{tr('Sei al {0}', near.label)}</p>}
       {data.cars.length === 0 && <p className="py-6 text-center text-xs text-white/70">{tr('Nessun veicolo. Compra qualcosa dal Concessionario.')}</p>}
       {data.cars.map((v) => {
         const g = data.garages.find((x) => x.id === v.garage);
@@ -486,9 +551,9 @@ function GarageApp() {
             {v.state === 'impounded' && <p className="mt-1 text-[11px] text-rose-200">{tr('Sequestrata ({0}): $ {1} per il ritiro', v.reason === 'distrutta' ? tr('distrutta') : v.reason === 'abbandonata' ? tr('abbandonata') : tr('sequestrata'), fmt(v.fee))}</p>}
             {v.state === 'parked' && g && !g.near && <p className="mt-1 text-[11px] text-white/50">{tr('Vai al {0} per ritirarla', g.label)}</p>}
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {v.state === 'parked' && <button disabled={!canSummon} onClick={() => act('garage:summon', v.plate, tr('Auto ritirata'))} className="rounded-lg bg-emerald-500 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Richiama')}</button>}
-              {v.state === 'out' && <button disabled={!canPark} onClick={() => act('garage:park', v.plate, tr('Auto parcheggiata'))} className="rounded-lg bg-sky-500 px-2.5 py-1.5 text-[11px] font-semibold text-sky-950 enabled:hover:bg-sky-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Parcheggia')}</button>}
-              {v.state === 'impounded' && <button disabled={!data.open || data.money < v.fee} onClick={() => act('garage:release', v.plate, tr('Auto ritirata dal sequestro'))} className="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950 enabled:hover:bg-amber-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Ritira ($ {0})', fmt(v.fee))}</button>}
+              {v.state === 'parked' && <button disabled={!canSummon} onClick={() => act('garage:summon', v.plate, tr('Auto ritirata'))} className="rounded-lg bg-accent-500 px-2.5 py-1.5 text-[11px] font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:bg-white/10 disabled:text-dim">{tr('Richiama')}</button>}
+              {v.state === 'out' && <button disabled={!canPark} onClick={() => act('garage:park', v.plate, tr('Auto parcheggiata'))} className="rounded-lg bg-sky-500 px-2.5 py-1.5 text-[11px] font-semibold text-sky-950 enabled:hover:bg-sky-400 disabled:bg-white/10 disabled:text-dim">{tr('Parcheggia')}</button>}
+              {v.state === 'impounded' && <button disabled={!data.open || data.money < v.fee} onClick={() => act('garage:release', v.plate, tr('Auto ritirata dal sequestro'))} className="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950 enabled:hover:bg-amber-400 disabled:bg-white/10 disabled:text-dim">{tr('Ritira ($ {0})', fmt(v.fee))}</button>}
               {v.state === 'parked' && (confirm === v.plate
                 ? <button onClick={() => act('garage:sell', v.plate, tr('Venduta per $ {0}', fmt(v.resale)))} className="rounded-lg bg-rose-500 px-2.5 py-1.5 text-[11px] font-semibold text-rose-950">{tr('Confermi?')}</button>
                 : <button onClick={() => setConfirm(v.plate)} className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] hover:bg-white/20">{tr('Vendi ($ {0})', fmt(v.resale))}</button>)}
@@ -527,12 +592,12 @@ function DealerApp() {
       {data.open && noSlot && <p className="rounded-lg bg-amber-500/15 px-2.5 py-2 text-xs text-amber-200">{data.full ? tr('Tutti i garage sono pieni.') : tr('Hai finito i posti auto: vendine uno.')}</p>}
       {data.items.map((i) => (
         <div key={i.model} className="rounded-xl bg-white/10 p-2.5 text-xs">
-          <div className="flex items-baseline justify-between gap-2"><span className="truncate text-sm font-semibold">{i.name}</span><span className="font-mono text-emerald-300">$ {fmt(i.price)}</span></div>
+          <div className="flex items-baseline justify-between gap-2"><span className="truncate text-sm font-semibold">{i.name}</span><span className="font-mono text-accent-300">$ {fmt(i.price)}</span></div>
           <div className="mt-0.5 text-[11px] text-white/60">{i.brand} · {tr(i.category)}</div>
           <div className="mt-2">
             {confirm === i.model
               ? <button onClick={() => buy(i.model)} className="w-full rounded-lg bg-rose-500 py-1.5 text-[11px] font-semibold text-rose-950">{tr("Confermi l'acquisto?")}</button>
-              : <button disabled={!data.open || noSlot || data.money < i.price} onClick={() => setConfirm(i.model)} className="w-full rounded-lg bg-emerald-500 py-1.5 text-[11px] font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Compra')}</button>}
+              : <button disabled={!data.open || noSlot || data.money < i.price} onClick={() => setConfirm(i.model)} className="w-full rounded-lg bg-accent-500 py-1.5 text-[11px] font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:bg-white/10 disabled:text-dim">{tr('Compra')}</button>}
           </div>
         </div>
       ))}
@@ -619,15 +684,15 @@ function MessagesApp({ initial }: { initial: string }) {
           {!chat && <p className="py-6 text-center text-xs text-white/70">{tr('Caricamento…')}</p>}
           {chat && chat.messages.length === 0 && <p className="py-6 text-center text-xs text-white/70">{tr('Nessun messaggio. Scrivi tu il primo.')}</p>}
           {chat && chat.messages.map((m) => (
-            <div key={m.id} className={`max-w-[85%] rounded-xl px-2.5 py-1.5 text-xs ${m.from === chat.me ? 'self-end bg-emerald-600/70' : 'self-start bg-white/10'}`}>
+            <div key={m.id} className={`max-w-[85%] rounded-xl px-2.5 py-1.5 text-xs ${m.from === chat.me ? 'self-end bg-accent-600/70' : 'self-start bg-white/10'}`}>
               <p className="break-words">{m.text}</p>
               <p className="mt-0.5 text-[10px] text-white/50">{new Date(m.time * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</p>
             </div>
           ))}
         </div>
         <div className="flex gap-1.5">
-          <input value={text} onChange={(e) => setText(e.target.value.slice(0, 160))} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} placeholder={tr('Messaggio')} aria-label={tr('Messaggio')} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-400" />
-          <button disabled={busy || !text.trim()} onClick={send} className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:opacity-40">{tr('Invia')}</button>
+          <input value={text} onChange={(e) => setText(e.target.value.slice(0, 160))} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} placeholder={tr('Messaggio')} aria-label={tr('Messaggio')} className="min-w-0 flex-1 rounded-lg border border-line bg-inset px-2.5 py-1.5 text-xs outline-none focus:border-accent-400" />
+          <button disabled={busy || !text.trim()} onClick={send} className="rounded-lg bg-accent-500 px-3 py-1.5 text-[11px] font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:opacity-40">{tr('Invia')}</button>
         </div>
         {msg && <p className={`min-h-4 text-[11px] ${msg.ok ? 'text-emerald-300' : 'text-rose-300'}`} role="status">{msg.text}</p>}
       </div>
@@ -650,7 +715,7 @@ function MessagesApp({ initial }: { initial: string }) {
         </button>
       ))}
       <div className="mt-1 flex gap-1.5">
-        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))} placeholder={tr('Numero (es. ABC12345)')} aria-label={tr('Numero destinatario')} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 font-mono text-xs outline-none focus:border-emerald-400" />
+        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))} placeholder={tr('Numero (es. ABC12345)')} aria-label={tr('Numero destinatario')} className="min-w-0 flex-1 rounded-lg border border-line bg-inset px-2.5 py-1.5 font-mono text-xs outline-none focus:border-accent-400" />
         <button disabled={code.length < 4} onClick={() => void openChat(code)} className="rounded-lg bg-sky-500 px-3 py-1.5 text-[11px] font-semibold text-sky-950 enabled:hover:bg-sky-400 disabled:opacity-40">{tr('Scrivi')}</button>
       </div>
       {msg && <p className={`min-h-4 text-[11px] ${msg.ok ? 'text-emerald-300' : 'text-rose-300'}`} role="status">{msg.text}</p>}
@@ -697,10 +762,10 @@ function ContactsApp({ onChat }: { onChat: (cid: string) => void }) {
         </div>
       ))}
       <div className="mt-1 flex flex-col gap-1.5">
-        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))} placeholder={tr('Numero (es. ABC12345)')} aria-label={tr('Numero contatto')} className="rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 font-mono text-xs outline-none focus:border-emerald-400" />
+        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))} placeholder={tr('Numero (es. ABC12345)')} aria-label={tr('Numero contatto')} className="rounded-lg border border-line bg-inset px-2.5 py-1.5 font-mono text-xs outline-none focus:border-accent-400" />
         <div className="flex gap-1.5">
-          <input value={name} onChange={(e) => setName(e.target.value.slice(0, 24))} placeholder={tr('Nome (facoltativo)')} aria-label={tr('Nome contatto')} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-400" />
-          <button disabled={code.length < 4} onClick={add} className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:opacity-40">{tr('Aggiungi')}</button>
+          <input value={name} onChange={(e) => setName(e.target.value.slice(0, 24))} placeholder={tr('Nome (facoltativo)')} aria-label={tr('Nome contatto')} className="min-w-0 flex-1 rounded-lg border border-line bg-inset px-2.5 py-1.5 text-xs outline-none focus:border-accent-400" />
+          <button disabled={code.length < 4} onClick={add} className="rounded-lg bg-accent-500 px-3 py-1.5 text-[11px] font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:opacity-40">{tr('Aggiungi')}</button>
         </div>
       </div>
       {msg && <p className={`min-h-4 text-[11px] ${msg.ok ? 'text-emerald-300' : 'text-rose-300'}`} role="status">{msg.text}</p>}
@@ -732,7 +797,7 @@ function NoticesApp() {
       </div>
       {data.notices.length === 0 && <p className="py-6 text-center text-xs text-white/70">{tr('Qui arrivano messaggi, fatture, stipendi, sequestri e avvisi della casa.')}</p>}
       {data.notices.map((n) => (
-        <button key={n.id} onClick={() => { if (!n.read) void mark(n.id); }} className={`flex items-start gap-2 rounded-xl px-2.5 py-2 text-left text-xs ${n.read ? 'bg-white/5' : 'bg-white/15'}`}>
+        <button key={n.id} onClick={() => { if (!n.read) void mark(n.id); }} className={`flex items-start gap-2 rounded-xl px-2.5 py-2 text-left text-xs ${n.read ? 'bg-slot' : 'bg-white/15'}`}>
           <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${NOTICE_STYLE[n.kind] ?? 'bg-slate-300'}`} />
           <span className="min-w-0 flex-1">
             <span className={`block break-words ${n.read ? 'text-white/60' : 'font-medium text-white/90'}`}>{n.text}</span>

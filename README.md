@@ -1,13 +1,14 @@
 <p align="center"><img src="listing/icona.png" width="128" alt="NEXO"></p>
 
-# NEXO Core
+# NEXO Core Legacy
 
 Framework gratuito e aperto per server **FiveM Legacy**, scritto da zero in C#. *English below.*
 
-**Versione 0.1.1-beta.1: è una beta.** Le prove automatiche passano, ma molte funzioni sono ancora da provare in gioco con più persone. Prima di usarla per un server vero, provala sul tuo computer.
+**Versione 0.2.0-beta.1: è una beta.** Le prove automatiche passano, ma molte funzioni sono ancora da provare in gioco con più persone. Prima di usarla per un server vero, provala sul tuo computer.
 
 - Full RP e Semi RP: lavori, economia, veicoli, case, telefono, polizia, medici, negozi
-- Arena, Gungame, Duello, Drift e Gang War
+- Arena, PvP Mappe, PvP Squadre, Gungame, Duello, Drift, Gang War, Aim Lab, Rush District, iPower, Extraction, Battle Royale, Zombie, Calcio e GTA alle origini
+- Telefono tenuto davvero in mano dal personaggio, con le app sul suo schermo
 - Pannello admin in gioco (F10) con permessi per lo staff
 - Italiano e inglese, con una sola impostazione
 - Nessun database da installare
@@ -36,14 +37,14 @@ Servono un PC Windows, GTA V Legacy, [FiveM](https://fivem.net) e una chiave gra
 2. Doppio clic su `avvia_server.bat` e segui la finestra. La prima volta:
    - premi Invio e scarica da solo il server FiveM dal sito ufficiale di Cfx.re (45 MB);
    - ti guida a creare la chiave gratuita: si apre il sito, premi **Copy Key**, torna nella finestra e premi Invio.
-3. Lascia aperta la finestra del server e apri **NEXO Legacy - FiveM** sul Desktop: avvia FiveM ed entra nel server. In alternativa apri FiveM, premi F8 e scrivi `connect 127.0.0.1`.
+3. Lascia aperta la finestra del server e apri **NEXO Core Legacy - FiveM** nella cartella del server: avvia FiveM ed entra nel server. In alternativa apri FiveM, premi F8 e scrivi `connect 127.0.0.1`.
 
-### Icone sul Desktop
+### Icone
 
 Per crearle apri una volta `avvia_server.bat`: non serve altro.
 
-- **Avvia server NEXO** avvia il server.
-- **NEXO Legacy - FiveM** apre FiveM ed entra nel server. Compare solo se FiveM è installato: se lo installi dopo, riapri `avvia_server.bat`.
+- **Avvia Nexo Core Legacy**, sul Desktop, avvia il server. Se la cancelli non torna: per riaverla apri `prepara_server.bat`.
+- **NEXO Core Legacy - FiveM**, nella cartella del server, apre FiveM ed entra nel server. Compare solo se FiveM è installato: se lo installi dopo, riapri `avvia_server.bat`.
 
 Se sposti la cartella o cancelli le icone, riapri `avvia_server.bat` e tornano a posto.
 
@@ -71,10 +72,11 @@ NEXO non è affiliato a Rockstar Games, Take-Two o Cfx.re.
 
 Free and open framework for **FiveM Legacy** servers, written from scratch in C#.
 
-**Version 0.1.1-beta.1 is a beta.** Automated tests pass, but many features still need in-game testing with several players. Try it on your own computer before running a real server.
+**Version 0.2.0-beta.1 is a beta.** Automated tests pass, but many features still need in-game testing with several players. Try it on your own computer before running a real server.
 
 - Full RP and Semi RP: jobs, economy, vehicles, houses, phone, police, medics, shops
-- Arena, Gungame, Duel, Drift and Gang War
+- Arena, PvP Maps, PvP Teams, Gungame, Duel, Drift, Gang War, Aim Lab, Rush District, iPower, Extraction, Battle Royale, Zombie, Football and top-down GTA
+- A phone your character really holds, with the apps on its screen
 - In-game admin panel (F10) with staff permissions
 - Italian and English, with a single setting
 - No database to install
@@ -103,14 +105,14 @@ You need a Windows PC, GTA V Legacy, [FiveM](https://fivem.net) and a free key f
 3. Double-click `avvia_server.bat` and follow the window. The first time:
    - press Enter and it downloads the FiveM server from the official Cfx.re website (45 MB);
    - it helps you create the free key: the website opens, press **Copy Key**, come back to the window and press Enter.
-4. Keep the server window open and open **NEXO Legacy - FiveM** on the Desktop: it starts FiveM and joins the server. Or open FiveM, press F8 and type `connect 127.0.0.1`.
+4. Keep the server window open and open **NEXO Core Legacy - FiveM** in the server folder: it starts FiveM and joins the server. Or open FiveM, press F8 and type `connect 127.0.0.1`.
 
-### Desktop icons
+### Icons
 
 To create them, open `avvia_server.bat` once: nothing else is needed.
 
-- **Start NEXO server** (**Avvia server NEXO** in Italian) starts the server.
-- **NEXO Legacy - FiveM** opens FiveM and joins the server. It appears only if FiveM is installed: if you install it later, open `avvia_server.bat` again.
+- **Start Nexo Core Legacy** (**Avvia Nexo Core Legacy** in Italian) starts the server.
+- **NEXO Core Legacy - FiveM**, in the server folder, opens FiveM and joins the server. It appears only if FiveM is installed: if you install it later, open `avvia_server.bat` again.
 
 If you move the folder or delete the icons, open `avvia_server.bat` again and they are fixed.
 

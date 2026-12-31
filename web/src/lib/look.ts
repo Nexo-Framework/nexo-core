@@ -1,9 +1,47 @@
 import { tr } from './i18n';
-/** Aspetto del personaggio: elenco fisso di numeri. L'ordine deve combaciare con src/Shared/Look.cs. */
-export const L = { sex: 0, parentA: 1, parentB: 2, shapeMix: 3, skinMix: 4, face: 5, hair: 25, hairColor: 26, hairLight: 27, eyes: 28, overlay: 29, cloth: 53, prop: 65 } as const;
+/** Aspetto del personaggio: elenco fisso di numeri. L'ordine deve combaciare con src/Logic/Look.cs. */
+export const L = { sex: 0, parentA: 1, parentB: 2, shapeMix: 3, skinMix: 4, face: 5, hair: 25, hairColor: 26, hairLight: 27, eyes: 28, overlay: 29, cloth: 53, prop: 65, moreOverlay: 69, moreProp: 84, length: 90 } as const;
 
 export type Look = number[];
-export const parseLook = (csv: string): Look => csv.split(',').map(Number);
+/** I personaggi creati prima hanno 69 numeri: le voci nuove (altri dettagli della pelle, orecchini, orologio, bracciale) partono vuote. */
+const ADDED = [...Array.from({ length: 5 }, () => [-1, 100, 0]), ...Array.from({ length: 3 }, () => [-1, 0])].flat();
+export const parseLook = (csv: string): Look => {
+  const v = csv.split(',').map(Number);
+  return v.length === L.moreOverlay ? [...v, ...ADDED] : v;
+};
+/** Dove comincia la voce i di OverlayIds: tipo, intensita', colore. */
+export const overlayAt = (i: number): number => (i < 8 ? L.overlay + i * 3 : L.moreOverlay + (i - 8) * 3);
+/** Numeri dei tatuaggi (lib/tattoos.ts): stanno in fondo, dopo le voci fisse. */
+export const tattoosOf = (look: Look): number[] => look.slice(L.length);
+export const withTattoos = (look: Look, ids: number[]): Look => [...look.slice(0, L.length), ...ids];
+/** Solo per l'anteprima: senza vestiti, per vedere tatuaggi e dettagli del corpo. */
+export function undressed(look: Look): Look {
+  const v = withoutAccessories(look);
+  const wear = (at: number, model: number) => { v[at] = model; v[at + 1] = 0; };
+  wear(L.cloth, 15); wear(L.cloth + 8, 15); wear(L.cloth + 10, 15);
+  wear(L.cloth + 2, look[L.sex] === 0 ? 61 : 15);
+  wear(L.cloth + 4, look[L.sex] === 0 ? 34 : 35);
+  return v;
+}
+
+/** Busto nudo del gioco: il fisico di sempre. */
+const PLAIN_BODY = 15;
+/** Nomi dei fisici aggiunti, uomo e donna: stesso ordine di BodySets in ClientMain.Studio.cs. */
+const BODIES = [
+  [tr('Muscoloso'), tr('Definito'), tr('Naturale'), tr('Magro'), tr('Robusto')],
+  [tr('Muscolosa'), tr('Naturale'), tr('Magra')],
+];
+/** Fisici da scegliere: quello normale e quelli che il gioco ha caricato davvero. */
+export function bodiesFor(sex: number, found: { sex: number; at: number[] }): { name: string; model: number }[] {
+  const added = found.sex === sex ? BODIES[sex].map((name, i) => ({ name, model: found.at[i] ?? -1 })).filter((b) => b.model >= 0) : [];
+  return added.length ? [{ name: tr('Normale'), model: PLAIN_BODY }, ...added] : [];
+}
+/** Il fisico si vede a busto scoperto (la donna tiene il reggiseno): toglie maglia e sottomaglia, il resto rimane. */
+export function withBody(look: Look, model: number): Look {
+  const v = [...look];
+  for (const [at, m] of [[L.cloth, model], [L.cloth + 8, 15], [L.cloth + 10, 15]]) { v[at] = m; v[at + 1] = 0; }
+  return v;
+}
 
 /** I genitori sono i volti di GTA Online, in ordine di id: 0-20 e 42-44 uomini, 21-41 e 45 donne. */
 export const PARENTS = [
@@ -20,16 +58,36 @@ export const FACE_GROUPS: { title: string; rows: [number, string, string, string
   { title: tr('Mascella e mento'), rows: [[13, tr('Larghezza mascella'), tr('stretta'), tr('larga')], [14, tr('Forma mascella'), tr('tonda'), tr('squadrata')], [15, tr('Altezza mento'), tr('su'), tr('giù')], [16, tr('Sporgenza mento'), tr('in dentro'), tr('in fuori')], [17, tr('Larghezza mento'), tr('a punta'), tr('squadrato')], [18, tr('Fossetta'), tr('no'), tr('marcata')], [19, tr('Collo'), tr('sottile'), tr('grosso')]] },
 ];
 
-/** Posto nell'elenco overlay, nome, usa un colore, solo uomo. */
-export const OVERLAYS: { i: number; label: string; color?: 'hair' | 'makeup'; male?: boolean }[] = [
-  { i: 2, label: tr('Sopracciglia'), color: 'hair' },
-  { i: 1, label: tr('Barba'), color: 'hair', male: true },
-  { i: 3, label: tr('Rughe') },
-  { i: 0, label: tr('Imperfezioni') },
-  { i: 7, label: tr('Lentiggini e nei') },
-  { i: 4, label: tr('Trucco occhi') },
-  { i: 5, label: tr('Fard'), color: 'makeup' },
-  { i: 6, label: tr('Rossetto'), color: 'makeup' },
+/** Pallini sul viso, nell'ordine in cui il gioco ne manda la posizione (FacePoints in ClientMain.Studio.cs). x, y = tratto mosso di lato e in verticale. */
+export const HANDLES: { label: string; x?: number; y?: number }[] = [
+  { label: tr('Sopracciglia'), x: 7, y: 6 },
+  { label: tr('Occhi'), y: 11 },
+  { label: tr('Dorso del naso'), x: 5, y: 3 },
+  { label: tr('Punta del naso'), x: 0, y: 1 },
+  { label: tr('Zigomi'), x: 9, y: 8 },
+  { label: tr('Guance'), y: 10 },
+  { label: tr('Labbra'), y: 12 },
+  { label: tr('Mascella'), x: 13, y: 14 },
+  { label: tr('Mento'), x: 17, y: 15 },
+  { label: tr('Collo'), x: 19 },
+];
+export const FEATURE = new Map(FACE_GROUPS.flatMap((g) => g.rows).map(([i, name, low, high]) => [i, { name, low, high }]));
+
+/** Posto nell'elenco overlay, nome, scheda del creatore, usa un colore, solo uomo, sta sul corpo. */
+export const OVERLAYS: { i: number; label: string; tab: 'capelli' | 'pelle'; color?: 'hair' | 'makeup'; male?: boolean; body?: boolean }[] = [
+  { i: 2, label: tr('Sopracciglia'), tab: 'capelli', color: 'hair' },
+  { i: 1, label: tr('Barba'), tab: 'capelli', color: 'hair', male: true },
+  { i: 3, label: tr('Rughe'), tab: 'pelle' },
+  { i: 8, label: tr('Carnagione'), tab: 'pelle' },
+  { i: 0, label: tr('Imperfezioni'), tab: 'pelle' },
+  { i: 7, label: tr('Lentiggini e nei'), tab: 'pelle' },
+  { i: 9, label: tr('Segni del sole'), tab: 'pelle' },
+  { i: 4, label: tr('Trucco occhi'), tab: 'pelle' },
+  { i: 5, label: tr('Fard'), tab: 'pelle', color: 'makeup' },
+  { i: 6, label: tr('Rossetto'), tab: 'pelle', color: 'makeup' },
+  { i: 10, label: tr('Peli sul petto'), tab: 'pelle', color: 'hair', male: true, body: true },
+  { i: 11, label: tr('Segni sul corpo'), tab: 'pelle', body: true },
+  { i: 12, label: tr('Altri segni sul corpo'), tab: 'pelle', body: true },
 ];
 
 export const CLOTHES: { at: number; label: string; none?: boolean; hint?: string }[] = [
@@ -41,6 +99,9 @@ export const CLOTHES: { at: number; label: string; none?: boolean; hint?: string
   { at: L.cloth + 6, label: tr('Collane e sciarpe') },
   { at: L.prop, label: tr('Cappello'), none: true },
   { at: L.prop + 2, label: tr('Occhiali'), none: true },
+  { at: L.moreProp, label: tr('Orecchini'), none: true },
+  { at: L.moreProp + 2, label: tr('Orologio'), none: true },
+  { at: L.moreProp + 4, label: tr('Bracciale'), none: true },
 ];
 
 /**
@@ -113,17 +174,23 @@ export function randomVariants(look: Look, max: Look, places: number[]): Look {
 /** true se i due aspetti hanno gli stessi modelli addosso (i colori possono essere diversi). */
 export const sameModels = (a: Look, b: Look): boolean => a[L.sex] === b[L.sex] && [...OUTFIT, ...ACCESSORIES].every((at) => a[at] === b[at]);
 
-/** Viso, pelle e capelli a caso; vestiti e sesso restano. */
+/** Tagli che non sono capelli veri (posto del visore notturno): in gioco lasciano la testa rotta. Uomo, donna. */
+const NOT_HAIR = [23, 24];
+/** Quanto puo' allontanarsi dal centro ogni tratto nei visi a caso: poco il naso storto, i tratti estremi si scelgono a mano. */
+const FACE_SPREAD = Array.from({ length: 20 }, (_, i) => (i === 5 ? 6 : i === 19 ? 20 : 32));
+
+/** Viso, pelle e capelli a caso; vestiti e sesso restano. I tratti stanno quasi sempre vicino al centro: tutti estremi insieme danno visi deformi. */
 export function randomLook(look: Look, max: Look): Look {
   const r = (a: number, b: number) => Math.floor(a + Math.random() * (b - a + 1));
   const v = [...look];
   v[L.parentA] = r(0, 20);
   v[L.parentB] = r(21, 41);
-  v[L.shapeMix] = v[L.sex] === 0 ? r(0, 55) : r(45, 100);
+  v[L.shapeMix] = v[L.sex] === 0 ? r(0, 40) : r(60, 100);
   v[L.skinMix] = r(0, 100);
-  for (let i = 0; i < 20; i++) v[L.face + i] = r(-45, 45);
-  v[L.hair] = r(0, Math.max(1, max[L.hair] ?? 20));
-  v[L.hairColor] = v[L.hairLight] = v[L.overlay + 8] = r(0, 28);
+  const bell = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1; // da -1 a 1, di solito vicino a 0
+  for (let i = 0; i < 20; i++) v[L.face + i] = Math.round(bell() * FACE_SPREAD[i]);
+  do v[L.hair] = r(0, Math.max(1, max[L.hair] ?? 20)); while (v[L.hair] === NOT_HAIR[v[L.sex]]);
+  v[L.hairColor] = v[L.hairLight] = v[L.overlay + 8] = r(0, 21);
   v[L.overlay + 6] = r(0, 20);
   v[L.eyes] = r(0, 7);
   return v;

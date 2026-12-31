@@ -73,6 +73,17 @@ namespace Nexo
         public string CraftId = "";
         public long CraftUntil;
         public bool CraftWarned;
+        /// <summary>Oggetto tolto dalla borsa e tenuto in mano (Full RP); GiveTo = a chi lo sta porgendo, 0 = a nessuno.</summary>
+        public ItemStack Hand;
+        public int GiveTo;
+        public long GiveUntil;
+        /// <summary>Ultimo elenco di oggetti a terra ricevuto.</summary>
+        public string GroundSeen = "";
+        /// <summary>Contenitori gia' guardati, dove la scoperta e' accesa (BagRules), e ora dell'ultimo sguardo.</summary>
+        public readonly Dictionary<string, HashSet<string>> Known = new Dictionary<string, HashSet<string>>();
+        public long LastLook;
+        /// <summary>Borsa e cassa finte del laboratorio, solo nella lobby.</summary>
+        public ServerMain.Lab Lab;
     }
 
     internal sealed class Mode
@@ -93,7 +104,7 @@ namespace Nexo
         private readonly Dictionary<int, Session> _sessions = new Dictionary<int, Session>();
         private readonly Dictionary<string, Mode> _modes = new Dictionary<string, Mode>();
         private Spot _lobby, _studio;
-        private string _weather;
+        private string _weather, _clock;
         private int _ticks;
         private string _lastModesJson = "";
 
@@ -106,6 +117,8 @@ namespace Nexo
             AddShopRpc();
             LoadShops();
             AddStashes();
+            AddHands();
+            AddLab();
             AddWear();
             AddJobs();
             AddApi();
@@ -136,7 +149,7 @@ namespace Nexo
 
             OnServer.Net(EventHandlers, Ev.Ready, (p, id, a) => OnReady(p, id));
             OnServer.Net(EventHandlers, Ev.Spawned, (p, id, a) => OnSpawned(id));
-            OnServer.Net(EventHandlers, Ev.Died, (p, id, a) => OnDied(p, id, a.Int(0), a.Hash(1)));
+            OnServer.Net(EventHandlers, Ev.Died, (p, id, a) => OnDied(p, id, a.Int(0), a.Hash(1), a.Bool(2)));
             OnServer.Net(EventHandlers, "playerDropped", (p, id, a) => { if (_sessions.TryGetValue(id, out var ses)) Close(ses); });
             On.Event(EventHandlers, "onResourceStop", a => OnStop(a.Str(0)));
 
@@ -209,6 +222,7 @@ namespace Nexo
             player.State.Set(Ev.BagMode, Ev.Lobby, true);
             player.State.Set(Ev.BagPerms, _staff.TryGetValue(key, out var staffEntry) ? staffEntry.Packed : "", true);
             player.TriggerEvent(Ev.CWeather, _weather);
+            SendClock(player);
             Studio(s, false);
             Log(L.T("{0} è entrato - {1}", s.Name, s.Key)); // la license serve per add_principal in secrets.cfg
         }
@@ -227,6 +241,8 @@ namespace Nexo
         private void OnStop(string name)
         {
             if (name != GetCurrentResourceName() || GetResourceState(name) == "started") return;
+            // Riavvio a server acceso: per chi gioca vale come un'uscita (posto in città, auto, cella e preparazioni in corso), poi rientra da solo.
+            foreach (var s in _sessions.Values.ToArray()) On.Try("chiusura", () => Close(s));
             CleanupOutVehicles();
             SaveAll();
             WriteFeedbackFile();
@@ -261,7 +277,11 @@ namespace Nexo
             Player p = Players[id];
             if (s.Slot < 0 || s.InStudio) { Ui.Notify(p, "warn", L.T("Prima finisci col personaggio")); return; }
             if (s.Jailed) { Ui.Notify(p, "warn", L.T("Sei in cella")); return; }
-            if (s.Mode == mode) { Ui.Notify(p, "info", L.T("Sei già qui")); return; }
+            // Stessa modalità: si esce e si rientra, dal punto iniziale. Non in città, dove l'uscita e l'ingresso salvano e ricaricano il personaggio.
+            bool again = s.Mode == mode;
+            if (again && Ev.IsRp(mode)) { Ui.Notify(p, "info", L.T("Sei già qui")); return; }
+            string[] block = (GetStateBagValue("player:" + id, Ev.BagModeBlock) as object as string ?? "").Split(new[] { '|' }, 2);
+            if (block.Length == 2 && block[0].Split(',').Contains(mode)) { Ui.Notify(p, "warn", block[1]); return; }
             long now = GetGameTimer();
             if (now - s.LastMode < 3000) { Ui.Notify(p, "warn", L.T("Aspetta qualche secondo prima di cambiare ancora")); return; }
 
@@ -269,16 +289,19 @@ namespace Nexo
             if (mode != Ev.Lobby)
             {
                 if (!_modes.TryGetValue(mode, out m)) { Ui.Notify(p, "error", L.T("Modalità non disponibile")); return; }
-                if (_sessions.Values.Count(o => o.Mode == mode) >= m.Max) { Ui.Notify(p, "warn", L.T("{0} è piena", m.Label)); return; }
+                if (_sessions.Values.Count(o => o != s && o.Mode == mode) >= m.Max) { Ui.Notify(p, "warn", L.T("{0} è piena", m.Label)); return; }
             }
             s.LastMode = now;
             LeaveMode(s);
+            // I client puliscono punti, effetti e schermate solo quando la modalità cambia: per loro si passa dalla lobby.
+            if (again && m != null) p.TriggerEvent(Ev.CMode, Ev.Lobby);
             EnterMode(s, m);
         }
 
         private void LeaveMode(Session s)
         {
             if (s.Mode == Ev.Lobby) return;
+            StoreHand(s);
             AbortCraft(s); // preparazione in corso annullata con rimborso
             HandleVehicleLeave(s);
             CloseStash(s);
@@ -299,6 +322,7 @@ namespace Nexo
 
         private void EnterMode(Session s, Mode m)
         {
+            s.Lab = null;
             Player p = Players[s.Id];
             s.Mode = m == null ? Ev.Lobby : m.Id;
             s.Alive = false;
@@ -364,7 +388,7 @@ namespace Nexo
             else { s.InCity = true; TriggerEvent("nexo:playerLoaded", s.Id); ResumeJail(s); }
         }
 
-        private void OnDied(Player player, int id, int killerId, int weapon)
+        private void OnDied(Player player, int id, int killerId, int weapon, bool head)
         {
             if (!_sessions.TryGetValue(id, out var s) || !s.Alive || s.Jailed) return;
             long now = GetGameTimer();
@@ -372,6 +396,7 @@ namespace Nexo
             s.LastDeath = now;
             s.Alive = false;
             CloseStash(s);
+            StoreHand(s);
             AbortCraft(s);
             s.DeadSeconds = 0;
 
@@ -400,7 +425,7 @@ namespace Nexo
                 PayKill(k, s, now);
             }
             if (!ForeignDeath(s)) Ui.Push(player, Json.Obj("action", "death", "by", k == null || Ev.IsRp(s.Mode) ? null : k.Name));
-            if (!Ev.IsRp(s.Mode)) KillFeed(s, k, weapon);
+            if (!Ev.IsRp(s.Mode)) KillFeed(s, k, weapon, head && k != null);
             TriggerEvent(Ev.LKilled, Token.Get(), id, k == null ? id : k.Id, weapon, s.Mode);
             if (s.InCity) TriggerEvent("nexo:playerDown", id, k == null ? 0 : k.Id, weapon);
         }
@@ -408,10 +433,10 @@ namespace Nexo
         /// <summary>set ench_rp_death 0 = nell'RP morte e soccorsi li gestisce uno script di altri.</summary>
         private static bool ForeignDeath(Session s) => Ev.IsRp(s.Mode) && GetConvarInt("ench_rp_death", 1) == 0;
 
-        private void KillFeed(Session victim, Session killer, int weapon)
+        private void KillFeed(Session victim, Session killer, int weapon, bool head)
         {
             string json = Json.Obj("action", "kill", "killer", killer == null ? null : killer.Name, "victim", victim.Name,
-                "weapon", Weapons.Label(weapon), "killerId", killer == null ? 0 : killer.Id, "victimId", victim.Id);
+                "weapon", Weapons.Label(weapon), "head", head, "killerId", killer == null ? 0 : killer.Id, "victimId", victim.Id);
             int bucket = GetPlayerRoutingBucket(victim.Id.ToString());
             foreach (var o in _sessions.Values)
                 if (o.Mode == victim.Mode && GetPlayerRoutingBucket(o.Id.ToString()) == bucket) Ui.Push(Players[o.Id], json);
@@ -446,6 +471,7 @@ namespace Nexo
                     Log(L.T("modalità spenta: {0}", m.Label));
                 }
                 WatchStashes();
+                WatchHands();
                 WatchVehicles();
                 TickCrafts();
                 if (_ticks % 10 == 0) SweepExpiredRents();

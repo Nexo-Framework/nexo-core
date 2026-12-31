@@ -9,7 +9,11 @@ namespace CitizenFX.Core
     public class StateBag { public string Name { get; set; } public void Set(string k, object v, bool r) => World.Bags[Name + "/" + k] = v; public dynamic Get(string k) => World.Bag(Name, k); }
     public class Player { public string Handle { get; set; } public string Name => World.P(Handle)?.Name; public StateBag State => new StateBag { Name = "player:" + Handle };
         public void Drop(string why) => World.Drop(int.Parse(Handle), why);
-        public void TriggerEvent(string e, params object[] a) { var p = World.P(Handle); if (p != null) p.Inbox(e, a); } }
+        public void TriggerEvent(string e, params object[] a) { var p = World.P(Handle); if (p != null) p.Inbox(e, a); }
+        public static bool operator ==(Player a, Player b) => a?.Handle == b?.Handle; public static bool operator !=(Player a, Player b) => !(a == b);
+        public override bool Equals(object o) => o is Player p && p == this; public override int GetHashCode() => Handle.GetHashCode(); }
+    /// <summary>Auto e zombie creati dal server.</summary>
+    public class Entity { public int Handle; public static Entity FromHandle(int h) => World.Vehicles.ContainsKey(h) ? new Entity { Handle = h } : null; public StateBag State => new StateBag { Name = "entity:" + Handle }; }
     public class PlayerList : IEnumerable<Player> { public Player this[int id] => new Player { Handle = id.ToString() };
         public IEnumerator<Player> GetEnumerator() => World.Clients.Keys.Select(k => this[k]).ToList().GetEnumerator(); IEnumerator IEnumerable.GetEnumerator() => GetEnumerator(); }
     public class EventHandlerEntry { public List<Delegate> L = new List<Delegate>(); public static EventHandlerEntry operator +(EventHandlerEntry e, Delegate d) { e.L.Add(d); return e; } }
@@ -29,16 +33,19 @@ namespace CitizenFX.Core
 }
 public class Client
 {
-    public int Id; public string Name, License; public List<string> Ids = new List<string>(); public int Bucket; public CitizenFX.Core.Vector3 Pos; public int Health = 200, Vehicle; public bool Dead = true; public bool AutoSpawn = true, AutoChar = true, Studio, StudioEdit, StudioSkin, Noclip; public string Look = "", Weather = ""; int _rq = 100000;
+    public int Id; public string Name, License; public List<string> Ids = new List<string>(); public int Bucket; public CitizenFX.Core.Vector3 Pos; public int Health = 200, Vehicle; public bool Dead = true; public bool AutoSpawn = true, AutoChar = true, Studio, StudioEdit, StudioSkin, Noclip; public string Look = "", Weather, Clock = ""; int _rq = 100000;
     public string Rpc(string name, string s = "", long n = 0) { World.Net(this, "ench_nui:server:rpc", ++_rq, name, s, n.ToString()); return Ui.LastOrDefault(u => u.StartsWith("RPC")); }
     // Come la NUI: se c'e' un personaggio lo usa, altrimenti lo crea.
     void Pick() { if (!World.Clients.ContainsKey(Id) || !Studio) return; string l = Rpc("char:list"); if (l.Contains("\"slot\":0")) Rpc("char:play"); else Rpc("char:create", "Prova|" + Name + "|" + l.Split(new[] { "\"maleLook\":\"" }, StringSplitOptions.None)[1].Split('"')[0]); }
-    public string Menu; public bool Lid, Jailed; public string Mode = "?", Arms = ""; public List<string> Ui = new List<string>(); public int Spawns, StepId; public CitizenFX.Core.Vector3 Step;
+    public string Menu; public bool Lid, Jailed; public string Mode = "?", Arms = ""; public List<string> Ui = new List<string>(), Numbers = new List<string>(); public int Spawns, StepId, Freezes; public string StudioLook = ""; public CitizenFX.Core.Vector3 Step;
     public void Inbox(string e, object[] a)
     {
-        if (e == "ench_core:client:studio") { Studio = true; Dead = true; StudioEdit = a.Length > 5 && (bool)a[5]; StudioSkin = a.Length > 6 && (bool)a[6]; if (AutoChar && !StudioSkin) World.After(300, Pick); }
+        if (e == "ench_core:client:freeze") Freezes++;
+        else if (e == "ench_core:client:studio") { StudioLook = a.Length > 4 ? a[4] as string : ""; Studio = true; Dead = true; StudioEdit = a.Length > 5 && (bool)a[5]; StudioSkin = a.Length > 6 && (bool)a[6]; if (AutoChar && !StudioSkin) World.After(300, Pick); }
         else if (e == "ench_core:client:look") Look = (string)a[0];
+        else if (e == "ench_danno:client:number") Numbers.Add(string.Join(",", a));
         else if (e == "ench_core:client:weather") Weather = (string)a[0];
+        else if (e == "ench_core:client:clock") Clock = a[0] + " " + a[1];
         else if (e == "ench_core:client:heal") Health = a.Length == 0 || (int)a[0] <= 0 ? 200 : Math.Min(200, Health + (int)a[0]);
         else if (e == "ench_core:client:spawn") { Studio = false; Pos = new CitizenFX.Core.Vector3((float)a[0], (float)a[1], (float)a[2]); if (AutoSpawn) World.After(600, () => { if (!World.Clients.ContainsKey(Id)) return; Dead = false; Health = 200; Arms = ""; Spawns++; World.Net(this, "ench_core:server:spawned"); }); }
         else if (e == "ench_core:client:loadout") Arms = (string)a[0];
@@ -49,7 +56,7 @@ public class Client
         else if (e == "ench_core:client:teleport") Pos = new CitizenFX.Core.Vector3((float)a[0], (float)a[1], (float)a[2]);
         else if (e == "ench_core:client:noclip") Noclip = (bool)a[0];
         else if (e == "ench_core:client:jail") { Jailed = (bool)a[0]; if (a.Length > 4) Pos = new CitizenFX.Core.Vector3((float)a[1], (float)a[2], (float)a[3]); }
-        else if (e == "ench_nui:client:open") Menu = (string)a[0]; else if (e == "ench_core:client:trunk") Lid = (bool)a[1];
+        else if (e == "ench_nui:client:open") Menu = (string)a[0]; else if (e == "ench_nui:client:closeMenu") { if (Menu == (string)a[0]) Menu = null; } else if (e == "ench_core:client:trunk") Lid = (bool)a[1];
         else if (e == "ench_nui:client:push") Ui.Add((string)a[0]);
         else if (e == "ench_nui:client:rpc") Ui.Add("RPC " + a[1] + " " + a[2]);
     }
@@ -61,7 +68,7 @@ public static class World
     public static bool Echo; public static long Now = 1000; public static List<string> Logs = new List<string>();
     public static List<CitizenFX.Core.BaseScript> Scripts = new List<CitizenFX.Core.BaseScript>(); public static Dictionary<string, object> Bags = new Dictionary<string, object>();
     public static SortedDictionary<int, Client> Clients = new SortedDictionary<int, Client>(); public static Dictionary<string, string> Kvp = new Dictionary<string, string>(), Convars = new Dictionary<string, string>();
-    public class Car { public CitizenFX.Core.Vector3 Pos; public string Plate = "", Type = "automobile"; public int Model, Owner, Pop = 7, Lock, Bucket, Color1, Color2; }
+    public class Car { public CitizenFX.Core.Vector3 Pos; public string Plate = "", Type = "automobile"; public int Health = 200, Killer; public int Model, Owner, Pop = 7, Lock, Bucket, Color1, Color2; }
     public static Dictionary<int, Car> Cars = new Dictionary<int, Car>(); public static Car CarOf(int e) => Cars.TryGetValue(e, out var c) ? c : new Car();
     public static int AddCar(int id, string plate, string model, float x, float y, int bucket = 0, int pop = 7) { Vehicles[id] = "v"; Cars[id] = new Car { Pos = new CitizenFX.Core.Vector3(x, y, 30), Plate = plate, Model = CitizenFX.Core.Native.API.GetHashKey(model), Bucket = bucket, Pop = pop }; return id; }
     public static Dictionary<int, string> Vehicles = new Dictionary<int, string>();
@@ -123,8 +130,8 @@ namespace CitizenFX.Core.Native
         public static string GetPlayerEndpoint(string h) => World.Endpoint; public static string GetPlayerName(string h) => World.P(h)?.Name; public static string GetPlayerIdentifierByType(string h, string t) { var c = World.P(h) ?? World.Doors.FirstOrDefault(d => d.Id.ToString() == h); return c == null ? null : new[] { c.License }.Concat(c.Ids).FirstOrDefault(x => x != null && x.StartsWith(t + ":")); }
         public static int PerformHttpRequestInternal(string r, int n) { World.Requests.Add(r); int id = World.Requests.Count; World.After(50, () => { var a = World.Web(r); if (a != null) World.Fire("__cfx_internal:httpResponse", null, new object[] { id, a.Item1, a.Item1 == 200 ? a.Item2 : null, null, a.Item1 == 200 ? null : "HTTP " + a.Item1 + ": " + a.Item2 }); }); return id; }
         public static void CancelEvent() => World.Canceled = true; public static int NetworkGetEntityOwner(int e) => World.CarOf(e).Owner; public static int GetPlayerPing(string h) => 20;
-        public static int GetPlayerPed(string h) => World.P(h) == null ? 0 : int.Parse(h); public static Vector3 GetEntityCoords(int e) => World.Clients.TryGetValue(e, out var c) ? c.Pos : World.CarOf(e).Pos; public static int GetEntityHealth(int e) => World.Clients.TryGetValue(e, out var c) ? c.Health : 0;
-        public static float GetEntityHeading(int e) => 90f; public static int GetVehiclePedIsIn(int p, bool l) => World.Clients[p].Vehicle;
+        public static int GetPlayerPed(string h) => World.P(h) == null ? 0 : int.Parse(h); public static Vector3 GetEntityCoords(int e) => World.Clients.TryGetValue(e, out var c) ? c.Pos : World.CarOf(e).Pos; public static int GetEntityHealth(int e) => World.Clients.TryGetValue(e, out var c) ? c.Health : World.Cars.TryGetValue(e, out var car) ? car.Health : 0;
+        public static float GetEntityHeading(int e) => 90f; public static int GetVehiclePedIsIn(int p, bool l) => World.Clients.TryGetValue(p, out var c) ? c.Vehicle : 0;
         public static void SetPlayerRoutingBucket(string h, int b) { var c = World.P(h); if (c != null) c.Bucket = b; } public static int GetPlayerRoutingBucket(string h) => World.P(h)?.Bucket ?? 0; public static void SetEntityRoutingBucket(int e, int b) => World.CarOf(e).Bucket = b; public static int GetEntityRoutingBucket(int e) => World.CarOf(e).Bucket; public static int NetworkGetEntityFromNetworkId(int n) => n; public static int GetEntityType(int e) => World.Vehicles.ContainsKey(e) ? 2 : 1; public static int GetEntityPopulationType(int e) => World.CarOf(e).Pop;
         public static int GetVehicleDoorLockStatus(int e) => World.CarOf(e).Lock; public static int GetEntityModel(int e) => World.CarOf(e).Model; public static string GetVehicleType(int e) => World.CarOf(e).Type; public static string GetVehicleNumberPlateText(int e) => World.CarOf(e).Plate; public static void SetVehicleNumberPlateText(int e, string p) => World.CarOf(e).Plate = p; public static void SetVehicleColours(int e, int a, int b) { World.CarOf(e).Color1 = a; World.CarOf(e).Color2 = b; } public static void SetVehicleDoorsLocked(int e, int l) => World.CarOf(e).Lock = l; public static void SetRoutingBucketPopulationEnabled(int b, bool m) { } public static void SetRoutingBucketEntityLockdownMode(int b, string m) { }
         public static string GetResourceState(string r) => World.Stopped.Contains(r) ? "stopped" : (World.ResourceStates.TryGetValue(r, out var st) ? st : "started"); [MethodImpl(MethodImplOptions.NoInlining)] public static string GetCurrentResourceName() => World.Res(Assembly.GetCallingAssembly());
@@ -152,10 +159,16 @@ namespace CitizenFX.Core.Native
                 del.DynamicInvoke(0, args, raw);
             }
         }
-        public static string LoadResourceFile(string r, string f) { string k = r + "/" + f; if (World.SavedFiles.TryGetValue(k, out var saved)) return saved; var p = System.IO.Path.Combine(World.ResRoot, r, f); return System.IO.File.Exists(p) ? System.IO.File.ReadAllText(p) : null; } public static string Saved; public static bool SaveResourceFile(string r, string f, string d, int n) { World.SavedFiles[r + "/" + f] = d; Saved = f + "\n" + d; return true; }
+        public static string LoadResourceFile(string r, string f) { string k = r + "/" + f; if (World.SavedFiles.TryGetValue(k, out var saved)) return saved; var p = System.IO.Path.Combine(World.ResRoot, r, f); var fisso = System.IO.Path.Combine(World.ResRoot, "../../../test/sim/dati", r, f); if (System.IO.File.Exists(fisso)) p = fisso; return System.IO.File.Exists(p) ? System.IO.File.ReadAllText(p) : null; } public static string Saved; public static bool SaveResourceFile(string r, string f, string d, int n) { World.SavedFiles[r + "/" + f] = d; Saved = f + "\n" + d; return true; }
         public static void SetResourceKvp(string k, string v) => World.Kvp[k] = v; public static void SetResourceKvpNoSync(string k, string v) => World.Kvp[k] = v; public static string GetResourceKvpString(string k) => World.Kvp.TryGetValue(k, out var v) ? v : null; public static void DeleteResourceKvp(string k) => World.Kvp.Remove(k); public static void FlushResourceKvp() { }
         public static int StartFindKvp(string p) { _find = World.Kvp.Keys.Where(k => k.StartsWith(p)).ToList(); _i = 0; return 1; } public static string FindKvp(int h) => _i < _find.Count ? _find[_i++] : null; public static void EndFindKvp(int h) { }
         public static dynamic GetStateBagValue(string b, string k) => World.Bag(b, k); public static void RegisterCommand(string n, InputArgument d, bool r) => World.Commands[n] = (Delegate)d.V; public static bool IsPlayerAceAllowed(string h, string a) => World.Admins.Contains(h);
+        public static int CreateObjectNoOffset(uint m, float x, float y, float z, bool net, bool mission, bool door) { int e = CreateVehicleServerSetter(m, "object", x, y, z, 0f); World.Cars[e].Pos = new Vector3(x, y, z); return e; }
+        public static void FreezeEntityPosition(int e, bool on) { } public static void SetEntityVelocity(int e, float x, float y, float z) { }
+        public static void SetEntityCoords(int e, float x, float y, float z, bool a, bool b, bool c, bool d) => World.CarOf(e).Pos = new Vector3(x, y, z);
+        public static int CreatePed(int type, uint m, float x, float y, float z, float h, bool net, bool mission) { int e = CreateVehicleServerSetter(m, "ped", x, y, z, h); World.Cars[e].Pos = new Vector3(x, y, z); return e; }
+        public static float GetVehicleEngineHealth(int e) => World.CarOf(e).Health > 0 ? 1000f : -4000f; public static int GetPedSourceOfDeath(int e) => World.CarOf(e).Killer; public static Vector3 GetEntityVelocity(int e) => new Vector3(); public static void SetPedIntoVehicle(int ped, int v, int seat) { if (World.Clients.TryGetValue(ped, out var c)) c.Vehicle = v; }
+        public static int GetPedInVehicleSeat(int v, int seat) => seat != -1 ? 0 : World.Clients.Values.FirstOrDefault(c => c.Vehicle == v)?.Id ?? 0;
         public static int CreateVehicleServerSetter(uint m, string t, float x, float y, float z, float h) { World.AddCar(++_veh, "RENT" + _veh, "x", x, y); World.Cars[_veh].Model = (int)m; World.Cars[_veh].Type = t; return _veh; } public static bool DoesEntityExist(int e) => World.Vehicles.ContainsKey(e); public static void DeleteEntity(int e) => World.Vehicles.Remove(e); public static int NetworkGetNetworkIdFromEntity(int e) => e;
     }
 }

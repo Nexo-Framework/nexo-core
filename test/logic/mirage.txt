@@ -1,0 +1,57 @@
+# Valori di prova per il cambio delle moto. EN: test data for the bike gearbox.
+[mirage]. Dopo una modifica: restart ench_mirage e restart ench_moto dalla console del server.
+# Peso, gomme, sospensioni e forza del motore stanno invece in
+#   [premium]\nexo_moto_modelli\data\<moto>\handling.meta   (per quelli serve riavviare il server).
+# EN: the bikes of Moto Sprint: gearbox, revs, brakes and wheelies. Each [section] is a bike of the race menu; what it leaves out comes from
+# the first one. Restart ench_mirage and ench_moto after a change. Weight, tyres and engine force are in handling.meta.
+
+[mirage]
+modello = motomirage
+nome = Moto Mirage
+descrizione = Equilibrata: tira forte e perdona gli errori.
+cavalli = 210
+peso = 212
+
+# Velocita' massima vera, in km/h. EN: real top speed.
+velocita_massima = 300
+
+# km/h al limitatore in ogni marcia, dalla prima alla sesta: numeri piu' bassi = marcia piu' corta, piu' ripresa e piu' impennata.
+# L'ultima deve stare un po' sopra la velocita' massima. EN: km/h at the limiter for each gear.
+marce = 125, 168, 208, 244, 278, 314
+
+# si = per cambiare bisogna tirare la frizione; no = si puo' cambiare anche senza. EN: clutch required to shift.
+frizione_obbligatoria = si
+
+# Frizione lasciata di colpo col gas aperto: quanto si alza la ruota davanti (0-20) e quanto tira in piu' il motore (0-4).
+# EN: clutch dump: front wheel lift and extra engine torque.
+impennata_frizione = 6
+strappo_frizione = 1.6
+
+# Gradi oltre i quali il gas si chiude da solo per non ribaltarsi. EN: wheelie angle where the throttle eases off.
+impennata_gradi = 52
+
+# Quanto il motore puo' essere aiutato sopra i 200 km/h per arrivare alla velocita' massima (1 = niente aiuto).
+# EN: maximum help to reach the top speed.
+spinta_in_alto = 2.2
+
+# Uguale a fInitialDriveMaxFlatVel di handling.meta: se cambi quello cambia anche questo. EN: keep equal to handling.meta.
+flatvel = 236
+
+# Uguale a fInitialDriveForce di handling.meta: serve a calcolare il freno motore. EN: keep equal to handling.meta, used for engine braking.
+forza_motore = 0.55
+
+# Freni separati, col cambio manuale: frenata massima di ogni ruota in m/s2. Davanti forte, dietro debole (a fondo la ruota si blocca).
+# EN: separate brakes in manual: full braking of each wheel, m/s2.
+freno_davanti = 10.5
+freno_dietro = 4.5
+
+# Danno al motore a ogni marcia grattata senza frizione (0 = nessuno); non scende mai sotto 850 su 1000. EN: engine damage per grind.
+grattata_danno = 5
+
+# Giri al minuto sul cruscotto: motore al minimo e al limitatore. EN: idle and limiter rpm shown on the dash.
+giri_minimo = 1300
+giri_limitatore = 15000
+
+# si = colonnine a schermo con la pressione di frizione (F), freno davanti (A), freno dietro (P) e gas (G). EN: on-screen pedal bars.
+indicatori = no
+

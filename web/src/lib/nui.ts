@@ -11,12 +11,15 @@ declare global {
   }
 }
 
-/** true quando la pagina gira in un browser normale (npm run dev), non dentro FiveM. */
-export const isEnvBrowser = (): boolean => typeof window.GetParentResourceName !== 'function';
+/** Pagina "#telefono": la stessa interfaccia, ma disegnata dal gioco sullo schermo di un modello 3D (lib/phoneLink.ts). */
+export const isPhoneScreen = location.hash === '#telefono';
 
-/** Nome della risorsa (fallback usato solo in dev nel browser). */
+/** true quando la pagina gira in un browser normale (npm run dev), non dentro FiveM. */
+export const isEnvBrowser = (): boolean => !isPhoneScreen && typeof window.GetParentResourceName !== 'function';
+
+/** Nome della risorsa. */
 export const resourceName = (): string =>
-  isEnvBrowser() ? 'ench_nui' : window.GetParentResourceName!();
+  window.GetParentResourceName?.() ?? 'ench_nui'; // fuori dal gioco e nella pagina #telefono la funzione non c'e'
 
 export class NuiError extends Error {
   constructor(message: string, readonly status?: number) {
@@ -87,6 +90,9 @@ export async function fetchRpc<TResponse = unknown>(name: string, s = '', n = 0)
   return (res.json ? JSON.parse(res.json) : {}) as TResponse;
 }
 
+/** Messaggio alla risorsa di una modalità: arriva al suo client come evento "ench_nui:client:mod:<nome>". */
+export const toMod = (mod: string, action: string, text = ''): Promise<unknown> => fetchNui('mod', { mod, do: action, text }).catch(() => undefined);
+
 // ---------------------------------------------------------------------------
 // Messaggi C# -> NUI (SendNuiMessage). Formato: { action: string, ...payload }
 // ---------------------------------------------------------------------------
@@ -94,9 +100,14 @@ type Handler = (payload: any) => void;
 const handlers = new Map<string, Set<Handler>>();
 let listening = false;
 
+/** Chi passa i messaggi a un'altra pagina. true = qui non servono. */
+let relay: (msg: { action: string }) => boolean = () => false;
+export const setRelay = (fn: typeof relay): void => { relay = fn; };
+
 function dispatch(event: MessageEvent): void {
   const msg = event.data;
   if (!msg || typeof msg !== 'object' || typeof msg.action !== 'string') return;
+  if (relay(msg)) return;
   const set = handlers.get(msg.action);
   if (!set) return;
   for (const h of set) h(msg);

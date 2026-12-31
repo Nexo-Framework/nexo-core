@@ -20,7 +20,7 @@ namespace Nexo
             public Member A, B;
             public Spot SpotA, SpotB;
             public string Place, Kit;
-            public int Bucket, Left, Pause;
+            public int Bucket, Left, Pause, Hold;
             public bool Over, Swap;
             public Member Other(Member m) => m == A ? B : A;
         }
@@ -101,6 +101,13 @@ namespace Nexo
                     if (g.Over) { _matches.Remove(g); Queue(g.A); Queue(g.B); }
                     else Round(g);
                 }
+                else if (g.Hold > 0 && g.Left <= RoundSeconds - 2 && g.Left > RoundSeconds - 4 && (!g.A.Alive || !g.B.Alive))
+                {
+                    // Uno dei due sta ancora caricando la mappa: si resta fermi tutti e due e il round riparte da capo.
+                    g.Hold--;
+                    g.Left = RoundSeconds;
+                    Both(g, m => P(m).TriggerEvent(Ev.CFreeze, 4000));
+                }
                 else if (--g.Left <= 0)
                 {
                     int ha = Health(g.A), hb = Health(g.B);
@@ -129,6 +136,7 @@ namespace Nexo
         private void Round(Match g)
         {
             g.Left = RoundSeconds;
+            g.Hold = 4;
             // 4 s fermi: il tempo di caricare la zona e vedersi, uguale per entrambi.
             Both(g, m => P(m).TriggerEvent(Ev.CFreeze, 4000));
             Spawn(g.A, g.Swap ? g.SpotB : g.SpotA, 4000);
@@ -155,8 +163,9 @@ namespace Nexo
 
         private void PushScore(Match g)
         {
-            string json = MatchJson(L.T("Duello"), g.Place, g.Pause > 0 ? -1 : g.Left, new[] { g.A, g.B }.OrderByDescending(m => m.Score), m => m.Score.ToString());
-            Both(g, m => Ui.Push(P(m), json));
+            int round = g.A.Score + g.B.Score + (g.Pause > 0 ? 0 : 1);
+            Both(g, m => Ui.Push(P(m), MatchJson(L.T("Duello"), g.Place, g.Pause > 0 ? -1 : g.Left, new Member[0], x => "",
+                Json.Obj("kind", "duel", "mine", m.Score, "theirs", g.Other(m).Score, "enemy", g.Other(m).Name, "round", Math.Max(1, round), "to", RoundsToWin))));
         }
 
         private void Both(Match g, Action<Member> a) { a(g.A); a(g.B); }

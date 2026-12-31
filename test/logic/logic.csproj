@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Le regole di src/Logic compilate cosi' come sono su .NET 10, la base di FiveM Enhanced. -->
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
-  <ItemGroup><Compile Include="../../src/Logic/*.cs" LinkBase="Logic" /></ItemGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>annotations</Nullable><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Compile Include="../../src/Logic/*.cs" LinkBase="Logic" /><Compile Include="../../src/ench_danno/Shared/*.cs" LinkBase="Danno" /><Compile Include="../../src/ench_zombie/Shared/*.cs" LinkBase="Zombie" /><Compile Include="../../src/ench_ipower/Shared/*.cs" LinkBase="Ipower" /></ItemGroup>
 </Project>

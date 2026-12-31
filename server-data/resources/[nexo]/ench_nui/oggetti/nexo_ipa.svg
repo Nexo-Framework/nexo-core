@@ -1,0 +1,8 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M27 8H37V17C37 20 43 23 43 30V52C43 55 41 56 38 56H26C23 56 21 55 21 52V30C21 23 27 20 27 17V8Z" fill="#3ddc97" stroke="#0e8c89" stroke-width="2.3" stroke-linejoin="round"/>
+<rect x="26" y="5" width="12" height="6" rx="1.8" fill="#18c9c4" stroke="#0e8c89" stroke-width="1.5"/>
+<rect x="22" y="32" width="20" height="17" rx="2.5" fill="#0b1020" fill-opacity=".78" stroke="#18c9c4" stroke-width="2"/>
+<text x="32" y="39.3" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="6.6" font-weight="800" fill="#f5f7fa">NEXO</text>
+<text x="32" y="46.2" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="4.6" font-weight="700" fill="#18c9c4">IPA</text>
+<path d="M26 23V30" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+</svg>

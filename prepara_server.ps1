@@ -1,5 +1,6 @@
-# Prepara NEXO Legacy per chi scarica la beta: controlla cosa serve e crea sul Desktop
-# i collegamenti con l'icona NEXO ("Avvia server NEXO" e "NEXO Legacy - FiveM").
+# Prepara NEXO Core Legacy per chi scarica la beta: controlla cosa serve e mette sul Desktop
+# una sola icona, "Avvia Nexo Core Legacy". Quella per entrare in gioco ("NEXO Core Legacy - FiveM") sta in questa cartella.
+# Se cancelli l'icona dal Desktop non torna: per riaverla apri prepara_server.bat.
 # Uso: powershell -ExecutionPolicy Bypass -File prepara_server.ps1 [-Tranquillo] [-CartellaCollegamenti <cartella>]
 param(
     [switch]$Tranquillo,
@@ -7,6 +8,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $radice = $PSScriptRoot
+# Versione nuova accanto alla cartella? Si copia prima di partire.
+$aggiorna = Join-Path $radice 'aggiorna.ps1'
+if (Test-Path -LiteralPath $aggiorna) { try { & $aggiorna } catch { Write-Host $_.Exception.Message } }
 # Lingua: "setr ench_lang" in server-data\server.cfg
 $inglese = [bool](Select-String -LiteralPath (Join-Path $radice 'server-data\server.cfg') -Pattern '^\s*setr?\s+ench_lang\s+"?en' -ErrorAction SilentlyContinue)
 function T([string]$it, [string]$en) { if ($inglese) { $en } else { $it } }
@@ -35,7 +39,7 @@ if (-not (Test-Path -LiteralPath $fiveM)) {
 $haFiveM = Test-Path -LiteralPath $fiveM
 
 if (-not $Tranquillo) {
-    Write-Host (T '== NEXO Legacy: preparazione del server ==' '== NEXO Legacy: server setup ==')
+    Write-Host (T '== NEXO Core Legacy: preparazione del server ==' '== NEXO Core Legacy: server setup ==')
     Write-Host ''
     Write-Host (T 'Cosa deve avere chi avvia il server:' 'What you need to run the server:')
     if ($haServer) {
@@ -64,22 +68,45 @@ if (-not (Test-Path -LiteralPath $CartellaCollegamenti)) {
 }
 $ws = New-Object -ComObject WScript.Shell
 $fatti = @()
+$suffisso = ''
+
+# Fino al 28/12/2026 il server si chiamava Nexo Legacy: toglie le icone vecchie, solo se aprono questa cartella.
+foreach ($vecchia in Get-ChildItem -LiteralPath $CartellaCollegamenti -Filter '*Nexo Legacy*.lnk') {
+    $mia = $ws.CreateShortcut($vecchia.FullName).TargetPath -eq $avvio
+    if ($mia -or $vecchia.BaseName -eq "NEXO Legacy - FiveM ($(Split-Path -Leaf $radice))") { Remove-Item -LiteralPath $vecchia.FullName }
+}
 
 if (Test-Path -LiteralPath $avvio) {
-    $nome = T 'Avvia server NEXO' 'Start NEXO server'
+    $nome = T 'Avvia Nexo Core Legacy' 'Start Nexo Core Legacy'
     $lnk = Join-Path $CartellaCollegamenti "$nome.lnk"
+    # Un altro server NEXO su questo PC usa gia' quell'icona? Resta sua, e questa prende il nome della cartella.
+    if (Test-Path -LiteralPath $lnk) {
+        $altro = $ws.CreateShortcut($lnk).TargetPath
+        if ($altro -and $altro -ne $avvio -and (Test-Path -LiteralPath $altro)) {
+            $suffisso = " ($(Split-Path -Leaf $radice))"
+            $nome = "$nome$suffisso"
+            $lnk = Join-Path $CartellaCollegamenti "$nome.lnk"
+        }
+    }
+    # Gia' messa una volta da questa cartella e poi cancellata? Resta cancellata.
+    $segno = Join-Path $radice '.icona-desktop'
+    $cancellata = $Tranquillo -and -not (Test-Path -LiteralPath $lnk) -and (Test-Path -LiteralPath $segno) -and ([IO.File]::ReadAllText($segno) -eq $avvio)
     $sc = $ws.CreateShortcut($lnk)
     $sc.TargetPath = $avvio
     $sc.WorkingDirectory = $radice
-    $sc.Description = (T 'Avvia il server NEXO Legacy (FXServer)' 'Starts the NEXO Legacy server (FXServer)')
+    $sc.Description = (T 'Avvia il server NEXO Core Legacy (FXServer)' 'Starts the NEXO Core Legacy server (FXServer)')
     $sc.WindowStyle = 1
     if (Test-Path -LiteralPath $icona) { $sc.IconLocation = "$icona,0" }
-    $sc.Save()
-    $fatti += $nome
+    if (-not $cancellata) {
+        $sc.Save()
+        [IO.File]::WriteAllText($segno, $avvio)
+        $fatti += $nome
+    }
 }
 
 if ($haFiveM) {
-    $lnk = Join-Path $CartellaCollegamenti 'NEXO Legacy - FiveM.lnk'
+    $nome = "NEXO Core Legacy - FiveM"
+    $lnk = Join-Path $radice "$nome.lnk"
     $sc = $ws.CreateShortcut($lnk)
     $sc.TargetPath = $fiveM
     $sc.Arguments = '"fivem://connect/127.0.0.1:30120"'
@@ -87,7 +114,6 @@ if ($haFiveM) {
     $sc.Description = (T 'Apre FiveM e si collega a NEXO (127.0.0.1:30120)' 'Opens FiveM and connects to NEXO (127.0.0.1:30120)')
     if (Test-Path -LiteralPath $icona) { $sc.IconLocation = "$icona,0" }
     $sc.Save()
-    $fatti += 'NEXO Legacy - FiveM'
 } elseif (-not $Tranquillo) {
     Write-Host (T 'Nota: il collegamento FiveM verra creato appena installi il client FiveM (rilancia prepara_server.bat o avvia_server.bat).' 'Note: the FiveM shortcut is created once the FiveM client is installed (run prepara_server.bat or avvia_server.bat again).')
     Write-Host ''
@@ -114,5 +140,5 @@ if ($Tranquillo) {
         Write-Host (T 'Nessun collegamento creato.' 'No shortcut created.')
     }
     Write-Host ''
-    Write-Host (T 'Prossimo passo: doppio clic su "Avvia server NEXO" (oppure su avvia_server.bat).' 'Next step: double-click "Start NEXO server" (or avvia_server.bat).')
+    Write-Host (T 'Prossimo passo: doppio clic su "Avvia Nexo Core Legacy" (oppure su avvia_server.bat).' 'Next step: double-click "Start Nexo Core Legacy" (or avvia_server.bat).')
 }

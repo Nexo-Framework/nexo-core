@@ -1,0 +1,6 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="12" y="28" width="40" height="25" rx="4" fill="#1a2238" stroke="#8a94a6" stroke-width="2.4"/>
+<path d="M12 36H52" stroke="#8a94a6" stroke-width="2"/>
+<path d="M20 28V20L24 15L28 20V28ZM30 28V20L34 15L38 20V28ZM40 28V20L44 15L48 20V28Z" fill="#ffc857" stroke="#d99a28" stroke-width="1.4"/>
+<text x="32" y="47" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8" font-weight="700" fill="#f5f7fa">AMMO</text>
+</svg>

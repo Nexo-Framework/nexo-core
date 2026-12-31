@@ -1,10 +1,10 @@
 # Negozio di abbigliamento (M5.1): tipo|prezzo_semi|prezzo_full
 # Tipi (sono i vestiti e gli accessori di Look: src/Logic/Look.cs e web/src/lib/look.ts):
-#   maglia, sotto, braccia, pantaloni, scarpe, collane, cappello, occhiali
+#   maglia, sotto, braccia, pantaloni, scarpe, collane, cappello, occhiali, orecchini, orologio, bracciale
 # Prezzo 0 = non venduto in quella modalità. Un tipo senza riga tiene il prezzo predefinito.
 # Modelli e varianti li sceglie il giocatore in gioco (sono quelli del personaggio): qui ci sono solo i prezzi.
 # EN: clothing shop: type|semi_price|full_price. Price 0 = not sold in that mode; a type without a line keeps its default price.
-#   Types can also be written in English: top, undershirt, arms, pants, shoes, neck, hat, glasses
+#   Types can also be written in English: top, undershirt, arms, pants, shoes, neck, hat, glasses, earrings, watch, bracelet
 maglia|20|25
 sotto|10|12
 braccia|8|10
@@ -13,3 +13,6 @@ scarpe|35|45
 collane|15|20
 cappello|12|15
 occhiali|12|15
+orecchini|15|20
+orologio|40|50
+bracciale|20|25

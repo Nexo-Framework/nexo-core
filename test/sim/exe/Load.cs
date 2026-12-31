@@ -13,7 +13,7 @@ static class LoadTest
     {
         World.ResRoot = res;
         World.Echo = false;
-        foreach (var r in new[] { "ench_core", "ench_nui", "ench_arena", "ench_gungame", "ench_duel", "ench_drift", "ench_gangwar", "ench_rp", "ench_jobs" }) Sim.Load(r);
+        foreach (var r in new[] { "ench_core", "ench_nui", "ench_arena", "ench_danno", "ench_gungame", "ench_duel", "ench_pvp", "ench_pvpsquadre", "ench_drift", "ench_gangwar", "ench_moto", "ench_aimlab", "ench_rush", "ench_ipower", "ench_extraction", "ench_royale", "ench_zombie", "ench_radio", "ench_camera", "ench_sport", "ench_gta1", "ench_rp", "ench_jobs" }) Sim.Load(r);
         World.Run(2500);
         Console.WriteLine("== prova di carico: " + players + " giocatori finti, " + seconds + " secondi simulati ==");
         GC.Collect();

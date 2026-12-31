@@ -1,0 +1,6 @@
+/* Cursore del telefono (PhoneCursor.tsx). E' il cursore vero del sistema, con la nostra immagine: con "cursor: none" FiveM mostra la freccia. */
+html.has-phone-cursor, html.has-phone-cursor * { cursor: var(--phone-cursor, pointer) !important; }
+/* Onda del clic. */
+.phone-wave { position: fixed; z-index: 10000; width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none; border: 2px solid var(--accent-primary, #38bdf8); border-radius: 50%; animation: phone-wave 420ms ease-out forwards; }
+@keyframes phone-wave { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .phone-wave { animation-duration: 1ms; } }

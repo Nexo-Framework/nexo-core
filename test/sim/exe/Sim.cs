@@ -24,7 +24,7 @@ static class Sim
             return LoadTest.Run(a[0], loadPlayers, loadSeconds);
         }
         World.ResRoot = a[0]; World.Echo = a.Length > 1 && a[1] == "echo";
-        foreach (var r in new[] { "ench_core", "ench_nui", "ench_arena", "ench_gungame", "ench_duel", "ench_drift", "ench_gangwar", "ench_rp", "ench_jobs" }) Load(r);
+        foreach (var r in new[] { "ench_core", "ench_nui", "ench_arena", "ench_danno", "ench_gungame", "ench_duel", "ench_pvp", "ench_pvpsquadre", "ench_drift", "ench_gangwar", "ench_moto", "ench_mirage", "ench_aimlab", "ench_rush", "ench_ipower", "ench_extraction", "ench_royale", "ench_zombie", "ench_radio", "ench_camera", "ench_sport", "ench_gta1", "ench_rp", "ench_jobs" }) Load(r);
         World.Run(2500);
         var z = World.Join(1, "Nico"); var b = World.Join(2, "Bea"); var c = World.Join(3, "Carlo"); World.Run(2000);
         Ok(!z.Dead && z.Mode == "lobby" && Cash(z) == 500, "ingresso: compare nella lobby con 500 $");
@@ -44,7 +44,7 @@ static class Sim
         World.Run(3000); Ok(World.Failures == 0 && !World.Logs.Any(l => l.Contains("errore in")) && World.Clients.Count == 3 && !z.Dead, "messaggi con dati storti su ogni evento: nessun gestore perso");
 
         // --- personaggi
-        Ok(z.Bucket == 500 && z.Look.Split(',').Length == 69 && (string)World.Bag("player:1", "charname") == "Prova Nico", "personaggio: creato, vestito e portato in lobby");
+        Ok(z.Bucket == 500 && z.Look.Split(',').Length == 90 && (string)World.Bag("player:1", "charname") == "Prova Nico", "personaggio: creato, vestito e portato in lobby");
         var d = new Client { Id = 4, Name = "Dino", License = "license:Dino", AutoChar = false }; World.Clients[4] = d; World.Net(d, "ench_core:server:ready"); World.Run(20000);
         Ok(d.Studio && d.Dead && d.Spawns == 0 && d.Bucket == 10004, "personaggio: chi non ha scelto resta da solo nella sua stanza");
         string look = z.Look; Func<string, string, long, string> R = (n, s, k) => { World.Run(1100); return d.Rpc(n, s, k); };
@@ -89,6 +89,20 @@ static class Sim
         Go("arena", b); World.Run(1500); Ok(z.Last("match").Contains("\"seconds\":5") || z.Last("match").Contains("\"seconds\":6"), "arena: in due parte il timer");
         long m0 = Cash(z); Kill(b, z); Ok(Cash(z) == m0 + 10 && !b.Dead && b.Arms != "", "arena: uccisione pagata 10 $, vittima ricompare armata");
         Kill(b, z); Ok(Cash(z) == m0 + 10, "arena: stessa vittima non paga di nuovo entro 5 minuti");
+        // --- danno delle armi (ench_danno)
+        World.Run(6000); Func<Client, string, string, string> dn = (who, n, s) => { World.Run(1100); return Rpc(who, n, s); }; Func<string> pack = () => (string)World.Bag("global", "ench_danno");
+        Ok(dn(b, "danno:list", "").Contains("\"id\":\"WEAPON_GLOCK20\"") && pack().StartsWith("arena|") && pack().Contains("WEAPON_GLOCK20:26:1:26") && pack().Contains("WEAPON_AK47:30:0:30"), "danno: elenco per tutti, valori originali");
+        Ok((string)World.Bag("global", "ench_danno_testa") == "pvp,pvpsquadre", "danno: colpo in testa mortale anche in PvP Mappe e PvP Squadre");
+        Ok(dn(z, "danno:set", "WEAPON_AK47|60|1").Contains("False") && dn(z, "danno:reset", "*").Contains("False") && pack().Contains("WEAPON_AK47:30:0"), "danno: senza permesso non si cambia");
+        World.Admins.Add("1"); World.Run(1000);
+        Ok(new[] { "WEAPON_AK47|0|1", "WEAPON_AK47|501|1", "WEAPON_AK47|NaN|1", "WEAPON_AK47|-5|1", "WEAPON_AK47|1e2|1", "WEAPON_AK47|30|2", "WEAPON_X|30|1", "WEAPON_AK47|30", "" }.All(s => dn(z, "danno:set", s).Contains("False")), "danno: valori e armi non validi rifiutati");
+        int dnSeen = b.Ui.Count(u => u.Contains("pvpDamage"));
+        Ok(dn(z, "danno:set", "WEAPON_AK47|42,5|1").Contains("True") && pack().Contains("WEAPON_AK47:42.5:1:30") && World.Kvp["danno:WEAPON_AK47"] == "42.5|1" && b.Ui.Count(u => u.Contains("pvpDamage") && u.Contains("42.5")) == 1 && dnSeen == 0, "danno: cambiato, salvato e mandato a chi guarda la guida");
+        Ok(dn(z, "danno:reset", "WEAPON_AK47").Contains("True") && pack().Contains("WEAPON_AK47:30:0:30") && !World.Kvp.ContainsKey("danno:WEAPON_AK47"), "danno: torna originale");
+        World.Net(b, "ench_danno:server:base", "WEAPON_PISTOL50", "55"); Ok(pack().Contains("WEAPON_PISTOL50:51:1:51"), "danno: il valore del gioco e' creduto solo dal proprietario");
+        World.Net(z, "ench_danno:server:base", "WEAPON_PISTOL50", "55"); World.Net(z, "ench_danno:server:base", "WEAPON_AK47", "55"); Ok(pack().Contains("WEAPON_PISTOL50:55:1:55") && pack().Contains("WEAPON_AK47:30:0:30"), "danno: valore vero delle armi del gioco base"); World.Admins.Clear();
+        int nz = z.Numbers.Count, nc = c.Numbers.Count; World.Net(b, "ench_danno:server:hit", 1, 26, 31086, 7); World.Net(b, "ench_danno:server:hit", 3, 26, 0, 0); World.Net(b, "ench_danno:server:hit", 2, 26, 0, 0); World.Net(b, "ench_danno:server:hit", 1, 5000, 0, 0);
+        Ok(z.Numbers.Count == nz + 1 && z.Numbers.Last() == "2,26,31086,3" && c.Numbers.Count == nc && b.Numbers.Count == 0, "danno: il numero arriva solo a chi ha colpito, nella stessa partita");
         b.Die(c, "WEAPON_SMG"); World.Run(4500); Ok(Convert.ToInt32(World.Bag("player:3", "kills")) == 0, "uccisore di un'altra modalita' ignorato");
         for (int i = 0; i < 23; i++) Kill(b, z);
         Ok(z.Ui.Any(u => u.Contains("Nico vince") && u.Contains("\"kind\":\"win\"")) && b.Ui.Any(u => u.Contains("Nico vince") && u.Contains("\"kind\":\"lose\"")) && Cash(z) >= m0 + 60, "arena: 25 eliminazioni = vittoria e premio");
@@ -112,15 +126,293 @@ static class Sim
         if (!World.Clients.ContainsKey(1)) z = World.Join(1, "Nico"); if (!World.Clients.ContainsKey(2)) b = World.Join(2, "Bea"); if (!World.Clients.ContainsKey(3)) c = World.Join(3, "Carlo"); World.Run(2000);
         Ok(Cash(z) > 500, "rientro: i soldi sono salvati (" + Cash(z) + ")");
 
+        // --- PvP Mappe (mappe IC: mappa, una sola arma, 1v1/2v2/3v3)
+        Ok(Rpc(z, "modes:list").Contains("\"id\":\"pvp\""), "F5 elenca PvP Mappe");
+        Go("pvp", z);
+        Ok(z.Mode == "pvp" && !z.Dead && z.Bucket == 1600 && z.Menu == "pvp" && z.Ui.Any(u => u.Contains("PvP Mappe") && u.Contains("\"kind\":\"enter\"")), "pvp: attesa nella propria istanza con il menu aperto");
+        World.Net(z, "ench_pvp:server:action", "join|arena01|9|pistol");
+        Ok(z.Last("notify").Contains("Mappa o arma non valida"), "pvp: formato non valido rifiutato");
+        World.Net(z, "ench_pvp:server:action", "join|arena01|1|nonarma");
+        Ok(z.Last("notify").Contains("Mappa o arma non valida"), "pvp: arma non valida rifiutata");
+        Go("pvp", c); World.Run(300);
+        World.Net(c, "ench_pvp:server:action", "join|arena14|1|pistol"); World.Run(200);
+        World.Net(c, "ench_pvp:server:action", "leave");
+        Ok(c.Last("notify").Contains("Uscito dalla coda"), "pvp: si esce dalla coda");
+        World.Net(c, "ench_pvp:server:action", "join|arena15|1|pistol");
+        Ok(z.Last("notify").Contains("ti aspetta in"), "pvp: chi e' in attesa sa su quale mappa raggiungere l'altro");
+        World.Run(300);
+        World.Net(c, "ench_pvp:server:action", "select|arena01|1|knife");
+        World.Run(300);
+        World.Net(z, "ench_pvp:server:action", "join|arena01|1|knife");
+        World.Run(1200);
+        Ok(c.Bucket == 1600 && z.Bucket == 1600 && z.Menu == "pvp", "pvp: code separate per mappa, select ignorato in coda");
+        World.Net(z, "ench_pvp:server:action", "join|arena15|1|knife");
+        World.Run(1100);
+        Ok(z.Bucket == c.Bucket && z.Bucket >= 50000 && z.Bucket < 50100, "pvp: 1v1 parte quando la coda e' piena, in un'istanza sua");
+        Ok(z.Menu == null && c.Menu == null, "pvp: il menu si chiude quando parte la partita");
+        Ok(z.Arms == "WEAPON_KNIFE:1" && c.Arms == "WEAPON_PISTOL:72", "pvp: ognuno gioca con l'arma scelta");
+        Ok(Math.Abs(z.Pos.Z - 2001f) < 2f && Math.Abs(c.Pos.Z - 2001f) < 2f, "pvp: si compare nell'arena sospesa");
+        World.Net(z, "ench_pvp:server:action", "select|arena01|2|carbinerifle");
+        World.Net(z, "ench_pvp:server:action", "join|arena01|2|carbinerifle");
+        World.Run(600);
+        Ok(z.Bucket == c.Bucket && z.Menu == null && z.Last("notify").Contains("Sei già in partita"), "pvp: in partita non si cambia mappa, formato o arma");
+        World.Run(3900);
+        c.Die(z, "WEAPON_KNIFE");
+        World.Run(500);
+        Ok(z.Ui.Any(u => u.Contains("Round vinto")) && c.Ui.Any(u => u.Contains("Round perso")), "pvp: eliminato l'avversario si vince il round");
+        World.Run(10200);
+        Ok(!z.Dead && !c.Dead && z.Arms == "WEAPON_KNIFE:1" && c.Arms == "WEAPON_PISTOL:72", "pvp: il round dopo riparte con la stessa arma");
+        c.Die(z, "WEAPON_KNIFE"); World.Run(10200);
+        c.Die(z, "WEAPON_KNIFE"); World.Run(8500);
+        Ok(z.Bucket == 1600 && c.Bucket == 1600 && z.Menu == "pvp" && c.Menu == "pvp", "pvp: tre round vinti, si torna in attesa col menu");
+        Ok(!z.Dead && !c.Dead && z.Arms == "" && c.Arms == "", "pvp: finita la partita si torna senza armi");
+        Ok(z.Ui.Any(u => u.Contains("Hai vinto")) && c.Ui.Any(u => u.Contains("Hai perso")), "pvp: vittoria e sconfitta annunciate");
+
+        World.Net(z, "ench_pvp:server:action", "join|arena15|1|pistol|4"); Ok(z.Last("notify").Contains("Mappa o arma non valida"), "pvp: numero di round non previsto rifiutato");
+        World.Net(c, "ench_pvp:server:action", "join|arena15|1|pistol|1"); World.Net(z, "ench_pvp:server:action", "join|arena15|1|pistol|5"); World.Run(5500);
+        long cashRound = Cash(z); c.Die(z, "WEAPON_PISTOL"); World.Run(500);
+        Ok(z.Ui.Last(u => u.Contains("\"action\":\"announce\"")).Contains("Hai vinto") && Cash(z) - cashRound >= 26 && Cash(z) - cashRound < 80, "pvp: i round li decide chi e' entrato per primo (a 1), premio in proporzione (" + (Cash(z) - cashRound) + ")");
+        World.Run(8000); Ok(z.Bucket == 1600 && c.Bucket == 1600, "pvp: partita da un round finita");
+        Func<Client, int> teamOf = who => who.Ui.Last(u => u.Contains("\"action\":\"announce\"") && (u.Contains("Squadra 1") || u.Contains("Squadra 2"))).Contains("Squadra 1") ? 1 : 2;
+        var p4 = World.Join(20, "Piero"); World.Run(4000);
+        Go("pvp", b, c, p4);
+        Client[] four = { z, b, c, p4 };
+        string[] wp2 = { "pistol", "combatpistol", "revolver", "smg" };
+        string[] a2 = { "WEAPON_PISTOL:72", "WEAPON_COMBATPISTOL:72", "WEAPON_REVOLVER:24", "WEAPON_SMG:120" };
+        for (int i = 0; i < 4; i++) World.Net(four[i], "ench_pvp:server:action", "join|arena16|2|" + wp2[i]);
+        World.Run(1300);
+        Ok(four.All(x => x.Bucket == four[0].Bucket && x.Bucket >= 50000 && x.Bucket < 50100), "pvp: 2v2 in un'istanza da quattro");
+        var w2 = four.Select(teamOf).ToArray();
+        Ok(w2.Count(t => t == 1) == 2 && w2.Count(t => t == 2) == 2, "pvp: 2v2 con squadre bilanciate");
+        bool okArms2 = true; for (int i = 0; i < 4; i++) okArms2 &= four[i].Arms == a2[i];
+        Ok(okArms2, "pvp: 2v2 ognuno con la propria arma");
+        var t1 = four.Where(x => teamOf(x) == 1).ToArray(); var t2 = four.Where(x => teamOf(x) == 2).ToArray();
+        World.Run(4000);
+        Func<Client, Client, bool> stopped = (from, to) => { World.Canceled = false; World.Fire("weaponDamageEvent", null, new object[] { from.Id.ToString(), new System.Collections.Generic.Dictionary<string, object> { { "weaponType", 1L }, { "hitGlobalId", (long)CitizenFX.Core.Native.API.NetworkGetNetworkIdFromEntity(CitizenFX.Core.Native.API.GetPlayerPed(to.Id.ToString())) } } }); return World.Canceled; };
+        Ok(!stopped(t1[0], t2[0]) && !stopped(t2[1], t1[1]), "pvp: i colpi agli avversari passano");
+        Ok(stopped(t1[0], t1[1]) && stopped(t2[0], t2[1]), "pvp: i colpi ai compagni li ferma il server");
+        t2[0].Die(t1[0], "WEAPON_PISTOL");
+        World.Run(17500);
+        Ok(!t2[0].Dead && t2[0].Arms == "" && t2[0].Pos.Z < 100f, "pvp: eliminato resta fuori dal round anche dopo 15 secondi");
+        t2[1].Die(t1[0], "WEAPON_PISTOL");
+        World.Run(500);
+        Ok(t1[0].Ui.Any(u => u.Contains("Round vinto")) && t2[0].Ui.Any(u => u.Contains("Round perso")), "pvp: 2v2 vinto eliminando tutta la squadra avversaria");
+        Go("lobby", t1[0]);
+        Ok(new[] { t1[1], t2[0], t2[1] }.All(x => x.Bucket == 1600 && x.Menu == "pvp") && t1[1].Last("notify").Contains("Partita annullata"), "pvp: se uno se ne va la partita si annulla e gli altri tornano in attesa");
+
+        var p5 = World.Join(21, "Paolo"); var p6 = World.Join(22, "Pino"); World.Run(4000);
+        Client[] six = { z, b, c, p4, p5, p6 };
+        Go("pvp", z, b, c, p4, p5, p6);
+        string[] wp3 = { "pistol", "smg", "pumpshotgun", "carbine", "marksman", "knife" };
+        string[] a3 = { "WEAPON_PISTOL:72", "WEAPON_SMG:120", "WEAPON_PUMPSHOTGUN:40", "WEAPON_CARBINERIFLE:120", "WEAPON_MARKSMANRIFLE:40", "WEAPON_KNIFE:1" };
+        for (int i = 0; i < 6; i++) World.Net(six[i], "ench_pvp:server:action", "join|arena02|3|" + wp3[i]);
+        World.Run(1300);
+        Ok(six.All(x => x.Bucket == six[0].Bucket && x.Bucket >= 50000 && x.Bucket < 50100), "pvp: 3v3 in un'istanza da sei");
+        var w3 = six.Select(teamOf).ToArray();
+        Ok(w3.Count(t => t == 1) == 3 && w3.Count(t => t == 2) == 3, "pvp: 3v3 con tre giocatori per squadra");
+        bool okArms3 = true; for (int i = 0; i < 6; i++) okArms3 &= six[i].Arms == a3[i];
+        Ok(okArms3, "pvp: 3v3 ognuno con la propria arma");
+        Ok(six.All(x => Math.Abs(x.Pos.Z - 2001f) < 2f), "pvp: 3v3 tutti nell'arena scelta");
+        Go("lobby", six[0]);
+        Ok(six.Skip(1).All(x => x.Bucket == 1600 && x.Menu == "pvp"), "pvp: 3v3 annullato se uno esce");
+        World.Drop(20, "x"); World.Drop(21, "x"); World.Drop(22, "x"); World.Run(1000);
+        Go("lobby", z, b, c);
+
+        // --- PvP Squadre (3v3/4v4/5v5, squadre A/B, mappe in rotazione o votate)
+        Ok(Rpc(z, "modes:list").Contains("\"id\":\"pvpsquadre\""), "F5 elenca PvP Squadre");
+        var psEx = new Client[7]; string[] psNomi = { "Dante", "Enzo", "Fabio", "Gino", "Ivan", "Luca", "Marco" };
+        for (int i = 0; i < 7; i++) psEx[i] = World.Join(30 + i, psNomi[i]);
+        World.Run(4500);
+        Go("pvpsquadre", z, b, c, psEx[0], psEx[1], psEx[2], psEx[3], psEx[4], psEx[5], psEx[6]);
+        Ok(z.Mode == "pvpsquadre" && z.Bucket == 1700 && z.Menu == "pvpsquadre" && z.Ui.Any(u => u.Contains("PvP Squadre") && u.Contains("\"kind\":\"enter\"")), "pvsquadre: si entra con il menu aperto");
+        World.Net(z, "ench_pvpsquadre:server:action", "join|2|0|pistol|");
+        Ok(z.Last("notify").Contains("Formato, squadra o arma non validi"), "pvsquadre: formato sotto il 3v3 rifiutato");
+        Func<Client, string> psTeam = who => who.Ui.Last(u => u.Contains("\"action\":\"announce\"") && (u.Contains("Squadra A") || u.Contains("Squadra B"))).Contains("Squadra A") ? "A" : "B";
+        // 1) 3v3 in rotazione automatica: Arena X5
+        World.Net(z, "ench_pvpsquadre:server:action", "join|3|0|pistol|");
+        World.Net(b, "ench_pvpsquadre:server:action", "join|3|0|smg|");
+        World.Net(c, "ench_pvpsquadre:server:action", "join|3|0|knife|");
+        World.Run(600);
+        Ok(z.Bucket == 1700 && b.Bucket == 1700 && c.Bucket == 1700, "pvsquadre: la squadra A aspetta la B");
+        World.Net(psEx[0], "ench_pvpsquadre:server:action", "join|3|1|revolver|");
+        World.Net(psEx[1], "ench_pvpsquadre:server:action", "join|3|1|carbine|");
+        World.Run(600);
+        Ok(psEx[0].Bucket == 1700 && psEx[1].Bucket == 1700, "pvsquadre: con la squadra B incompleta non parte");
+        World.Net(psEx[2], "ench_pvpsquadre:server:action", "join|3|1|marksman|");
+        World.Run(1200);
+        Client[] ps1 = { z, b, c, psEx[0], psEx[1], psEx[2] };
+        Ok(ps1.All(x => x.Bucket == ps1[0].Bucket && x.Bucket >= 51000 && x.Bucket < 51100), "pvsquadre: 3v3 parte quando entrambe le squadre sono complete");
+        Ok(ps1.All(x => x.Menu == null) && new[] { z, b, c }.All(x => psTeam(x) == "A") && new[] { psEx[0], psEx[1], psEx[2] }.All(x => psTeam(x) == "B"), "pvsquadre: ognuno resta nella squadra scelta (A o B)");
+        Ok(z.Arms == "WEAPON_PISTOL:72" && b.Arms == "WEAPON_SMG:120" && c.Arms == "WEAPON_KNIFE:1" && psEx[0].Arms == "WEAPON_REVOLVER:24" && psEx[1].Arms == "WEAPON_CARBINERIFLE:120" && psEx[2].Arms == "WEAPON_MARKSMANRIFLE:40", "pvsquadre: ognuno con la propria arma scelta");
+        Ok(Math.Abs(z.Pos.Z - 1310.7f) < 2f && Math.Abs(z.Pos.X + 4029.5f) < 5f && Math.Abs(psEx[0].Pos.X + 3977.5f) < 5f, "pvsquadre: prima mappa in rotazione Arena X5, squadre ai lati opposti");
+        Go("lobby", z); Go("pvpsquadre", z);
+        // 2) 3v3 in rotazione automatica: Atoll
+        World.Net(z, "ench_pvpsquadre:server:action", "join|3|0|pistol|");
+        World.Net(b, "ench_pvpsquadre:server:action", "join|3|0|smg|");
+        World.Net(c, "ench_pvpsquadre:server:action", "join|3|0|knife|");
+        World.Net(psEx[0], "ench_pvpsquadre:server:action", "join|3|1|revolver|");
+        World.Net(psEx[1], "ench_pvpsquadre:server:action", "join|3|1|carbine|");
+        World.Net(psEx[2], "ench_pvpsquadre:server:action", "join|3|1|marksman|");
+        World.Run(1200);
+        Ok(ps1.All(x => x.Bucket == ps1[0].Bucket && x.Bucket >= 51000 && x.Bucket < 51100) && Math.Abs(z.Pos.Z - 1260.25f) < 2f && Math.Abs(z.Pos.X + 7271.42f) < 5f, "pvsquadre: seconda mappa in rotazione Atoll");
+        Go("lobby", z); Go("pvpsquadre", z);
+        // 3) 3v3 con voto: Bazaar
+        World.Net(z, "ench_pvpsquadre:server:action", "join|3|0|pistol|v3_bazaar");
+        World.Net(b, "ench_pvpsquadre:server:action", "join|3|0|smg|");
+        World.Net(c, "ench_pvpsquadre:server:action", "join|3|0|knife|");
+        World.Net(psEx[0], "ench_pvpsquadre:server:action", "join|3|1|revolver|");
+        World.Net(psEx[1], "ench_pvpsquadre:server:action", "join|3|1|carbine|");
+        World.Net(psEx[2], "ench_pvpsquadre:server:action", "join|3|1|marksman|");
+        World.Run(1200);
+        Ok(ps1.All(x => x.Bucket == ps1[0].Bucket && x.Bucket >= 51000 && x.Bucket < 51100) && Math.Abs(z.Pos.Z - 1260.3f) < 2f && Math.Abs(z.Pos.X + 8972.09f) < 5f, "pvsquadre: la mappa votata Bazaar parte al posto della rotazione");
+        Go("lobby", z); Go("pvpsquadre", z);
+        // 4) 4v4 con voto: Topside
+        Client[] ps4A = { z, b, c, psEx[0] }; Client[] ps4B = { psEx[1], psEx[2], psEx[3], psEx[4] };
+        World.Net(z, "ench_pvpsquadre:server:action", "join|4|0|pistol|v3_topside");
+        World.Net(b, "ench_pvpsquadre:server:action", "join|4|0|pistol|");
+        World.Net(c, "ench_pvpsquadre:server:action", "join|4|0|pistol|");
+        World.Net(psEx[0], "ench_pvpsquadre:server:action", "join|4|0|pistol|");
+        World.Net(psEx[1], "ench_pvpsquadre:server:action", "join|4|1|pistol|");
+        World.Net(psEx[2], "ench_pvpsquadre:server:action", "join|4|1|pistol|");
+        World.Net(psEx[3], "ench_pvpsquadre:server:action", "join|4|1|pistol|");
+        World.Net(psEx[4], "ench_pvpsquadre:server:action", "join|4|1|pistol|");
+        World.Run(1200);
+        Client[] ps4All = { z, b, c, psEx[0], psEx[1], psEx[2], psEx[3], psEx[4] };
+        Ok(ps4All.All(x => x.Bucket == ps4All[0].Bucket && x.Bucket >= 51000 && x.Bucket < 51100), "pvsquadre: 4v4 in un'istanza da otto");
+        Ok(ps4A.All(x => psTeam(x) == "A") && ps4B.All(x => psTeam(x) == "B") && Math.Abs(z.Pos.X + 8912.5f) < 5f && Math.Abs(z.Pos.Z - 1260.3f) < 2f, "pvsquadre: 4v4 ognuno nella sua squadra, mappa Topside");
+        Go("lobby", z); Go("pvpsquadre", z);
+        // 5) 5v5 in rotazione automatica: dopo Topside si torna ad Arena X5
+        Client[] ps5A = { z, b, c, psEx[3], psEx[0] }; Client[] ps5B = { psEx[1], psEx[2], psEx[4], psEx[5], psEx[6] };
+        for (int i = 0; i < 5; i++) { World.Net(ps5A[i], "ench_pvpsquadre:server:action", "join|5|0|pistol|"); World.Net(ps5B[i], "ench_pvpsquadre:server:action", "join|5|1|pistol|"); }
+        World.Run(1300);
+        Client[] ps5All = { z, b, c, psEx[3], psEx[0], psEx[1], psEx[2], psEx[4], psEx[5], psEx[6] };
+        Ok(ps5All.All(x => x.Bucket == ps5All[0].Bucket && x.Bucket >= 51000 && x.Bucket < 51100), "pvsquadre: 5v5 in un'istanza da dieci");
+        Ok(ps5A.All(x => psTeam(x) == "A") && ps5B.All(x => psTeam(x) == "B"), "pvsquadre: 5v5 cinque per squadra");
+        Ok(Math.Abs(z.Pos.Z - 1310.7f) < 2f && Math.Abs(z.Pos.X + 4029.5f) < 5f, "pvsquadre: completata la rotazione si riparte da Arena X5");
+        Go("lobby", z);
+        Ok(new[] { b, c }.All(x => x.Bucket == 1700 && x.Menu == "pvpsquadre"), "pvsquadre: uscendo la partita si annulla e gli altri tornano in attesa");
+        Go("lobby", b, c);
+        for (int i = 0; i < 7; i++) World.Drop(30 + i, "x");
+        World.Run(1500);
+
         // --- drift
-        Go("drift", z); World.Run(2000); Ok(World.Vehicles.Count == 1, "drift: auto creata"); z.Vehicle = 1; World.Run(5000); m0 = Cash(z);
+        int Model(string n) => CitizenFX.Core.Native.API.GetHashKey(n); int Last() => World.Cars[World.Vehicles.Keys.Max()].Model;
+        World.Stopped.Add("nexo_auto_m2"); Go("drift", z); World.Run(2000); bool gta = Last() == Model("massacro2"); World.Stopped.Remove("nexo_auto_m2"); Go("lobby", z); World.Run(1000);
+        Go("drift", z); World.Run(2000); Ok(gta && Last() == Model("vbmwg87"), "drift: si parte con la Nexo N2, con la Massacro da gara se la risorsa e' spenta");
+        Ok(World.Vehicles.Count == 1, "drift: auto creata"); z.Vehicle = 1; World.Run(5000); m0 = Cash(z);
         World.Net(z, "ench_drift:server:chain", 99999999); Ok(Cash(z) - m0 <= 10, "drift: punteggio impossibile limitato"); World.Net(z, "ench_drift:server:chain", 5000); Ok(Cash(z) - m0 <= 10, "drift: invii ravvicinati ignorati");
         ((Delegate)World.Commands["auto"]).DynamicInvoke(1, new System.Collections.Generic.List<object> { "elegy2" }, ""); World.Run(3000); Ok(World.Vehicles.Count == 1 && !z.Dead, "drift: cambio auto, la vecchia sparisce");
 
+        // --- gara nel Drift
+        Go("drift", b); World.Run(3000); b.Vehicle = 1; z.Vehicle = 1;
+        Rpc(z, "chat:send", "/gara 1"); World.Run(1000); Rpc(b, "chat:send", "/race"); World.Run(1000);
+        Ok(z.Last("race").Contains("\"phase\":\"open\"") && b.Last("race").Contains("\"racers\":2"), "gara: aperta e in due");
+        World.Run(21000); World.Run(12000); Ok(z.Last("race").Contains("\"phase\":\"run\"") && z.Ui.Any(u => u.Contains("Via!")), "gara: griglia e partenza");
+        foreach (var gate in File.ReadAllLines(Path.Combine(World.ResRoot, "ench_drift", "data", "partenze.txt")).Where(l => l.StartsWith("checkpoint|")))
+        {
+            var g = gate.Split('|')[1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            z.Pos = new Vector3(g[0], g[1], g[2]); World.Run(300);
+        }
+        Ok(z.Last("race").Contains("\"phase\":\"done\"") && z.Ui.Any(u => u.Contains("Hai vinto")) && b.Last("race").Contains("\"phase\":\"run\""), "gara: il primo arriva e vince, l'altro continua");
+        Rpc(b, "chat:send", "/gara esci"); World.Run(2500); Ok(z.Last("race").Contains("\"race\":null") && b.Last("race").Contains("\"race\":null"), "gara: finita, i pannelli spariscono");
+
+        // --- Moto Sprint e Moto Cross
+        Func<Client, int> own = who => World.Vehicles.Keys.OrderBy(k => Math.Pow(World.Cars[k].Pos.X - who.Pos.X, 2) + Math.Pow(World.Cars[k].Pos.Y - who.Pos.Y, 2)).First(); // la moto creata dove il pilota e' comparso
+        Func<int> bikes = () => World.Vehicles.Keys.Count(k => World.Cars[k].Type == "bike"); // l'auto della prova sopra sparisce quando esce anche l'altro
+        Go("moto", z); World.Run(3500);
+        Ok(z.Mode == "moto" && bikes() == 1, "moto: ingresso e moto creata come moto"); z.Vehicle = own(z);
+        Ok(z.Menu == "motopick" && z.Last("race").Contains("\"phase\":\"choose\"") && z.Ui.Any(u => u.Contains("\"action\":\"motoPick\"") && u.Contains("\"id\":\"moto_ponte\"") && u.Contains("\"id\":\"moto_calafia\"") && u.Contains("\"id\":\"moto_rbring\"") && u.Contains("\"id\":\"moto\"")), "moto sprint: all'ingresso si sceglie tra Osservatorio e Ponte");
+        var motos = File.ReadAllLines(Path.Combine(World.ResRoot, "ench_mirage", "data", "mirage.txt")); string[] ids = motos.Where(l => l.StartsWith("[")).Select(l => l.Trim().Trim('[', ']')).ToArray(), models = motos.Where(l => l.StartsWith("modello = ")).Select(l => l.Substring(10).Trim()).ToArray();
+        Func<Client, string> model = who => models.FirstOrDefault(x => World.Cars[own(who)].Model == CitizenFX.Core.Native.API.GetHashKey(x));
+        Ok(z.Last("motoPick").Contains("\"bike\":\"" + ids[0] + "\"") && ids.Length == 5 && z.Last("motoPick").Contains("\"id\":\"" + ids[4] + "\"") && model(z) == models[0], "moto sprint: cinque moto nel menu, si parte con la prima");
+        World.Net(z, "ench_moto:server:bike", models[4]); World.Net(z, "ench_moto:server:bike", "adder"); World.Net(z, "ench_moto:server:bike", (object)null); World.Run(1500);
+        Ok(model(z) == models[0], "moto sprint: un modello o un nome inventato non danno niente");
+        World.Net(z, "ench_moto:server:bike", ids[1]); World.Run(3500); z.Vehicle = own(z);
+        Ok(model(z) == models[1] && bikes() == 1 && z.Menu == "motopick" && z.Last("motoPick").Contains("\"bike\":\"" + ids[1] + "\"") && World.Kvp.Any(k => k.Key.StartsWith("moto_scelta:") && k.Value == ids[1]), "moto sprint: scelta la seconda, una moto sola, menu ancora aperto per la pista");
+        World.Net(z, "ench_moto:server:pick", "sconosciuta"); World.Run(500);
+        Ok(z.Last("race").Contains("\"phase\":\"choose\"") && z.Menu == "motopick", "moto sprint: pista sconosciuta ignorata");
+        World.Net(z, "ench_moto:server:pick", "moto"); World.Run(1500);
+        Ok(z.Menu == null && z.Last("race").Contains("\"phase\":\"open\"") && z.Last("race").Contains("\"track\":\"Osservatorio\""), "moto sprint: scelto l'Osservatorio, attesa di 20 secondi");
+        Go("moto", b); World.Run(3000); b.Vehicle = own(b);
+        Ok(z.Last("race").Contains("\"phase\":\"open\"") && b.Last("race").Contains("\"racers\":2"), "moto: attesa con due piloti, senza comandi");
+        World.Run(20000); z.Vehicle = own(z); b.Vehicle = own(b); World.Run(10000);
+        Ok(z.Last("race").Contains("\"phase\":\"run\"") && bikes() == 2 && World.Vehicles.Count == 2, "moto: griglia e partenza, una moto a testa");
+        World.Net(z, "ench_moto:server:bike", ids[3]); World.Run(1500);
+        Ok(model(z) == models[1] && z.Ui.Any(u => u.Contains("prima della partenza")), "moto sprint: in gara la moto non si cambia, e in griglia resta quella scelta");
+        Func<string, float[][]> gates = f => File.ReadAllLines(Path.Combine(World.ResRoot, "ench_moto", "data", f)).Where(l => l.StartsWith("checkpoint|")).Select(l => l.Split('|')[1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToArray();
+        int mine = z.Vehicle; z.Vehicle = 0; var g0 = gates("strada.txt")[0]; z.Pos = new Vector3(g0[0], g0[1], g0[2]); World.Run(500);
+        Ok(z.Last("race").Contains("\"checkpoint\":0"), "moto: a piedi il checkpoint non vale"); z.Vehicle = mine; m0 = Cash(z);
+        int pickUi = z.Ui.Count; World.Net(z, "ench_moto:server:pick", "moto_ponte"); World.Run(500);
+        Ok(z.Last("race").Contains("\"track\":\"Osservatorio\"") && z.Ui.Skip(pickUi).Any(u => u.Contains("già partita")), "moto sprint: in corsa non si cambia pista");
+        for (int lap = 0; lap < 3; lap++) foreach (var g in gates("strada.txt")) { z.Pos = new Vector3(g[0], g[1], g[2]); World.Run(300); }
+        Ok(z.Last("race").Contains("\"phase\":\"done\"") && z.Ui.Any(u => u.Contains("Hai vinto")) && z.Ui.Any(u => u.Contains("Nuovo record della pista")) && World.Kvp.ContainsKey("record:moto") && Cash(z) >= m0 && b.Last("race").Contains("\"phase\":\"run\""), "moto: tre giri, vittoria e record salvato");
+        Ok((World.Bag("global", "nexo_tempi_moto") as string ?? "").Contains("\"nome\":\"" + z.Name + "\"") && World.Kvp.ContainsKey("giri:moto") && !(World.Bag("global", "nexo_tempi_moto") as string).Contains("license"), "moto: il giro migliore va sul cartellone, senza identificativi");
+        Go("motocross", b); World.Run(2000); Ok(b.Mode == "motocross" && b.Last("race").Contains("\"racers\":1"), "moto cross: si cambia gara, l'attesa riparte da sola"); World.Run(12000);
+        Ok(z.Last("race").Contains("\"phase\":\"choose\"") && z.Menu == "motopick" && z.Ui.Any(u => u.Contains("\"action\":\"motoPick\"") && u.Contains("\"current\":\"\"")), "moto sprint: finita la gara si torna a scegliere la pista");
+        World.Net(z, "ench_moto:server:pick", "moto_ponte"); World.Run(1500);
+        Ok(z.Menu == null && z.Last("race").Contains("\"phase\":\"open\"") && z.Last("race").Contains("\"track\":\"Ponte\""), "moto sprint: scelto il Ponte, attesa di 20 secondi");
+        World.Run(30000); z.Vehicle = own(z); b.Vehicle = own(b);
+        Ok(z.Last("race").Contains("\"phase\":\"run\"") && z.Last("race").Contains("\"laps\":1") && z.Last("race").Contains("\"checkpoints\":27") && b.Last("race").Contains("\"phase\":\"run\""), "moto sprint: griglia sul ponte (un giro) mentre il cross è in corsa");
+        foreach (var g in gates("ponte.txt")) { z.Pos = new Vector3(g[0], g[1], g[2]); World.Run(300); }
+        Ok(z.Last("race").Contains("\"phase\":\"done\"") && World.Kvp.ContainsKey("record:moto_ponte:2") && !World.Kvp.ContainsKey("record:moto_ponte") && ((World.Bag("global", "nexo_tempi_moto_ponte") as string) ?? "").Contains("\"nome\":\"" + z.Name + "\"") && World.Kvp.ContainsKey("record:moto"), "moto sprint: ponte da solo, record e cartellone separati dall'Osservatorio");
+        World.Run(12000); World.Net(z, "ench_moto:server:pick", "moto_calafia"); World.Run(31000); z.Vehicle = own(z);
+        Ok(z.Last("race").Contains("\"track\":\"Calafia\"") && z.Last("race").Contains("\"phase\":\"run\"") && z.Last("race").Contains("\"checkpoints\":21"), "moto sprint: griglia su Calafia");
+        foreach (var g in gates("calafia.txt")) { z.Pos = new Vector3(g[0], g[1], g[2]); World.Run(300); }
+        Ok(z.Last("race").Contains("\"phase\":\"done\"") && World.Kvp.ContainsKey("record:moto_calafia") && World.Kvp.ContainsKey("record:moto_ponte:2"), "moto sprint: Calafia finita, record a parte");
+        World.Run(12000); World.Net(z, "ench_moto:server:pick", "moto_rbring"); World.Run(31000); z.Vehicle = own(z);
+        Ok(z.Last("race").Contains("\"track\":\"RB Ring\"") && z.Last("race").Contains("\"phase\":\"run\"") && z.Last("race").Contains("\"laps\":2") && z.Last("race").Contains("\"checkpoints\":30"), "moto sprint: griglia su RB Ring (due giri)");
+        for (int lap = 0; lap < 2; lap++) foreach (var g in gates("rbring.txt")) { z.Pos = new Vector3(g[0], g[1], g[2]); World.Run(300); }
+        Ok(z.Last("race").Contains("\"phase\":\"done\"") && World.Kvp.ContainsKey("record:moto_rbring") && !World.Kvp.ContainsKey("record:moto_rbring:1") && ((World.Bag("global", "nexo_tempi_moto_rbring") as string) ?? "").Contains("\"nome\":\"" + z.Name + "\""), "moto sprint: RB Ring finito, record e cartellone a parte");
+        World.Net(z, "ench_mirage:server:gear", z.Vehicle, 3); bool gearOk = World.Bags.TryGetValue("entity:" + z.Vehicle + "/nexo_marcia", out var g3) && (int)g3 == 3;
+        World.Net(b, "ench_mirage:server:gear", z.Vehicle, 5); World.Net(z, "ench_mirage:server:gear", z.Vehicle, 99); World.Net(z, "ench_mirage:server:gear", "x", null);
+        Ok(gearOk && (int)World.Bags["entity:" + z.Vehicle + "/nexo_marcia"] == 3, "mirage: la marcia la cambia solo chi guida, valori strani ignorati");
+        World.Net(b, "ench_moto:server:reset"); World.Run(2000); b.Vehicle = own(b);
+        for (int lap = 0; lap < 3; lap++) foreach (var g in gates("cross.txt")) { b.Pos = new Vector3(g[0], g[1], g[2]); World.Run(300); }
+        Ok(b.Last("race").Contains("\"phase\":\"done\"") && World.Kvp.ContainsKey("record:motocross") && World.Vehicles.Count == 2, "moto cross: da soli si finisce contro il record, il reset non lascia moto in giro");
+        z.Vehicle = own(z); b.Vehicle = own(b); World.Net(b, "ench_mirage:server:gear", b.Vehicle, 4);
+        Ok(!World.Bags.ContainsKey("entity:" + b.Vehicle + "/nexo_marcia"), "mirage: sulla moto da cross le marce non valgono");
+        Go("lobby", z, b); World.Run(1500); Ok(World.Vehicles.Count == 0 && z.Last("race").Contains("\"race\":null"), "moto: uscendo spariscono moto e pannello");
+        Go("drift", z, b); World.Run(2500);
+
         // --- gang war
-        Go("gangwar", z, b); World.Run(2000); Ok(World.Vehicles.Count == 2, "gang war: auto di drift tolta, due auto di squadra");
-        z.Pos = new Vector3(105, -1941, 21); m0 = Cash(z); World.Run(23000); Ok(z.Ui.Any(u => u.Contains("conquistano Grove Street")) && Cash(z) >= m0, "gang war: zona conquistata"); World.Run(30000); Ok(!z.Last("match").Contains("Viola 0  -  0 Verdi"), "gang war: la zona da' punti");
-        World.Run(1000 * 60 * 20); Ok(z.Ui.Any(u => u.Contains("Vincono i")), "gang war: si arriva a fine partita");
+        Func<string, int[]> cars = t => World.Cars.Where(x => x.Value.Type == t && World.Vehicles.ContainsKey(x.Key) && x.Value.Health > 0).Select(x => x.Key).ToArray();
+        Func<Vector3, float, int[]> peds = (at, r) => cars("ped").Where(x => { var q = World.Cars[x].Pos; return Math.Sqrt((q.X - at.X) * (q.X - at.X) + (q.Y - at.Y) * (q.Y - at.Y)) < r; }).ToArray();
+        Vector3 viola = new Vector3(105, -1941, 21), verdi = new Vector3(-143, -1640, 32), rossi = new Vector3(490, -1760, 28), via = new Vector3(105, -3500, 21);
+        Go("gangwar", z, b); z.Vehicle = b.Vehicle = 0; World.Run(3000);
+        Ok(z.Pos.X == 93f && b.Pos.X == -153f && z.Last("gangPick").Contains("\"mine\":0") && z.Last("gangPick").Contains("Chamberlain Hills"), "gang war: ognuno nella banda con meno gente, menu della scelta pronto");
+        Ok(cars("automobile").Length == 6 && cars("automobile").Count(x => World.Cars[x].Color1 == 145) == 3 && cars("automobile").Count(x => World.Cars[x].Color1 == 53) == 3 && cars("automobile").All(x => World.Cars[x].Bucket == z.Bucket), "gang war: tre auto del colore della banda in ogni base abitata");
+        World.Run(4000); Ok(peds(z.Pos, 4f).Length >= 3 && peds(viola, 60f).Length == 13 && peds(verdi, 60f).Length == 13 && peds(rossi, 60f).Length == 0, "gang war: tre uomini a testa, dieci di guardia in ogni zona con qualcuno vicino");
+        World.Net(b, "ench_gangwar:server:pick", 9); World.Net(b, "ench_gangwar:server:pick", 2); World.Run(3000); Ok(b.Pos.X == 489.5f && z.Last("gangPick").Contains("Rancho"), "gang war: scelta la banda si riparte dalla sua zona");
+        World.Run(5000); Ok(peds(rossi, 60f).Length == 13 && cars("automobile").Count(x => World.Cars[x].Color1 == 27) == 3 && cars("automobile").Count(x => World.Cars[x].Color1 == 53) == 0, "gang war: con la banda cambiano uomini e auto");
+        World.Net(b, "ench_gangwar:server:pick", 1); World.Run(9000); Ok(b.Pos.X == -153f && peds(verdi, 60f).Length == 13, "gang war: si puo' cambiare ancora");
+        int first = cars("automobile").First(x => World.Cars[x].Color1 == 145); World.Cars[first].Pos = new Vector3(300, -1700, 29); World.Run(10000); int few = cars("automobile").Count(x => World.Cars[x].Color1 == 145); World.Run(25000);
+        Ok(few == 3 && cars("automobile").Count(x => World.Cars[x].Color1 == 145) == 4, "gang war: presa un'auto, dopo mezzo minuto ce n'e' un'altra"); World.Run(120000); Ok(!World.Vehicles.ContainsKey(first), "gang war: l'auto abbandonata si toglie");
+        int man = peds(z.Pos, 4f).First(x => x > 0 && World.Cars[x].Model != 0 && Math.Abs(World.Cars[x].Pos.Z - 20.1f) < 0.01f); World.Cars[man].Health = 0; World.Cars[man].Killer = b.Id; World.Run(2000);
+        Ok(z.Last("match").Contains("Verdi 1") && !World.Vehicles.Keys.Where(x => World.Cars[x].Type == "ped" && World.Cars[x].Health > 0).Contains(man), "gang war: ucciso uno dei miei uomini, punto a chi e' stato"); World.Run(70000); Ok(peds(z.Pos, 4f).Length >= 3, "gang war: alla base i miei uomini tornano al completo");
+        Ok(Rpc(z, "gangwar:car", "rhino").Contains("False"), "gang war: solo le auto in elenco"); World.Run(600); int had = cars("automobile").Length;
+        Ok(Rpc(z, "gangwar:car", "baller").Contains("True") && cars("automobile").Length == had, "gang war: l'auto aspetta il punto strada"); World.Net(z, "ench_gangwar:server:carSpot", 5000f, 5000f, 30f, 0f);
+        Ok(cars("automobile").Length == had, "gang war: punto strada lontano rifiutato"); World.Run(600); Rpc(z, "gangwar:car", "baller"); World.Net(z, "ench_gangwar:server:carSpot", z.Pos.X + 10f, z.Pos.Y, z.Pos.Z, 90f);
+        Ok(cars("automobile").Length == had + 1, "gang war: auto dal telefono"); World.Net(z, "ench_gangwar:server:carSpot", z.Pos.X + 10f, z.Pos.Y, z.Pos.Z, 90f); Ok(cars("automobile").Length == had + 1, "gang war: senza richiesta niente auto"); World.Run(600);
+        Ok(Rpc(z, "gangwar:car", "sultan").Contains("False"), "gang war: una ogni 30 secondi"); z.Vehicle = 0;
+        // assalto a Rancho, difesa solo dai suoi NPC
+        Func<int[]> gang = () => peds(rossi, 60f); b.Pos = via; z.Pos = new Vector3(490, -1900, 28); World.Run(6000); Ok(gang().Length == 10, "bande: dieci NPC quando ci si avvicina a Rancho");
+        z.Pos = rossi; World.Run(25000); Ok(!z.Ui.Any(u => u.Contains("conquistano Rancho")) && z.Last("match").Contains("\"state\":\"gang\"") && z.Last("match").Contains("\"gang\":\"Rossi\"") && z.Last("match").Contains("\"total\":10,\"killed\":0"), "bande: finche' sono vivi la zona non si prende");
+        World.Net(b, "ench_gangwar:server:seen", "1,x,99999999999,1:2:3,5:7"); World.Net(b, "ench_gangwar:server:shot", "x");
+        foreach (int one in gang().Take(4)) { World.Cars[one].Health = 0; World.Cars[one].Killer = z.Id; } World.Run(2000);
+        Ok(z.Last("match").Contains("\"killed\":4,\"mine\":4") && z.Last("match").Contains("Viola 4"), "bande: uccisi e punti contati");
+        World.Run(8000); Ok(gang().Length == 6, "bande: i corpi si tolgono, i morti non tornano");
+        z.Pos = via; World.Run(20000); Ok(gang().Length == 0, "bande: lontano da tutti spariscono"); z.Pos = rossi; World.Run(6000); Ok(gang().Length == 6, "bande: chi torna subito ritrova solo quelli rimasti");
+        int before = gang().Max(); World.Run(95000); Ok(gang().Length == 6 && gang().Min() > before, "bande: se nessuno li trova scendono vicino al centro"); World.Run(5000);
+        foreach (int one in gang()) World.Cars[one].Health = 0; World.Run(2000); Ok(z.Ui.Any(u => u.Contains("Rossi eliminati")), "bande: avviso quando sono tutti a terra");
+        m0 = Cash(z); World.Run(23000); Ok(z.Ui.Any(u => u.Contains("Viola conquistano Rancho")) && Cash(z) >= m0, "gang war: zona conquistata"); int pts = z.Ui.Count; World.Run(30000); Ok(!z.Last("match").Contains("Viola 4 "), "gang war: la zona presa da' punti");
+        World.Run(180000); Ok(gang().Length == 0 && z.Last("match").Contains("\"state\":\"held\""), "bande: non tornano con un nemico in zona"); z.Pos = via; World.Run(3000); Ok(z.Ui.Any(u => u.Contains("i Rossi si sono ripresi la zona")), "bande: dopo tre minuti si riprendono la zona vuota");
+        // la zona di casa: presa dagli altri, ripresa dai suoi, e i difensori tornano
+        b.Pos = verdi; World.Run(6000); var home = peds(verdi, 60f).Length; z.Pos = verdi; b.Pos = via; World.Run(6000); foreach (int one in peds(verdi, 60f)) { World.Cars[one].Health = 0; World.Cars[one].Killer = z.Id; } World.Run(25000);
+        Ok(home >= 10 && z.Ui.Any(u => u.Contains("Viola conquistano Chamberlain Hills")), "gang war: si prende anche la zona di un'altra banda con giocatori"); z.Pos = via; b.Pos = verdi; World.Run(12000); Ok(b.Last("match").Contains("\"state\":\"take\""), "gang war: i suoi la riprendono"); World.Run(12000);
+        Ok(b.Ui.Any(u => u.Contains("Verdi conquistano Chamberlain Hills")), "gang war: zona ripresa"); World.Run(40000); Ok(peds(verdi, 60f).Length >= 10, "gang war: ripresa la zona, i difensori tornano");
+        z.Pos = rossi; World.Run(6000); foreach (int one in gang()) { World.Cars[one].Health = 0; World.Cars[one].Killer = z.Id; }
+        World.Run(1000 * 60 * 25); Ok(z.Ui.Any(u => u.Contains("Vincono i")), "gang war: si arriva a fine partita");
+        Go("lobby", z, b); World.Run(3000); Ok(cars("ped").Length == 0 && cars("automobile").Length == 0, "gang war: usciti tutti, niente NPC e auto in giro"); Go("drift", z, b); World.Run(1500); z.Vehicle = b.Vehicle = 0;
 
         // --- RP e negozio
         World.Admins.Clear(); int k0 = N(z, "kills"), x0 = N(b, "deaths"); Go("rpfull", z, b); World.Run(1000); Ok(z.Mode == "rpfull" && z.Bucket == 0 && z.Pos.X == 195.2f, "RP: si compare all'arrivo");
@@ -147,7 +439,8 @@ static class Sim
         Ok(J(z, "jobs:take", "medico", 0).Contains("Primario") && J(z, "jobs:take", "xx", 0).Contains("False") && J(z, "jobs:take", "corriere", 0).Contains("True") && (string)World.Bag("player:1", "job") == "corriere", "lavori: assunto corriere, il medico solo su invito");
         Ok(J(z, "jobs:duty", "", 0).Contains("in sede"), "lavori: il turno parte solo in sede"); z.Pos = new Vector3(79, 112, 81); int veh0 = World.Vehicles.Count; World.Run(4000); Ok(J(z, "jobs:duty", "", 0).Contains("True") && World.Vehicles.Count == veh0 + 1 && (bool)World.Bag("player:1", "duty"), "lavori: turno iniziato con il furgone");
         m0 = Cash(z); World.Net(z, "ench_jobs:server:done", z.StepId); World.Net(z, "ench_jobs:server:done", 99999); Ok(Cash(z) == m0, "lavori: compito da lontano rifiutato"); z.Pos = z.Step; World.Net(z, "ench_jobs:server:done", z.StepId); Ok(Cash(z) == m0, "lavori: arrivo impossibile (troppo veloce) rifiutato");
-        for (int i = 0; i < 5; i++) { z.Pos = z.Step; World.Run(120000); int st = z.StepId; World.Net(z, "ench_jobs:server:done", st); World.Net(z, "ench_jobs:server:done", st); } Ok(Cash(z) == m0 + 5 * 12 + 30 && N(z, "jobdone") == 5 && last(z).Contains("Torna in sede"), "lavori: 5 consegne pagate una volta sola, piu' uno stipendio");
+        int uiJob = z.Ui.Count; for (int i = 0; i < 5; i++) { z.Pos = z.Step; World.Run(120000); int st = z.StepId; World.Net(z, "ench_jobs:server:done", st); World.Net(z, "ench_jobs:server:done", st); } long prize = z.Ui.Skip(uiJob).Sum(u => { var p = System.Text.RegularExpressions.Regex.Match(u, "\"sub\":\"Premio \\$(\\d+)\""); return p.Success ? long.Parse(p.Groups[1].Value) : 0; }); // se intanto sale di livello arriva anche quel premio
+        Ok(Cash(z) == m0 + 5 * 12 + 30 + prize && N(z, "jobdone") == 5 && last(z).Contains("Torna in sede"), "lavori: 5 consegne pagate una volta sola, piu' uno stipendio");
         z.Pos = z.Step; World.Run(120000); World.Net(z, "ench_jobs:server:done", z.StepId); Ok(Cash(z) >= m0 + 5 * 12 + 30 + 20 && last(z).Contains("1 di 5"), "lavori: giro chiuso con premio, riparte il prossimo");
         for (int i = 0; i < 26; i++) { z.Pos = z.Step; World.Run(120000); World.Net(z, "ench_jobs:server:done", z.StepId); } Ok(N(z, "jobgrade") == 1 && z.Ui.Any(u => u.Contains("Promozione: Corriere")), "lavori: promosso dopo 25 consegne");
         J(z, "jobs:duty", "", 0); Ok(!(bool)World.Bag("player:1", "duty") && World.Vehicles.Count == veh0, "lavori: fine turno, furgone ritirato"); World.Drop(1, "x"); World.Run(1000); z = World.Join(1, "Nico"); World.Run(2000); Ok((string)World.Bag("player:1", "job") == "corriere" && N(z, "jobgrade") == 1, "lavori: lavoro e grado salvati");
@@ -160,19 +453,19 @@ static class Sim
         // --- exports per script di altri
         Func<string, Fn> ex = n => { Delegate got = null; World.Fire("__cfx_export_ench_core_" + n, null, new object[] { new CallbackDelegate(x => { got = (Delegate)x[0]; return null; }) }); return new Fn { D = got }; };
         m0 = Cash(z); Ok((bool)ex("AddMoney").DynamicInvoke(1, "cash", 250) && Cash(z) == m0 + 250 && !(bool)ex("RemoveMoney").DynamicInvoke(1, "cash", 99999999) && !(bool)ex("AddMoney").DynamicInvoke(77, "cash", 5) && !(bool)ex("AddMoney").DynamicInvoke(1, "oro", 5), "exports: soldi");
-        Ok((bool)ex("AddItem").DynamicInvoke(1, "apple", 2L) && (int)ex("GetItemCount").DynamicInvoke(1, "apple") >= 2 && (bool)ex("RemoveItem").DynamicInvoke(1, "apple", 2) && !(bool)ex("RemoveItem").DynamicInvoke(1, "apple", 500) && ((System.Collections.Generic.IDictionary<string, object>)ex("GetPlayer").DynamicInvoke(1))["job"] as string == "medico", "exports: oggetti e dati del giocatore");
+        Ok((bool)ex("AddItem").DynamicInvoke(1, "snack", 2L) && (int)ex("GetItemCount").DynamicInvoke(1, "snack") >= 2 && (bool)ex("RemoveItem").DynamicInvoke(1, "snack", 2) && !(bool)ex("RemoveItem").DynamicInvoke(1, "snack", 500) && ((System.Collections.Generic.IDictionary<string, object>)ex("GetPlayer").DynamicInvoke(1))["job"] as string == "medico", "exports: oggetti e dati del giocatore");
         bool leak = false; World.Net(z, "__cfx_export_ench_core_AddMoney", new CallbackDelegate(x => { leak = true; return null; })); Ok(!leak, "exports: chiusi ai client"); 
         // --- porta per gli altri script (ench_bridge finto)
         Go("lobby", z, b); World.Heard.Clear(); Go("rpfull", z, b); World.Run(1500); Func<int, System.Collections.Generic.IDictionary<string, object>> info = i => (System.Collections.Generic.IDictionary<string, object>)ex("GetPlayer").DynamicInvoke(i);
         string cz = (string)info(1)["cid"]; Ok(System.Text.RegularExpressions.Regex.IsMatch(cz, "^[A-Z]{3}[0-9]{5}$") && cz != (string)info(2)["cid"] && (string)info(1)["first"] == "Prova" && (string)info(1)["last"] == "Nico" && World.Heard.Contains("nexo:playerLoaded 1") && (bool)info(1)["city"], "api: codice personaggio, nome e cognome, ingresso in città annunciato");
         World.Heard.Clear(); m0 = Cash(z); Ok((bool)ex("SetMoney").DynamicInvoke(1, "cash", 777, "prova") && Cash(z) == 777 && World.Heard.Contains("nexo:moneyChanged 1 cash " + (777 - m0) + " 777 prova") && !(bool)ex("SetMoney").DynamicInvoke(1, "cash", -1) && !(bool)ex("SetMoney").DynamicInvoke(1, "x", 5), "api: soldi impostati e annunciati una volta");
-        Ok((bool)ex("RegisterItem").DynamicInvoke("lockpick", "Grimaldello", 160, 0, true, "Apre le serrature") && (bool)ex("SetUsable").DynamicInvoke("lockpick") && (bool)ex("AddItem").DynamicInvoke(1, "lockpick", 2) && (bool)ex("AddItem").DynamicInvoke(1, "lockpick", 1, "{\"serial\":\"A.1;|%\"}") && (int)ex("GetItemCount").DynamicInvoke(1, "lockpick") == 3 && World.Heard.Contains("nexo:itemChanged 1 lockpick 3 1"), "api: oggetto nuovo registrato, con dati propri");
-        string bj = z.Rpc("inv:get"); Ok(bj.Contains("\"label\":\"Grimaldello\"") , "borsa: gli oggetti degli altri script hanno il loro nome"); int lp = Convert.ToInt32(((System.Collections.Generic.List<object>)ex("GetItems").DynamicInvoke(1)).Cast<System.Collections.Generic.IDictionary<string, object>>().First(i => (string)i["name"] == "lockpick" && i["meta"] != null)["slot"]);
-        World.Heard.Clear(); World.Run(1000); z.Rpc("inv:use", "", lp - 1); Ok(World.Heard.Any(h => h.StartsWith("nexo:useItem 1 lockpick " + lp + " {\"serial\"")) && (int)ex("GetItemCount").DynamicInvoke(1, "lockpick") == 3, "borsa: l'uso passa allo script che ha registrato l'oggetto");
+        Ok((bool)ex("RegisterItem").DynamicInvoke("grimaldello", "Grimaldello", 160, 0, true, "Apre le serrature") && (bool)ex("SetUsable").DynamicInvoke("grimaldello") && (bool)ex("AddItem").DynamicInvoke(1, "grimaldello", 2) && (bool)ex("AddItem").DynamicInvoke(1, "grimaldello", 1, "{\"serial\":\"A.1;|%\"}") && (int)ex("GetItemCount").DynamicInvoke(1, "grimaldello") == 3 && World.Heard.Contains("nexo:itemChanged 1 grimaldello 3 1"), "api: oggetto nuovo registrato, con dati propri");
+        string bj = z.Rpc("inv:get"); Ok(bj.Contains("\"label\":\"Grimaldello\"") , "borsa: gli oggetti degli altri script hanno il loro nome"); int lp = Convert.ToInt32(((System.Collections.Generic.List<object>)ex("GetItems").DynamicInvoke(1)).Cast<System.Collections.Generic.IDictionary<string, object>>().First(i => (string)i["name"] == "grimaldello" && i["meta"] != null)["slot"]);
+        World.Heard.Clear(); World.Run(1000); z.Rpc("inv:use", "", lp - 1); Ok(World.Heard.Any(h => h.StartsWith("nexo:useItem 1 grimaldello " + lp + " {\"serial\"")) && (int)ex("GetItemCount").DynamicInvoke(1, "grimaldello") == 3, "borsa: l'uso passa allo script che ha registrato l'oggetto");
         Ok((bool)ex("AddItem").DynamicInvoke(1, "WEAPON_SMG", 1) && (int)ex("GetItemCount").DynamicInvoke(1, "weapon_smg") == 1 && !(bool)ex("AddItem").DynamicInvoke(1, "nonesiste", 1) && !(bool)ex("AddItem").DynamicInvoke(1, "water", -3) && !(bool)ex("RemoveItem").DynamicInvoke(1, "lockpick", 1, null, 39), "api: armi di altri script, quantità e posti sbagliati rifiutati");
         ex("SetExtra").DynamicInvoke(1, "{\"a\":\"x|y;z.%\\n\"}"); ex("SetJob").DynamicInvoke(1, "esterno", 3); Ok((bool)ex("SetDuty").DynamicInvoke(1, true) && (bool)World.Bag("player:1", "duty") && J(z, "jobs:list", "", 0).Contains("\"job\":null"), "api: lavoro di un altro script, turno compreso");
         World.Run(1000); ((Delegate)World.Commands["salva"]).DynamicInvoke(0, new System.Collections.Generic.List<object>(), ""); World.Heard.Clear(); World.Drop(1, "x"); Ok(World.Heard.Contains("nexo:playerUnloaded 1 True"), "api: uscita annunciata"); Ok((bool)ex("AddMoneyOffline").DynamicInvoke(cz, "bank", 100) && !(bool)ex("AddMoneyOffline").DynamicInvoke("XXX00000", "bank", 100) && !(bool)ex("AddMoneyOffline").DynamicInvoke(cz, "bank", -999999999), "api: soldi a chi non è collegato");
-        World.Run(1000); z = World.Join(1, "Nico"); World.Run(2000); Ok((string)info(1)["cid"] == cz && (string)info(1)["extra"] == "{\"a\":\"x|y;z.%\\n\"}" && (string)info(1)["job"] == "esterno" && !(bool)info(1)["duty"] && (int)ex("GetItemCount").DynamicInvoke(1, "lockpick") == 3 && z.Rpc("inv:get").Contains("Grimaldello"), "api: codice, dati extra, lavoro e oggetti ritrovati al rientro");
+        World.Run(1000); z = World.Join(1, "Nico"); World.Run(2000); Ok((string)info(1)["cid"] == cz && (string)info(1)["extra"] == "{\"a\":\"x|y;z.%\\n\"}" && (string)info(1)["job"] == "esterno" && !(bool)info(1)["duty"] && (int)ex("GetItemCount").DynamicInvoke(1, "grimaldello") == 3 && z.Rpc("inv:get").Contains("Grimaldello"), "api: codice, dati extra, lavoro e oggetti ritrovati al rientro");
         World.Convars["ench_rp_death"] = "0"; Go("rpfull", z); World.Run(1500); World.Heard.Clear(); z.Die(null, "WEAPON_KNIFE"); World.Run(60000); Ok(z.Dead && !(bool)info(1)["alive"] && World.Heard.Any(h => h.StartsWith("nexo:playerDown 1")), "morte gestita da altri: nessun ospedale nostro"); z.Dead = false; z.Health = 200; World.Run(3000); Ok((bool)info(1)["alive"] && World.Heard.Contains("nexo:playerUp 1"), "morte gestita da altri: rialzato, il server se ne accorge"); World.Convars.Remove("ench_rp_death");
         World.Convars["ench_inventory_active"] = "qs-inventory"; World.Run(1000); Ok(z.Rpc("inv:get").Contains("False") && (bool)ex("AddItem").DynamicInvoke(1, "water", 2) && World.Heard.Last().StartsWith("bridge AddItem 1 water 2") && !(bool)ex("AddItem").DynamicInvoke(1, "nonesiste", 1), "inventario di altri: le aggiunte passano dal ponte"); World.Convars.Remove("ench_inventory_active"); ex("SetJob").DynamicInvoke(1, "", 0);
         Go("lobby", z, b); World.Run(3000); World.Convars.Remove("ench_food_minutes"); World.Convars.Remove("ench_water_minutes");
@@ -212,10 +505,64 @@ static class Sim
         ex("OpenStash").DynamicInvoke(1, "casa_7", "Casa", 1, 9000); ex("AddToStash").DynamicInvoke("casa_7", "bread", 1); Ok(inBox("casa_7", "water") == 3, "depositi: rimpiccioliti non perdono niente"); ((Delegate)World.Commands["salva"]).DynamicInvoke(0, new System.Collections.Generic.List<object>(), ""); Ok(CitizenFX.Core.Native.API.Saved.Contains("stash:veh:NEXO 01=1|"), "depositi: nella copia di sicurezza");
         z.Die(null, "WEAPON_KNIFE"); World.Run(500); Ok(P(z, "s|0|b|-1|0|water").Contains("False") && !(bool)ex("OpenStash").DynamicInvoke(1, "casa_7"), "depositi: a terra non si aprono"); World.Run(40000); hire("1", "nessuno", "0"); hire("2", "nessuno", "0"); ex("OpenStash").DynamicInvoke(1, "casa_7"); Go("arena", z); Ok(z.Rpc("inv:get").Contains("\"box\":null") && P(z, "s|0|b|-1|0|water").Contains("False"), "depositi: cambiando modalità si chiudono");
         { // mille spostamenti a caso in due: il totale degli oggetti non cambia mai
-            Go("lobby", z); Go("rpfull", z); World.Run(1000); b.Pos = z.Pos = new Vector3(0, 0, 30); ex("ClearItems").DynamicInvoke(1, "phone"); ex("ClearItems").DynamicInvoke(2, "phone"); foreach (var i in new[] { 1, 2 }) { ex("AddItem").DynamicInvoke(i, "water", 25); ex("AddItem").DynamicInvoke(i, "backpack", 1); ex("AddItem").DynamicInvoke(i, "apple", 30); ex("OpenStash").DynamicInvoke(i, "comune", "Comune", 8, 20000); }
-            var dice = new Random(11); int done = 0; var names = new[] { "water", "apple", "backpack", "phone" }; Func<string, int> all = n => have(1, n) + have(2, n) + inBox("comune", n); var sums = names.Select(all).ToArray(); bool safe = true;
+            Go("lobby", z); Go("rpfull", z); World.Run(1000); b.Pos = z.Pos = new Vector3(0, 0, 30); ex("ClearItems").DynamicInvoke(1, "phone"); ex("ClearItems").DynamicInvoke(2, "phone"); foreach (var i in new[] { 1, 2 }) { ex("AddItem").DynamicInvoke(i, "water", 25); ex("AddItem").DynamicInvoke(i, "backpack", 1); ex("AddItem").DynamicInvoke(i, "snack", 30); ex("OpenStash").DynamicInvoke(i, "comune", "Comune", 8, 20000); }
+            var dice = new Random(11); int done = 0; var names = new[] { "water", "snack", "backpack", "phone" }; Func<string, int> all = n => have(1, n) + have(2, n) + inBox("comune", n); var sums = names.Select(all).ToArray(); bool safe = true;
             for (int i = 0; i < 1000 && safe; i++) { var x = dice.Next(2) == 0 ? z : b; World.Run(200); if (x.Rpc("inv:put", (dice.Next(2) == 0 ? "b|" : "s|") + dice.Next(9) + "|" + (dice.Next(2) == 0 ? "b|" : "s|") + (dice.Next(10) - 1) + "|" + dice.Next(12) + "|" + names[dice.Next(4)]).Contains("True")) done++; safe = names.Select(all).SequenceEqual(sums); }
             Ok(safe && done > 60, "1000 spostamenti a caso in due: niente duplicato né perso (" + done + " riusciti)");
+        }
+        { // --- dare a mano (Full RP), piu' oggetti insieme (Semi RP), oggetti a terra
+            Action both = () => { b.Pos = z.Pos = new Vector3(0, 0, 30); z.Vehicle = b.Vehicle = 0; };
+            Action<string> kit = m => { World.Run(4000); Go(m, z); Go(m, b); World.Run(1500); both(); foreach (var i in new[] { 1, 2 }) { ex("ClearItems").DynamicInvoke(i, "phone"); } ex("AddItem").DynamicInvoke(1, "water", 6); ex("AddItem").DynamicInvoke(1, "bread", 3); ex("AddItem").DynamicInvoke(1, "medkit", 2); ex("AddItem").DynamicInvoke(1, "wallet", 1); World.Run(600); };
+            Func<Client, string, object> stateOf = (x, k) => World.Bag("player:" + x.Id, k);
+            Func<Client, string, string, string> A = (x, r, t) => { World.Run(700); return x.Rpc(r, t); }; Action<Client, string, int> N1 = (x, e, v) => { World.Run(700); World.Net(x, e, v); };
+            kit("lobby"); kit("rpfull");
+            Ok(A(z, "inv:hand", slot(z, "wallet") + "|1|wallet").Contains("False") && A(z, "inv:hand", slot(z, "water") + "|2|bread").Contains("False") && A(z, "inv:hand", "99|1|water").Contains("False") && A(z, "inv:give", "2|" + slot(z, "water") + ":1:water").Contains("False"), "in mano: portafoglio, oggetto sbagliato e posto inesistente rifiutati, niente invio diretto nel Full RP");
+            string h1 = A(z, "inv:hand", slot(z, "water") + "|2|water");
+            Ok(h1.Contains("\"hand\":[{\"name\":\"water\",\"count\":2") && have(1, "water") == 4 && (string)stateOf(z, "inmano") == "water" && A(z, "inv:hand", slot(z, "bread") + "|1|bread").Contains("False"), "in mano: due acque fuori dalla borsa, una cosa alla volta");
+            b.Pos = new Vector3(20, 0, 30); N1(z, "ench_core:server:handGive", 2); bool farNo = (string)stateOf(z, "inmano") == "water"; both(); N1(b, "ench_core:server:handTake", 1); bool noOffer = have(2, "water") == 0 && (string)stateOf(z, "inmano") == "water";
+            N1(z, "ench_core:server:handGive", 2); bool offered = (string)stateOf(z, "inmano") == "water|1"; b.Pos = new Vector3(20, 0, 30); World.Run(2500); Ok(farNo && noOffer && offered && (string)stateOf(z, "inmano") == "water", "passaggio: da lontano no, senza offerta no, se l'altro se ne va resta in mano a chi lo porge");
+            both(); N1(z, "ench_core:server:handGive", 2); N1(b, "ench_core:server:handTake", 1); World.Run(1500);
+            Ok((string)stateOf(z, "inmano") == "" && (string)stateOf(b, "inmano") == "water" && have(2, "water") == 0 && have(1, "water") == 4, "passaggio: adesso ce l'ha in mano il secondo");
+            N1(b, "ench_core:server:hand", 0); World.Run(200); Ok(have(2, "water") == 2 && (string)stateOf(b, "inmano") == "", "passaggio: il secondo lo mette nell'inventario");
+            N1(b, "ench_core:server:handTake", 1); N1(b, "ench_core:server:hand", 0); Ok(have(2, "water") == 2 && have(1, "water") == 4, "passaggio: ripetere non duplica");
+            A(z, "inv:hand", slot(z, "bread") + "|0|bread"); N1(z, "ench_core:server:handGive", 2); z.Die(null, "WEAPON_KNIFE"); World.Run(300); Ok(have(1, "bread") == 3 && (string)stateOf(z, "inmano") == "", "in mano: chi muore non lo perde"); World.Run(50000); both();
+            A(z, "inv:hand", slot(z, "bread") + "|0|bread"); World.Run(4000); Go("lobby", z); World.Run(1500); Ok(have(1, "bread") == 3, "in mano: uscendo dal Full RP torna nella borsa");
+            kit("rpsemi");
+            Ok(A(z, "inv:near", "").Contains("\"id\":2") && A(z, "inv:hand", slot(z, "water") + "|1|water").Contains("False"), "semi rp: vede chi e' vicino, niente mano");
+            string wa = slot(z, "water") + "", br = slot(z, "bread") + "", me = slot(z, "medkit") + "";
+            Ok(A(z, "inv:give", "2|" + wa + ":5:water," + br + ":9:bread").Contains("False") && A(z, "inv:give", "2|" + wa + ":1:water," + wa + ":1:water").Contains("False") && A(z, "inv:give", "2|" + slot(z, "wallet") + ":1:wallet").Contains("False") && A(z, "inv:give", "1|" + wa + ":1:water").Contains("False") && A(z, "inv:give", "2|" + wa + ":-3:water").Contains("False") && have(1, "water") == 6 && have(2, "water") == 0, "semi rp: troppi, doppi, negativi, portafoglio e se stessi rifiutati, tutto o niente");
+            Ok(A(z, "inv:give", "2|" + wa + ":4:water," + br + ":3:bread," + me + ":1:medkit").Contains("True") && have(1, "water") == 2 && have(2, "water") == 4 && have(2, "bread") == 3 && have(1, "bread") == 0 && have(1, "medkit") == 1 && have(2, "medkit") == 1, "semi rp: tre oggetti diversi in un colpo solo");
+            b.Pos = new Vector3(30, 0, 30); Ok(A(z, "inv:give", "2|" + wa + ":1:water").Contains("False") && !A(z, "inv:near", "").Contains("\"id\":2"), "semi rp: da lontano no"); both();
+            World.Run(700); z.Rpc("inv:drop", "1", slot(z, "water")); World.Run(1200); N1(b, "ench_core:server:pick", 999); b.Pos = new Vector3(30, 0, 30); int gid = 0; for (int i = 1; i < 60 && gid == 0; i++) { b.Pos = i % 2 == 0 ? b.Pos : new Vector3(30, 0, 30); N1(b, "ench_core:server:pick", i); if (have(2, "water") != 4) gid = i; }
+            Ok(gid == 0 && have(1, "water") == 1, "a terra: da lontano non si raccoglie"); both(); for (int i = 1; i < 60 && gid == 0; i++) { N1(b, "ench_core:server:pick", i); if (have(2, "water") == 5) gid = i; }
+            N1(b, "ench_core:server:pick", gid); N1(z, "ench_core:server:pick", gid); Ok(gid > 0 && have(2, "water") == 5 && have(1, "water") == 1, "a terra: lo raccoglie il secondo, una volta sola");
+            World.Run(700); z.Rpc("inv:sort", "", 0); Ok(have(1, "medkit") == 1 && have(1, "wallet") == 1 && have(1, "water") == 1, "ordina: non perde niente");
+            World.Run(400); int wl = slot(z, "water"); Ok(z.Rpc("inv:put", "b|" + wl + "|b|36|0|water").Contains("False") && z.Rpc("inv:move", "", wl * 100 + 37).Contains("False"), "equipaggiamento: ogni posto prende solo il suo oggetto"); World.Run(400); Ok(z.Rpc("inv:put", "b|" + slot(z, "wallet") + "|b|39|0|wallet").Contains("True"), "equipaggiamento: il portafoglio va al suo posto");
+            World.Run(4000); Go("lobby", z); Go("lobby", b); World.Run(1000); Go("rpfull", z); Go("rpfull", b); World.Run(1000); both();
+        }
+        { // --- laboratorio della lobby, regole per modalita', oggetti in mano
+            Func<Client, string, string, long, string> A = (x, r, t, k) => { World.Run(700); return x.Rpc(r, t, k); }; Func<string, int> dark = j => System.Text.RegularExpressions.Regex.Matches(j, "\"hidden\":").Count;
+            var fakes = new[] { "water", "bread", "bandage", "radio", "gold_bar", "money_case", "diamond" }; Func<string> real = () => string.Join(",", fakes.Select(i => have(1, i)));
+            Ok(A(z, "lab:get", "", 0).Contains("dalla lobby") && A(z, "lab:put", "b|0|s|0|0|water", 0).Contains("False"), "laboratorio: fuori dalla lobby no");
+            World.Run(4000); Go("lobby", z); World.Run(1500); string mineNow = real(), l0 = A(z, "lab:get", "", 0);
+            Ok(l0.Contains("\"pocketGrams\":1500") && l0.Contains("Cassa di prova") && dark(l0) == 10 && !l0.Contains("gold_bar") && !l0.Contains("money_case") && !l0.Contains("diamond"), "laboratorio: cassa coperta, i nomi non arrivano al client (" + dark(l0) + ")");
+            World.Run(1500); var labSlots = System.Text.RegularExpressions.Regex.Match(l0, "\"box\":.*").Value; string l1 = l0; for (int i = 0; i < 20; i++) { World.Run(1300); l1 = z.Rpc("lab:exam", "", i); }
+            Ok(dark(l1) == 0 && A(z, "lab:exam", "", 99).Contains("True") && A(z, "lab:exam", "", -1).Contains("True"), "laboratorio: guardati tutti, uno alla volta");
+            A(z, "lab:set", "scoperta", 0); A(z, "lab:set", "scoperta", 1); World.Run(1300); string f1 = z.Rpc("lab:exam", "", 0); int d1 = dark(f1); for (int i = 1; i < 20; i++) z.Rpc("lab:exam", "", i); Ok(dark(z.Rpc("lab:get")) >= 9, "laboratorio: chi chiede tutto insieme non scopre niente");
+            Ok(A(z, "lab:sort", "", 1).Contains("Prima guarda") && A(z, "lab:set", "scoperta", 0).Contains("\"discover\":false") && A(z, "lab:sort", "", 1).Contains("True") && A(z, "lab:put", "s|0|b|-1|0|telefono", 0).Contains("False") && A(z, "lab:put", "s|999|b|-1|0|water", 0).Contains("False") && A(z, "lab:put", "", 0).Contains("False"), "laboratorio: interruttori e richieste storte");
+            string l2 = A(z, "lab:get", "", 0); var topSlot = System.Text.RegularExpressions.Regex.Match(l2, "\"box\":.*?\"slots\":\\[\\{\"name\":\"(\\w+)\""); string took = A(z, "lab:put", "s|0|b|-1|0|" + topSlot.Groups[1].Value, 0);
+            Ok(topSlot.Success && took.Contains("True") && real() == mineNow, "laboratorio: preso dalla cassa finta, borsa vera intatta (" + topSlot.Groups[1].Value + ")");
+            Ok(A(z, "admin:handList", "", 0).Contains("False") && A(z, "admin:handSave", "u:water|0.1;0;0;0;0;0;R;", 0).Contains("False") && !A(z, "lab:get", "", 0).Contains("\"editor\":true"), "mano: chi non ha il permesso non cambia niente");
+            World.Admins.Add("1");
+            Ok(A(z, "admin:handList", "", 0).Contains("\"id\":\"u:water\"") && A(z, "admin:handSave", "u:water|0.1;0;0;0;0;0;R;prop_x", 0).Contains("True") && (string)World.Bag("global", "nexo_mano") == "u:water=0.1;0;0;0;0;0;R;prop_x" && World.Kvp["handposes"].Contains("prop_x"), "mano: salvata per tutti");
+            Ok(new[] { "u:niente|0;0;0;0;0;0;R;", "u:radio|0;0;0;0;0;0;R;", "u:water|9;0;0;0;0;0;R;", "u:water|0;0;0;0;0;0;R;a|b", "u:water", "" }.All(q => A(z, "admin:handSave", q, 0).Contains("False")) && A(z, "admin:handSave", "u:water|0.03;0.03;0.02;0;0;-1.5;L;", 0).Contains("True") && (string)World.Bag("global", "nexo_mano") == "", "mano: valori storti rifiutati, tornando di fabbrica non resta niente"); World.Admins.Remove("1");
+            // regole accese in una modalita' vera, con piu' oggetti di quelli che reggono le Tasche
+            var core = World.Scripts.First(x => x.GetType().Name == "ServerMain" && x.GetType().GetField("_bagRules", BindingFlags.NonPublic | BindingFlags.Instance) != null); var rulesNow = (System.Collections.IDictionary)core.GetType().GetField("_bagRules", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(core);
+            var one = Activator.CreateInstance(core.GetType().Assembly.GetType("Nexo.BagRules")); one.GetType().GetField("Discover").SetValue(one, true); one.GetType().GetField("PocketGrams").SetValue(one, 1500); object wasRule = rulesNow["rpfull"]; rulesNow["rpfull"] = one;
+            Go("rpfull", z); World.Run(1500); z.Vehicle = 0; ex("ClearItems").DynamicInvoke(1, "phone"); ex("AddItem").DynamicInvoke(1, "water", 10); ex("ClearStash").DynamicInvoke("scoperta"); ex("AddToStash").DynamicInvoke("scoperta", "bread", 2); ex("OpenStash").DynamicInvoke(1, "scoperta", "Cassa", 5, 9000); string h0 = A(z, "inv:get", "", 0);
+            Ok(have(1, "water") == 10 && slot(z, "water") >= 6 && dark(h0) == 1 && !h0.Contains("\"bread\"") && A(z, "inv:put", "s|0|b|-1|0|bread", 0).Contains("False") && A(z, "inv:exam", "", 0).Contains("\"bread\"") && A(z, "inv:put", "s|0|b|-1|0|bread", 0).Contains("True") && have(1, "bread") == 2, "regole accese: l'acqua di troppo va nello zaino, il pane si prende solo dopo averlo guardato");
+            Ok(A(z, "inv:put", "b|" + slot(z, "water") + "|b|2|0|water", 0).Contains("Tasche") && have(1, "water") == 10, "regole accese: le Tasche rifiutano il peso di troppo"); rulesNow["rpfull"] = wasRule; Ok(dark(A(z, "inv:get", "", 0)) == 0 && have(1, "water") == 10, "regole spente: tutto come prima");
+            ex("ClearItems").DynamicInvoke(1, "phone"); World.Run(1000);
         }
         // --- usura
         ex("ClearItems").DynamicInvoke(1, "phone"); ex("AddItem").DynamicInvoke(1, "knife", 1); World.Run(1000); z.Rpc("inv:use", "", slot(z, "knife")); Ok(z.Arms == "WEAPON_KNIFE:0" && z.Rpc("inv:get") != null, "usura: coltello impugnato");
@@ -333,6 +680,22 @@ static class Sim
         myCars = carsOf(zcid);
         Ok(okBuys && myCars.Count == 4 && myCars.Select(c => (string)((System.Collections.Generic.IDictionary<string, object>)c)["plate"]).Distinct().Count() == 4, "concessionario: 4 auto con targhe uniche (posti pieni)");
         Ok(!J(z, "dealer:buy", "asea", 0).Contains("True") && carsOf(zcid).Count == 4, "concessionario: quinto veicolo rifiutato (posti auto finiti)");
+        // Sul posto: serve essere al concessionario e avere un posto libero; l'auto esce alla consegna.
+        string room = (string)World.Bag("global", "ench_showroom");
+        Ok(room.Split(';').Length == 5 && room.StartsWith("zentorno|Pegassi Zentorno  $90000|-45.7,-1093.7,25.4,69.5|0|0"), "concessionario: auto esposte pubblicate");
+        ex("AddMoney").DynamicInvoke(1, "bank", 20000, "prova auto"); long bankHere = Convert.ToInt64(World.Bag("player:1", "bank"));
+        Ok(!J(z, "dealer:buyHere", "asea", 0).Contains("True") && Convert.ToInt64(World.Bag("player:1", "bank")) == bankHere, "concessionario: da lontano non si compra sul posto");
+        z.Pos = new Vector3(-48f, -1100f, 26.4f); World.Run(1200);
+        Ok(!J(z, "dealer:buyHere", "asea", 0).Contains("True") && Convert.ToInt64(World.Bag("player:1", "bank")) == bankHere, "concessionario: sul posto con i posti pieni rifiutato, soldi intatti");
+        string freed = carsOf(zcid).Cast<System.Collections.Generic.IDictionary<string, object>>().Select(c => (string)c["plate"]).First(p => p != plate1);
+        J(z, "garage:sell", freed, 0); bankHere = Convert.ToInt64(World.Bag("player:1", "bank"));
+        bool here = J(z, "dealer:buyHere", "asea", 0).Contains("True"); World.Run(1000);
+        var hereCar = carsOf(zcid).Cast<System.Collections.Generic.IDictionary<string, object>>().First(c => (string)c["state"] == "out");
+        int hereEnt = World.Vehicles.Keys.Where(k => World.Cars.ContainsKey(k) && World.Cars[k].Plate == (string)hereCar["plate"]).Last();
+        Ok(here && Convert.ToInt64(World.Bag("player:1", "bank")) == bankHere - 7500 && Math.Abs(World.Cars[hereEnt].Pos.X - (-56.8f)) < 0.1f, "concessionario: comprata sul posto, pagata una volta e pronta alla consegna");
+        z.Vehicle = 0; World.Cars[hereEnt].Pos = new Vector3(215.9f, -810.0f, 30.7f); z.Pos = new Vector3(215.9f, -810.0f, 30.7f); World.Run(1200);
+        Ok(J(z, "garage:park", (string)hereCar["plate"], 0).Contains("True"), "concessionario: l'auto comprata sul posto si parcheggia come le altre");
+        ex("SetMoney").DynamicInvoke(1, "bank", 3500, "prova auto");
         string plateSell = carsOf(zcid).Cast<System.Collections.Generic.IDictionary<string, object>>().Select(c => (string)c["plate"]).First(p => p != plate1);
         long bankBefore = Convert.ToInt64(World.Bag("player:1", "bank"));
         Ok(J(z, "garage:sell", plateSell, 0).Contains("True") && carsOf(zcid).Count == 3 && !World.Kvp.ContainsKey("veh:" + plateSell) && !World.Kvp["vehicles:" + zcid].Contains(plateSell) && Convert.ToInt64(World.Bag("player:1", "bank")) == bankBefore + 4500 && World.Kvp["ledger"].Contains("Vendita auto"), "garage: rivendita al 60% in banca, KVP e indice aggiornati, registro movimenti");
@@ -720,7 +1083,7 @@ static class Sim
         string zIn = J(z, "casa:info", "", 0);
         Ok(zIn.Contains("\"near\":true") && zIn.Contains("\"id\":\"monolocale\",\"label\":\"Monolocale a Strawberry\",\"rent\":75,\"buy\":30000,\"days\":3,\"mine\":true"), "case: alla porta della propria casa il gioco segna vicino e tua");
         string enter = J(z, "casa:entra", "", 0);
-        Ok(enter.Contains("\"inside\":\"monolocale\"") && z.Bucket == 20000 && Math.Abs(z.Pos.X - (-34.9f)) < 0.1f && Math.Abs(z.Pos.Z - (-99.0f)) < 0.1f, "case: si entra nella propria casa in un'istanza dedicata (bucket 20000, interno)");
+        Ok(enter.Contains("\"inside\":\"monolocale\"") && z.Bucket == 20000 && Math.Abs(z.Pos.X - 266.0f) < 0.1f && Math.Abs(z.Pos.Z - (-101.0f)) < 0.1f, "case: si entra nella propria casa in un'istanza dedicata (bucket 20000, interno)");
         ex("AddItem").DynamicInvoke(1, "water", 2); World.Run(400);
         string arm = J(z, "casa:armadio", "", 0);
         string bagIn = z.Rpc("inv:get");
@@ -875,7 +1238,7 @@ static class Sim
         Go("lobby", z, b); World.Run(1000);
 
         // --- pannello admin: risorse, comandi, server (meteo e punti di spawn)
-        Ok(J(z, "admin:resources", "", 0).Contains("False") && J(z, "admin:command", "salva", 0).Contains("False") && J(z, "admin:server", "", 0).Contains("False") && J(z, "admin:weather", "RAIN", 0).Contains("False"), "pannello admin: risorse, comandi, server e meteo negati senza ACE");
+        Ok(J(z, "admin:resources", "", 0).Contains("False") && J(z, "admin:command", "salva", 0).Contains("False") && J(z, "admin:server", "", 0).Contains("False") && J(z, "admin:weather", "RAIN", 0).Contains("False") && J(z, "admin:clock", "21:30|0", 0).Contains("False"), "pannello admin: risorse, comandi, server e meteo negati senza ACE");
         World.Admins.Add("1");
         World.Aces.Clear();
         string noAce9 = J(z, "admin:resource", "stop|ench_arena", 0) + J(z, "admin:spawn", "add|drift|spawn", 0);
@@ -888,7 +1251,7 @@ static class Sim
             var ace9 = l9.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (ace9.Length >= 4 && ace9[0] == "add_ace" && ace9[1].StartsWith("resource.") && ace9[3] == "allow") World.Aces.Add(ace9[1] + " " + ace9[2]);
         }
-        Ok(World.Aces.Count == 9 && !World.Aces.Any(a => a.EndsWith(" command")), "permessi: server.cfg dà alle risorse solo i comandi che servono");
+        Ok(World.Aces.Count == 12 && !World.Aces.Any(a => a.EndsWith(" command")), "permessi: server.cfg dà alle risorse solo i comandi che servono");
         World.Run(1000);
         foreach (var r9 in new[] { "ench_core", "ench_nui", "ench_arena", "test_risorsa" }) if (!World.ResourceList.Contains(r9)) World.ResourceList.Add(r9);
         string res9 = J(z, "admin:resources", "", 0);
@@ -899,7 +1262,12 @@ static class Sim
         Ok(resStart9.Contains("\"name\":\"test_risorsa\",\"state\":\"started\"") && World.CommandsRun.Contains("start test_risorsa"), "risorse: avvio di una risorsa ferma");
         Ok(J(z, "admin:resource", "stop|ench_nui", 0).Contains("False") && J(z, "admin:resource", "stop|non_esiste", 0).Contains("False") && J(z, "admin:resource", "boh|test_risorsa", 0).Contains("False"), "risorse: pannello protetto, risorsa inesistente e azione storta rifiutati");
         long cashCmd9 = Cash(z);
+        World.Stopped.Add("ench_aggiorna");
+        Ok(J(z, "admin:update", "", 0).Contains("False") && J(z, "admin:resources", "", 0).Contains("\"update\":null"), "aggiornamento: senza ench_aggiorna il pannello lo dice");
         Ok(J(z, "admin:resource", "stop|ench_core", 0).Contains("False") && J(z, "admin:resource", "restart|ENCH_CORE", 0).Contains("False") && J(z, "admin:command", "ensure ench_core", 0).Contains("False"), "risorse: ench_core protetta da stop, riavvio ed ensure");
+        World.Stopped.Remove("ench_aggiorna"); World.Run(1000); int runs9 = World.CommandsRun.Count;
+        Ok(J(z, "admin:resource", "restart|ENCH_CORE", 0).Contains("True") && J(z, "admin:resource", "restart|test_risorsa", 0).Contains("True") && World.CommandsRun.Count == runs9 && J(z, "admin:resource", "stop|ench_core", 0).Contains("False"), "risorse: i riavvii passano da ench_aggiorna, lo stop della base resta vietato");
+        World.Run(1000); Ok(J(z, "admin:update", "", 0).Contains("True") && J(b, "admin:update", "", 0).Contains("False"), "aggiornamento: lo chiede solo chi ha il permesso risorse");
         World.Run(1000); int run9 = World.CommandsRun.Count;
         Ok(J(z, "admin:command", "refresh; quit", 0).Contains("False") && J(z, "admin:command", "restart test_risorsa;quit", 0).Contains("False") && J(z, "admin:command", "restart test_risorsa ;quit", 0).Contains("False") && J(z, "admin:command", "stato;quit", 0).Contains("False") && World.CommandsRun.Count == run9, "comandi: niente comandi attaccati con il punto e virgola");
         string log9 = J(z, "admin:command", "stato", 0);
@@ -908,6 +1276,13 @@ static class Sim
         Ok(bad9.Contains("False") && bad9.Contains("Uso: soldi") && ban9.Contains("Non puoi bannare te stesso") && ban9b.Contains("Non puoi bannare te stesso") && World.Clients.ContainsKey(1), "comandi: errori veri nel pannello e niente ban a se stessi");
         string job9 = J(z, "admin:command", "lavoro 2 boh 0", 0);
         Ok(job9.Contains("False") && job9.Contains("Lavoro sconosciuto") && J(b, "jobs:admin", "2 medico 0", 0).Contains("Non hai i permessi"), "comandi: lavoro sbagliato segnalato e richiesta diretta negata a chi non è admin");
+        World.Run(1000); string ply9 = J(z, "admin:players", "", 0), cy9 = J(z, "jobs:admin", "2 cyber 3", 0);
+        Ok(ply9.Contains("\"id\":\"cyber\"") && ply9.Contains("\"Vicecapo\"") && cy9.Contains("True") && (string)World.Bag("player:2", "job") == "cyber" && Convert.ToInt32(World.Bag("player:2", "jobgrade")) == 3, "F10: elenco dei lavori con i gradi e Cyber Bar assegnata");
+        World.Run(1000); ply9 = J(z, "admin:players", "", 0);
+        Ok(ply9.Contains("\"job\":\"cyber\",\"grade\":3") && J(z, "jobs:admin", "2 cyber 4", 0).Contains("False"), "F10: si vede il lavoro di adesso, un grado che non esiste è rifiutato");
+        World.Run(1000); J(z, "jobs:admin", "2 nessuno", 0);
+        Ok((string)World.Bag("player:2", "job") == "", "F10: lavoro tolto");
+        World.Run(1000);
         string cmdOk9 = J(z, "admin:command", "soldi 1 25", 0);
         Ok(cmdOk9.Contains("True") && Cash(z) == cashCmd9 + 25 && cmdOk9.Contains("contanti") && World.Kvp["actions"].Contains("admin:comando"), "comandi: comando del server eseguito, con risposta, e registrato");
         Ok(J(z, "admin:command", "quit", 0).Contains("False") && J(z, "admin:command", "restart risorsa_inesistente", 0).Contains("False") && J(z, "admin:command", "salva\nquit", 0).Contains("False"), "comandi: comandi pericolosi, risorse inesistenti e righe storte rifiutati");
@@ -927,6 +1302,7 @@ static class Sim
         string srv09 = J(z, "admin:server", "", 0);
         Ok(srv09.Contains("\"weather\":\"EXTRASUNNY\"") && srv09.Contains("\"weathers\":[\"EXTRASUNNY\"") && srv09.Contains("\"id\":\"lobby\"") && srv09.Contains("\"id\":\"studio\"") && srv09.Contains("\"id\":\"rp\"") && srv09.Contains("\"id\":\"drift\"") && srv09.Contains("\"kind\":\"list\"") && srv09.Contains("\"id\":\"duello\"") && srv09.Contains("\"kind\":\"fixed\"") && srv09.Contains("\"id\":\"gangwar\"") && srv09.Contains("Grove Street") && srv09.Contains("Partenze"), "server: elenco meteo e punti di spawn di tutte le modalità");
         Ok(J(z, "admin:weather", "PIETRA", 0).Contains("False") && J(z, "admin:weather", "rain", 0).Contains("\"weather\":\"RAIN\"") && World.Kvp["server_weather"] == "RAIN" && z.Weather == "RAIN" && b.Weather == "RAIN" && World.Kvp["actions"].Contains("admin:meteo"), "server: meteo valido applicato a tutti, salvato e registrato; meteo sconosciuto rifiutato");
+        Ok(J(z, "admin:clock", "25:00|0", 0).Contains("False") && J(z, "admin:clock", "21:30|0", 0).Contains("\"clock\":77400,\"clockRuns\":false") && World.Kvp["server_clock"] == "f|77400" && z.Clock == "77400 False" && b.Clock == "77400 False" && World.Kvp["actions"].Contains("admin:orario") && J(z, "admin:clock", "06:00|1", 0).Contains("\"clockRuns\":true") && b.Clock.EndsWith(" True"), "server: orario fermo o che scorre mandato a tutti, salvato e registrato; ora sbagliata rifiutata");
         z.Pos = new Vector3(11f, 22f, 33f);
         string lobSet9 = J(z, "admin:spawn", "set|lobby|spawn", 0);
         Ok(lobSet9.Contains("\"x\":11,\"y\":22,\"z\":33,\"h\":90") && World.Kvp["server_spawn_lobby"] == "11.0,22.0,33.0,90.0", "spawn: lobby spostata dove sta l'admin e salvata");
@@ -1004,12 +1380,145 @@ static class Sim
         Ok(!J(b, "admin:me", "", 0).Contains("True") && !J(b, "admin:heal", "", 3).Contains("True") && !J(z, "admin:staffRemove", "license:Bea", 0).Contains("True"), "staff: dopo il toglimento i permessi spariscono subito");
         World.Admins.Remove("1");
 
+        // --- modalità portate da ENCH 2
+        World.Run(30000); foreach (var x in new[] { z, b, c }) x.Vehicle = 0;
+        string all2 = Rpc(z, "modes:list");
+        Ok(new[] { "aimlab", "rush", "ipower", "extraction", "battleroyale", "survival", "sport", "gta1" }.All(m => all2.Contains("\"" + m + "\"")), "F5 elenca le modalità portate da ENCH 2");
+        Go("aimlab", z, b); Ok(z.Mode == "aimlab" && b.Mode == "aimlab" && z.Bucket != b.Bucket && z.Bucket >= 40000 && !z.Dead, "aimlab: ognuno da solo nella sua stanza");
+        Go("extraction", z, b); Ok(z.Mode == "extraction" && !z.Dead && z.Bucket == 1000 && z.Arms != "", "extraction: ingresso con armi");
+        World.Run(3000); z.Pos = new Vector3(1410.2f, 1145f, 114.3f); int lootAt = z.Ui.Count; World.Net(z, "ench_extraction:server:loot", 0); World.Net(b, "ench_extraction:server:loot", 1);
+        Ok(z.Ui.Skip(lootAt).Any(u => u.Contains("Raccolto")) && !b.Ui.Any(u => u.Contains("Raccolto")), "extraction: la cassa si apre solo da vicino");
+        z.Pos = new Vector3(1450f, 1120f, 114.3f); World.Run(8000); Ok(!World.Kvp.ContainsKey("stash:license:Nico"), "extraction: prima del tempo niente è al sicuro");
+        World.Run(6000); Ok(World.Kvp.TryGetValue("stash:license:Nico", out var saved2) && saved2 == "1", "extraction: dopo 12 secondi nella zona l'oggetto è in deposito");
+        World.Run(8000); b.Pos = new Vector3(1432.8f, 1098.4f, 114.3f); World.Net(b, "ench_extraction:server:loot", 1); int stealAt = z.Ui.Count; b.Die(z, "WEAPON_PISTOL"); World.Run(500);
+        Ok(z.Ui.Skip(stealAt).Any(u => u.Contains("Hai preso 1 oggetti")) && b.Ui.Any(u => u.Contains("hai perso 1 oggetti")), "extraction: chi muore perde lo zaino e lo prende chi l'ha eliminato");
+        World.Run(9000); Ok(!b.Dead, "extraction: si ricompare");
+        Go("battleroyale", z, b); Ok(z.Mode == "battleroyale" && z.Bucket == 510 && z.Arms == "", "battle royale: si aspetta senza armi");
+        for (int i = 0; i < 90 && !z.Arms.Contains("KNIFE"); i++) World.Run(1000);
+        Ok(z.Arms.Contains("KNIFE") && b.Arms.Contains("KNIFE") && z.Last("match").Contains("2 in gioco su 2"), "battle royale: in due parte da sola");
+        b.Die(z, "WEAPON_KNIFE"); World.Run(1000); Ok(z.Ui.Any(u => u.Contains("Nico vince")) && b.Ui.Any(u => u.Contains("2° posto")), "battle royale: vince l'ultimo in piedi");
+        World.Run(12000); Ok(!b.Dead && !z.Dead, "battle royale: dopo la partita si torna in attesa");
+        Go("survival", z, b); Ok(z.Mode == "survival" && z.Bucket == 620 && z.Arms != "", "zombie: ingresso con armi");
+        Ok(z.Arms.Contains("WEAPON_TAIKO_HAMMER:1") && z.Arms.Contains("WEAPON_SAWNOFFSHOTGUN:32") && z.Arms.Contains("WEAPON_PISTOL:150") && !z.Arms.Contains("WEAPON_BAT:1"), "zombie: il Taiko Hammer e' l'arma da mischia dell'equipaggiamento iniziale");
+        int peds0 = World.Vehicles.Count; for (int i = 0; i < 20 && !z.Last("match").Contains("Ondata 1"); i++) World.Run(1000);
+        for (int i = 0; i < 40; i++) { World.Run(1000); foreach (var x in new[] { z, b }) World.Net(x, "ench_zombie:server:spots", string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2}", x.Pos.X + 40, x.Pos.Y, x.Pos.Z)); }
+        var rhizome = new[] { "ath_germeur", "ath_germeuses", "ath_muet", "ath_ronceuses", "ath_ronceux" }.Select(x => CitizenFX.Core.Native.API.GetHashKey(x)).ToArray();
+        var undead = World.Cars.Where(k => k.Value.Type == "ped" && World.Vehicles.ContainsKey(k.Key)).Select(k => k.Value).ToList();
+        Ok(undead.Count > 0 && undead.All(u => u.Bucket == 620 && !rhizome.Contains(u.Model)), "zombie: compaiono nel mondo della modalità (" + undead.Count + ")");
+        void Near() { foreach (var x in new[] { z, b }) World.Net(x, "ench_zombie:server:spots", string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2}", x.Pos.X + 40, x.Pos.Y, x.Pos.Z)); }
+        int bossHash = CitizenFX.Core.Native.API.GetHashKey("tarantula");
+        World.Car[] Alive() => World.Cars.Where(k => k.Value.Type == "ped" && World.Vehicles.ContainsKey(k.Key) && k.Value.Health >= 100).Select(k => k.Value).ToArray();
+        bool Boss() => Alive().Any(u => u.Model == bossHash);
+        bool WaveBoss(int wave)
+        {
+            for (int i = 0; i < 120 && !Boss(); i++) { foreach (var u in Alive().Where(u => u.Model != bossHash)) { u.Health = 0; u.Killer = z.Id; } World.Run(1000); Near(); }
+            bool seen = Boss();
+            Ok(seen, "zombie: alla fine dell'ondata " + wave + " compare il boss Tarantula");
+            if (seen) World.Run(1000); // il server lo vede vivo e lo segna come caricato
+            for (int i = 0; i < 30 && !z.Ui.Any(u => u.Contains("Ondata " + wave + " superata")); i++) { foreach (var u in Alive()) { u.Health = 0; u.Killer = z.Id; } World.Run(1000); Near(); }
+            return seen;
+        }
+        WaveBoss(1);
+        Ok(z.Ui.Any(u => u.Contains("Ondata 1 superata")), "zombie: eliminati tutti e il boss, l'ondata è superata");
+        for (int i = 0; i < 25 && !z.Last("match").Contains("Ondata 2"); i++) { World.Run(1000); Near(); }
+        for (int i = 0; i < 12; i++) { World.Run(1000); Near(); }
+        var wave2 = World.Cars.Where(k => k.Value.Type == "ped" && World.Vehicles.ContainsKey(k.Key)).Select(k => k.Value).ToList();
+        Ok(z.Last("match").Contains("Ondata 2") && wave2.Count > 0 && wave2.Any(u => rhizome.Contains(u.Model)) && wave2.Any(u => u.Model == CitizenFX.Core.Native.API.GetHashKey("sera_armadillo")), "zombie: dalla seconda ondata compaiono i Rhizome mescolati agli altri (" + wave2.Count + ")");
+        WaveBoss(2);
+        int Hash(string n) => CitizenFX.Core.Native.API.GetHashKey(n);
+        int beast = Hash("sera_armadillo"), strong = Hash("sera_fafnir"), giant = Hash("sera_tauron");
+        World.Car[] ReachWave(int wave)
+        {
+            for (int i = 0; i < 150 && !z.Last("match").Contains("Ondata " + wave); i++) { foreach (var u in Alive()) { u.Health = 0; u.Killer = z.Id; } World.Run(1000); Near(); }
+            for (int i = 0; i < 14; i++) { World.Run(1000); Near(); }
+            return Alive();
+        }
+        var third = ReachWave(3);
+        Ok(third.Length > 5 && third.All(u => u.Model == beast), "zombie: la terza ondata e' di soli Armadillo (" + third.Length + ")");
+        WaveBoss(3);
+        var fourth = ReachWave(4);
+        Ok(fourth.Length > 5 && fourth.Select(u => u.Model).Distinct().Count(m => m == beast || m == strong || m == giant || rhizome.Contains(m)) >= 3, "zombie: la quarta ondata mescola le categorie (" + fourth.Select(u => u.Model).Distinct().Count() + " personaggi)");
+        // L'ultimo resta incastrato a 30 metri: prima non si recuperava mai.
+        for (int i = 0; i < 60 && !z.Last("match").Contains("\"1 zombie rimasti"); i++) { foreach (var u in Alive().Skip(1)) { u.Health = 0; u.Killer = z.Id; } World.Run(1000); Near(); }
+        var stuck = Alive().FirstOrDefault(); int stuckModel = stuck?.Model ?? 0; if (stuck != null) { stuck.Pos = new Vector3(z.Pos.X + 30, z.Pos.Y, z.Pos.Z); stuck.Health = 140; }
+        World.Run(12000); bool still = stuck != null && Alive().Contains(stuck); for (int i = 0; i < 14; i++) { World.Run(1000); Near(); }
+        Ok(still && !Alive().Contains(stuck) && Alive().Length == 1 && (Alive()[0].Model == stuckModel || rhizome.Contains(Alive()[0].Model) && rhizome.Contains(stuckModel)) && z.Last("match").Contains("\"1 zombie rimasti"), "zombie: l'ultimo incastrato torna in gioco da solo, della stessa categoria");
+        // Boss sparito: torna come boss.
+        for (int i = 0; i < 60 && !Boss(); i++) { foreach (var u in Alive()) { u.Health = 0; u.Killer = z.Id; } World.Run(1000); Near(); }
+        World.Run(4000); foreach (int k in World.Cars.Where(k => k.Value.Model == bossHash).Select(k => k.Key).ToArray()) World.Vehicles.Remove(k);
+        for (int i = 0; i < 8; i++) { World.Run(1000); Near(); }
+        Ok(Boss() && z.Last("match").Contains("Boss finale"), "zombie: se il boss sparisce torna lui, non uno zombie qualunque");
+        WaveBoss(4);
+        string RulesOf(Client c, string name, string text) { int at = c.Ui.Count; return c.Rpc(name, text) + string.Concat(c.Ui.Skip(at)); }
+        string bagOf() => World.Bags["global/ench_zombie"] as string ?? "";
+        World.Admins.Clear(); World.Run(1000); RulesOf(b, "zombie:set", "boss.vel:250"); Ok(bagOf().Contains("boss.vel:170"), "zombie: chi non ha il permesso non cambia le impostazioni");
+        World.Admins.Add(z.Id.ToString()); World.Run(1000); int toldAt = b.Ui.Count; RulesOf(z, "zombie:set", "boss.vel:200"); World.Run(500);
+        Ok(bagOf().Contains("boss.vel:200") && World.Kvp["zombie:regole"].Contains("boss.vel:200") && b.Ui.Skip(toldAt).Any(u => u.Contains("zombieRules")), "zombie: l'admin cambia un valore, resta salvato e lo vedono tutti");
+        RulesOf(z, "zombie:set", "boss.vel:999"); World.Run(500); Ok(bagOf().Contains("boss.vel:200"), "zombie: un valore fuori dai limiti non passa");
+        RulesOf(z, "zombie:set", "*"); World.Run(500); Ok(bagOf().Contains("boss.vel:170"), "zombie: tutto come di fabbrica"); World.Admins.Clear();
+        Go("rush", z, b); Ok(z.Mode == "rush" && z.Bucket == 1300 && !z.Dead && !World.Cars.Any(k => k.Value.Type == "ped" && World.Vehicles.ContainsKey(k.Key)), "rush: ingresso, e gli zombie spariscono quando non c'è più nessuno");
+        z.Pos = b.Pos = new Vector3(0, 0, 70); World.Run(1500); int nearAt = b.Ui.Count; z.Rpc("chat:send", "/v ci vediamo dietro"); Ok(b.Ui.Skip(nearAt).Any(u => u.Contains("ci vediamo dietro") && u.Contains("\"near\"")), "chat: in Rush si parla anche da vicino");
+        b.Pos = new Vector3(17, 0, 70); World.Run(1500); nearAt = b.Ui.Count; z.Rpc("chat:send", "/v troppo lontano"); Ok(!b.Ui.Skip(nearAt).Any(u => u.Contains("troppo lontano")), "chat: oltre 16 metri in Rush non si sente");
+        Go("ipower", z, b); Ok(z.Mode == "ipower" && z.Bucket == 900 && !z.Dead, "ipower: ingresso");
+        Ok(World.Cars.Any(k => World.Vehicles.ContainsKey(k.Key) && k.Value.Bucket == 900 && k.Value.Type == "automobile"), "ipower: appena entrati c'è già l'auto");
+        World.Run(9000); World.Net(z, "ench_ipower:server:duelAction", "car"); World.Run(1000); Ok(World.Cars.Any(k => World.Vehicles.ContainsKey(k.Key) && k.Value.Bucket == 900), "ipower: auto per girare");
+        World.Net(z, "ench_ipower:server:duelAction", "bot:round:1"); World.Run(3000); Ok(z.Bucket > 90000 && b.Bucket == 900 && World.Cars.Any(k => World.Vehicles.ContainsKey(k.Key) && k.Value.Bucket == z.Bucket), "ipower: sfida col bot in una stanza a parte (" + z.Bucket + ")");
+        World.Run(1000); World.Net(z, "ench_ipower:server:duelAction", "leave"); World.Run(2000); Ok(z.Bucket == 900 && !World.Cars.Any(k => World.Vehicles.ContainsKey(k.Key) && k.Value.Bucket > 90000), "ipower: chi si ritira torna dov'era e le auto spariscono");
+        World.Run(1000); World.Net(z, "ench_ipower:server:duelAction", "bot:ring:2"); World.Run(3000); Ok(z.Bucket > 90000 && World.Cars.Count(k => World.Vehicles.ContainsKey(k.Key) && k.Value.Bucket == z.Bucket && k.Value.Type == "automobile") == 4, "ipower: gara a RB Ring, quattro auto in una stanza a parte");
+        World.Run(1000); World.Net(z, "ench_ipower:server:duelAction", "leave"); World.Run(2000); Ok(z.Bucket == 900 && !World.Cars.Any(k => World.Vehicles.ContainsKey(k.Key) && k.Value.Bucket > 90000), "ipower: ritirati dalla gara, auto e bot spariscono");
+        World.Net(z, "ench_ipower:server:duelAction", "join:ring"); World.Net(b, "ench_ipower:server:duelAction", "join:ring"); World.Run(15000); bool waits = z.Bucket == 900; World.Run(8000); Ok(waits && z.Bucket > 90000 && z.Bucket == b.Bucket, "ipower: in due in coda per RB Ring, dopo 20 secondi si parte insieme");
+        World.Net(z, "ench_ipower:server:duelAction", "leave"); World.Net(b, "ench_ipower:server:duelAction", "leave"); World.Run(2000);
+        // Calcio: il pallone finto si sposta a mano, le uscite le calcola il server.
+        Go("sport", z); World.Run(1500); var ball = World.Cars.Where(k => k.Value.Type == "object" && World.Vehicles.ContainsKey(k.Key)).Select(k => k.Value).SingleOrDefault();
+        Ok(z.Mode == "sport" && z.Bucket == 800 && z.Arms == "" && ball != null && ball.Bucket == 800, "calcio: da soli ci si allena, senza armi e col pallone nel campo");
+        Vector3 Field(double s, double t, double up) => new Vector3((float)(771.02 + s * 0.8970 + t * 0.4420), (float)(-233.89 - s * 0.4420 + t * 0.8970), (float)(66.11 + up));
+        long cash0 = Cash(z); int goalAt = z.Ui.Count; ball.Pos = Field(36, 0.5, 0.5); World.Run(300); Ok(z.Ui.Skip(goalAt).Any(u => u.Contains("Gol!")) && Cash(z) == cash0, "calcio: gol in allenamento, senza soldi");
+        World.Run(3000); goalAt = z.Ui.Count; ball.Pos = Field(36, 9, 0.5); World.Run(300); Ok(!z.Ui.Skip(goalAt).Any(u => u.Contains("Gol!")), "calcio: fuori dalla porta non è gol");
+        Go("sport", b); World.Run(6000); Ok(z.Last("match").Contains("0 - 0") && z.Last("match").Contains("Calcio 1 contro 1"), "calcio: in due parte la partita 1 contro 1");
+        bool zRed = z.Last("match").Contains("\"value\":\"Rossi  0\"") && z.Ui.Last(u => u.Contains("Squadra ")).Contains("Rossi"); Client red = zRed ? z : b, blue = zRed ? b : z;
+        red.Pos = blue.Pos = ball.Pos; World.Net(red, "ench_sport:server:touch", "shot"); World.Run(200); World.Net(blue, "ench_sport:server:touch", "shot"); World.Run(200); World.Net(red, "ench_sport:server:touch", "shot"); World.Run(200);
+        ball.Pos = Field(12.5, 0, 0.5); World.Run(1200); Ok(z.Last("match").Contains("1 - 0") && b.Ui.Any(u => u.Contains("Gol dei Rossi")), "calcio: gol dei Rossi nella porta blu");
+        World.Run(12000); red.Pos = blue.Pos = ball.Pos; World.Net(blue, "ench_sport:server:touch", "pass"); World.Run(200); World.Net(red, "ench_sport:server:touch", "pass"); World.Run(200);
+        ball.Pos = Field(0, 8, 0.2); World.Run(400); Ok(Math.Abs(ball.Pos.X - Field(0, 5.6, 0).X) < 0.6f && z.Last("match").Contains("1 - 0"), "calcio: la palla uscita di lato torna sulla linea");
+        World.Run(130000); Ok(z.Ui.Any(u => u.Contains("Vincono i Rossi")) && Cash(red) > (red == z ? cash0 : 0), "calcio: a tempo scaduto vince chi è avanti e prende il premio");
+        Go("gta1", z, b); Ok(z.Mode == "gta1" && z.Bucket == 1400 && !z.Dead, "gta alle origini: ingresso"); World.Run(1000); Ok(!World.Cars.Any(k => k.Value.Type == "object" && World.Vehicles.ContainsKey(k.Key)), "calcio: campo vuoto, il pallone sparisce");
+        World.Net(z, "ench_camera:server:save", "top||{\"height\":60,\"fov\":50,\"tilt\":-89}"); Ok(!World.Kvp.ContainsKey("visuals"), "visuali: senza permesso non si salvano");
+        World.Admins.Add("1"); World.Run(1000); World.Net(z, "ench_camera:server:save", "top||{\"height\":600,\"fov\":50,\"tilt\":-89}"); World.Run(1000); World.Net(z, "ench_camera:server:save", "weapon|WEAPON_PISTOL|{\"back\":-0.3,\"side\":0,\"up\":0.04,\"fov\":45}");
+        Ok(World.Kvp.TryGetValue("visuals", out var seen) && seen.Contains("\"height\":120") && seen.Contains("WEAPON_PISTOL"), "visuali: salvate una parte alla volta e riportate nei limiti");
+        World.Run(1000); World.Net(z, "ench_camera:server:save", "weapon|WEAPON_PISTOL|"); World.Run(1000); World.Net(z, "ench_camera:server:save", "x||{}"); Ok(!World.Kvp["visuals"].Contains("WEAPON_PISTOL") && World.Kvp["visuals"].Contains("\"height\":120"), "visuali: arma tolta, richieste storte ignorate"); World.Admins.Clear();
+        Go("arena", z, b); z.Rpc("chat:send", "primo messaggio"); World.Run(900); Ok(z.Rpc("chat:send", "secondo messaggio").Contains("ogni"), "chat: in Arena bisogna aspettare fra un messaggio e l'altro");
+        World.Run(2000); nearAt = b.Ui.Count; z.Rpc("chat:send", "che merda di classe"); Ok(b.Ui.Skip(nearAt).Any(u => u.Contains("che ***** di classe")), "chat: parole dell'elenco nascoste, le altre intere");
+        World.Run(2000); Ok(!z.Rpc("chat:send", "/do una porta si apre").Contains("True"), "chat: i comandi di ruolo non valgono in Arena");
+        Go("rpfull", z, b); World.Run(2000); b.Pos = z.Pos; World.Run(1500); nearAt = b.Ui.Count; z.Rpc("chat:send", "/dices"); World.Run(1500); z.Rpc("chat:send", "/try apre la porta"); World.Run(1500); z.Rpc("chat:send", "/do piove");
+        Ok(new[] { "tira i dadi", "ci riesce)", "\"do\"" }.All(w => b.Ui.Skip(nearAt).Any(u => u.Contains(w))), "chat: /dices, /try e /do nel Full RP");
+        Go("lobby", z, b, c);
+
         // --- tenuta
         World.Stopped.Add("ench_gangwar"); World.Run(5000); Ok(z.Mode == "lobby" && b.Mode == "lobby" && !z.Dead && !Rpc(z, "modes:list").Contains("\"gangwar\""), "modulo spento: giocatori in lobby e voce sparita da F5");
         z.AutoSpawn = false; Go("arena", z); int s0 = z.Spawns; z.AutoSpawn = true; World.Run(17000); Ok(z.Spawns > s0 && !z.Dead, "comparsa persa: ripetuta da sola");
+        Go("drift", z); int s1 = z.Spawns, car1 = z.Vehicle; z.Pos = new Vector3(1f, 2f, 3f); Go("drift", z);
+        Ok(z.Spawns == s1 + 1 && z.Mode == "drift" && World.Bag("player:" + z.Id, "gamemode") as string == "drift" && z.Pos.X != 1f && !z.Dead, "F5: nella stessa modalità si rientra dal punto iniziale");
+        Rpc(z, "modes:set", "drift"); World.Run(1500); Ok(z.Spawns == s1 + 1, "F5: il rientro aspetta come ogni cambio di modalità");
+        Go("rpfull", z); int s2 = z.Spawns; Go("rpfull", z); Ok(z.Spawns == s2 && z.Mode == "rpfull", "F5: in città il rientro non ricarica il personaggio");
+        Go("duello", z, b); World.Run(9000); b.AutoSpawn = false; z.Die(b, "WEAPON_PISTOL"); b.Freezes = 0; World.Run(9000); int waited = b.Freezes; b.AutoSpawn = true; World.Net(b, "ench_core:server:spawned"); World.Run(6000);
+        int held = b.Freezes; World.Run(4000); Ok(waited >= 2 && b.Freezes == held, "duello: si aspetta chi carica la mappa, poi si parte (" + waited + ")");
+        Go("lobby", z, b);
+        Rpc(z, "char:switch", ""); Ok(z.StudioLook.Length > 20, "personaggi: il primo salvato arriva già con il suo aspetto"); World.Run(2500);
         ((Delegate)World.Commands["salva"]).DynamicInvoke(0, new System.Collections.Generic.List<object>(), ""); Ok(CitizenFX.Core.Native.API.Saved.Contains("char:license:Nico:0=4|Prova Nico|"), "backup dei giocatori scritto");
         var rnd = new Random(7); for (int i = 0; i < 600; i++) { var x = World.Clients.Values.ElementAt(rnd.Next(World.Clients.Count)); var y = World.Clients.Values.ElementAt(rnd.Next(World.Clients.Count)); if (rnd.Next(4) == 0) { World.Run(1000); Rpc(x, "modes:set", new[] { "arena", "gungame", "duello", "drift", "lobby", "rpfull", "rpsemi" }[rnd.Next(7)]); } else if (!x.Dead) x.Die(rnd.Next(5) == 0 ? null : y, "WEAPON_KNIFE"); World.Run(rnd.Next(5000)); }
         World.Run(40000); Ok(World.Clients.Values.All(x => !x.Dead), "600 azioni casuali: nessuno resta a terra");
+        World.Net(z, "ench_nui:server:torch", "120;-12"); World.Run(200); bool lit9 = World.Bag("player:" + z.Id, "torcia") as string == "120;-12";
+        foreach (string t9 in new[] { "120", "a;b", "9999;0", "10;-91", "1;2;3" }) World.Net(z, "ench_nui:server:torch", t9);
+        World.Run(200); lit9 &= World.Bag("player:" + z.Id, "torcia") as string == "120;-12"; World.Net(z, "ench_nui:server:torch", ""); World.Run(200);
+        Ok(lit9 && World.Bag("player:" + z.Id, "torcia") as string == "", "torcia: direzione valida agli altri, valori storti ignorati, vuoto spegne");
+        int ren9 = World.CommandsRun.Count(x => x == "restart ench_aggiorna"); World.Convars["ench_aggiorna_stato"] = "{\"busy\":true,\"last\":\"\"}"; World.Run(40000);
+        bool wait9 = World.CommandsRun.Count(x => x == "restart ench_aggiorna") == ren9; World.Convars["ench_aggiorna_stato"] = "{\"busy\":false,\"renew\":true}"; World.Run(60000);
+        int once9 = World.CommandsRun.Count(x => x == "restart ench_aggiorna"); World.Convars["ench_aggiorna_stato"] = "{\"busy\":false,\"renew\":false}"; World.Run(60000);
+        Ok(wait9 && once9 == ren9 + 1 && World.CommandsRun.Count(x => x == "restart ench_aggiorna") == once9, "aggiornamento: ench_nui rinnova ench_aggiorna una volta, a lavoro finito");
+        // Riavvio di ench_core a server acceso: chi gioca viene salvato come se uscisse. Ultima prova: dopo, la base non risponde piu'.
+        Go("lobby", z); Go("rpfull", z); World.Run(3000); z.Pos = new Vector3(321.4f, -654.3f, 29.1f); nearAt = World.Logs.Count;
+        World.ResourceStates["ench_core"] = "stopping"; World.Fire("onResourceStop", null, new object[] { "ench_core" });
+        Ok(z.Mode == "rpfull" && World.Kvp["char:license:Nico:" + World.Kvp.Keys.Where(k => k.StartsWith("char:license:Nico:") && World.Kvp[k].Contains("321.4,-654.3")).Select(k => k.Substring(18)).DefaultIfEmpty("0").First()].Contains("321.4,-654.3") && !World.Logs.Skip(nearAt).Any(l => l.Contains("errore in")), "riavvio di ench_core: posto in città e dati salvati");
         foreach (var l in World.Logs.Where(l => l.Contains("errore in")).Distinct().Take(10)) { _bad++; Console.WriteLine("LOG " + l); }
         Console.WriteLine((_n - _bad) + "/" + _n + " prove superate, eccezioni: " + World.Failures); return _bad + World.Failures;
     }

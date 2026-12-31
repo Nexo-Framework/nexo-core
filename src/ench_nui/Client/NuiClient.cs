@@ -8,7 +8,7 @@ using static CitizenFX.Core.Native.API;
 namespace Nexo
 {
     /// <summary>Ponte tra gioco e interfaccia: menu e focus, HUD, richieste al server.</summary>
-    public sealed class NuiClient : BaseScript
+    public sealed partial class NuiClient : BaseScript
     {
         private const int RpcTimeoutMs = 5000, MaxPending = 8;
 
@@ -18,7 +18,7 @@ namespace Nexo
         private int _nextId, _hudInterval, _closedAt;
         private string _menu, _mode = Ev.Lobby, _lastHud = "", _lastStats = "";
         private readonly bool _hudAllowed = GetConvarInt("ench_hud_show", 1) != 0; // 0 = c'e' l'HUD di un altro script
-        private bool _hudWanted = true, _hudShown, _spawned;
+        private bool _hudWanted = true, _hudShown, _spawned, _keepInput;
 
         public NuiClient()
         {
@@ -34,9 +34,21 @@ namespace Nexo
                 _hudShown = false;
                 _lastStats = null;
                 SendNuiMessage(Json.Obj("action", "setMenu", "menu", _menu));
+                SendDevice();
+                SendSettings();
+                SendHudWanted();
+                TriggerEvent("ench_nui:client:ready"); // le altre risorse ripetono i loro pannelli
             });
-            Callback("look", (data, cb) => { TriggerEvent("ench_core:client:previewLook", Text(data, "look")); cb(Ok()); });
+            // Pannelli di altre risorse NEXO: la pagina manda (modulo, azione, testo) e la risorsa ascolta ench_nui:client:mod:<modulo>.
+            Callback("mod", (data, cb) =>
+            {
+                string mod = Text(data, "mod"), text = Text(data, "text");
+                cb(Ok());
+                if (mod.Length > 0 && mod.Length <= 20 && mod.All(char.IsLower) && text.Length <= 4096) TriggerEvent("ench_nui:client:mod:" + mod, Text(data, "do"), text);
+            });
+            Callback("look", (data, cb) => { TriggerEvent("ench_core:client:previewLook", Text(data, "look"), data.TryGetValue("swap", out var swap) && swap is bool b && b); cb(Ok()); });
             Callback("camera", (data, cb) => { TriggerEvent("ench_core:client:camera", Text(data, "part")); cb(Ok()); });
+            Callback("zoom", (data, cb) => { TriggerEvent("ench_core:client:zoom", (float)Conv.Long(data.TryGetValue("pct", out var z) ? z : null) / 100f); cb(Ok()); });
             Callback("turn", (data, cb) => { TriggerEvent("ench_core:client:turn", (float)Conv.Long(data.TryGetValue("deg", out var d) ? d : null)); cb(Ok()); });
             Callback("open", (data, cb) => { cb(Ok()); SetMenu(Text(data, "menu")); });
             Callback("pause", (data, cb) =>
@@ -45,7 +57,7 @@ namespace Nexo
                 string what = Text(data, "what");
                 SetMenu(null);
                 if (what == "quit") TriggerServerEvent("ench_nui:server:quit");
-                else NativePause(what == "map");
+                else NativePause();
             });
             Callback("screens", (data, cb) => { TriggerEvent("ench_nui:client:screens", data.TryGetValue("on", out var on) && on is bool b && b); cb(Ok()); });
             Callback("command", (data, cb) =>
@@ -54,7 +66,14 @@ namespace Nexo
                 cb(Ok());
                 if (c.Length > 0 && c.Length <= 200) ExecuteCommand(c);
             });
-            // Segnaposto sulla mappa (ESC > Mappa, clic destro): coordinate per il teletrasporto dal pannello o da /tp.
+            // Segnaposto sulla mappa (tasto M, clic destro): coordinate per il teletrasporto dal pannello o da /tp.
+            // Effetti del noclip scelti in F11, uno per l'entrata e uno per l'uscita: li legge ench_core quando si vola (0 nuvola, 1 olografico). Senza valori risponde e basta.
+            Callback("noclipFx", (data, cb) =>
+            {
+                foreach (string side in new[] { "in", "out" })
+                    if (data.TryGetValue(side, out object v)) SetResourceKvpInt("noclip_olo_" + side, Conv.Long(v) == 1 ? 1 : 0);
+                cb(new Dictionary<string, object> { { "ok", true }, { "in", GetResourceKvpInt("noclip_olo_in") }, { "out", GetResourceKvpInt("noclip_olo_out") } });
+            });
             Callback("waypoint", (data, cb) =>
             {
                 int blip = GetFirstBlipInfoId(8);
@@ -69,11 +88,14 @@ namespace Nexo
 
             On.Event(EventHandlers, Ev.CPush, a => SendNuiMessage(a.Str(0)));
             On.Event(EventHandlers, "ench_nui:client:rpc", a => OnRpcResult(a.Int(0), a.Bool(1), a.Str(2)));
-            On.Event(EventHandlers, "ench_nui:client:open", a => SetMenu(a.Str(0)));
+            // Un altro script fa camminare con un menu aperto: il gioco riceve anche i tasti. Vale solo per il menu di adesso (vedi SetMenu).
+            On.Event(EventHandlers, "ench_nui:client:keepInput", a => { _keepInput = a.Bool(0) && _menu != null; if (!_photoOn) SetNuiFocusKeepInput(_keepInput); });
+            On.Event(EventHandlers, "ench_nui:client:open", a => { if (a.Str(0) == "phone") OpenPhone(); else SetMenu(a.Str(0)); });
+            On.Event(EventHandlers, "ench_nui:client:closeMenu", a => { if (_menu != null && _menu == a.Str(0)) SetMenu(null); });
             On.Event(EventHandlers, "ench_core:client:spawned", a =>
             {
                 _spawned = true;
-                if (_menu == "characters" || _menu == "creator" || _menu == "skin" || _menu == "cloth" || _menu == "armory") SetMenu(null);
+                if (_menu == "characters" || _menu == "creator" || _menu == "skin" || _menu == "cloth" || _menu == "armory" || _menu == "dealer") SetMenu(null);
                 SendNuiMessage(Json.Obj("action", "spawned"));
                 PushStats();
             });
@@ -82,15 +104,17 @@ namespace Nexo
                 _spawned = false;
                 SetMenu(!a.Bool(0) ? "characters" : a.Bool(1) ? "skin" : "creator");
             });
-            On.Event(EventHandlers, Ev.CStudio, a => { _spawned = false; SetMenu(null); });
+            On.Event(EventHandlers, Ev.CStudio, a => { SetTorch(false); _spawned = false; SetMenu(null); });
             On.Event(EventHandlers, Ev.CMode, a =>
             {
                 _mode = a.Str(0) ?? Ev.Lobby;
                 if ((_menu == "inventory" || _menu == "shop") && !BagAllowed) SetMenu(null);
+                if (_menu == "lab" && _mode != Ev.Lobby || _menu == HandMenu) SetMenu(null);
                 if (_menu == "jobs" && !Ev.IsRp(_mode)) SetMenu(null);
-                if ((_menu == "cloth" || _menu == "armory") && !Ev.IsRp(_mode)) SetMenu(null);
+                if (ModeMenus.ContainsValue(_menu ?? "") && !ModeMenus.ContainsKey(_mode)) SetMenu(null);
+                if ((_menu == "cloth" || _menu == "armory" || _menu == "dealer") && !Ev.IsRp(_mode)) SetMenu(null);
             });
-            On.Event(EventHandlers, "onClientResourceStop", a => { if (a.Str(0) == GetCurrentResourceName()) SetNuiFocus(false, false); });
+            On.Event(EventHandlers, "onClientResourceStop", a => { if (a.Str(0) == GetCurrentResourceName()) { EndPhoto(); EndZoomCam(); SetNuiFocus(false, false); } });
 
             // Altri script possono scrivere nella nostra chat con gli stessi nomi della chat di FiveM.
             On.Event(EventHandlers, "chat:addMessage", a => ForeignChat(a.Raw(0)));
@@ -102,18 +126,22 @@ namespace Nexo
             On.Event(EventHandlers, "chat:clear", a => SendNuiMessage(Json.Obj("action", "chatClear")));
 
             Key("ench_guida", L.T("NEXO: guida"), "F1", () => Toggle("guide"));
+            Key("ench_menu_modalita", L.T("NEXO: menu della modalità"), "F6", () => { if (ModeMenus.TryGetValue(_mode, out var own)) Toggle(own); });
             Key("ench_modalita", L.T("NEXO: modalità"), "F5", () => Toggle("modes"));
-            Key("ench_telefono", L.T("NEXO: telefono"), "F3", () => Toggle("phone"));
+            AddOutsidePhone();
             Key("ench_inventario", L.T("NEXO: inventario"), "TAB", ToggleBag);
             Key("ench_inventario2", L.T("NEXO: inventario (secondo tasto)"), "F2", ToggleBag);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < BagLayout.Pockets; i++)
             {
                 int slot = i;
                 Key("ench_rapido" + (i + 1), L.T("NEXO: usa oggetto rapido {0}", (i + 1)), (i + 1).ToString(), () => QuickUse(slot));
             }
             // La chat si apre quando il tasto viene rilasciato, altrimenti la "t" finirebbe nel messaggio.
             RegisterCommand("+ench_chat", new Action<int, List<object>, string>((s, a, r) => { }), false);
-            RegisterCommand("-ench_chat", new Action<int, List<object>, string>((s, a, r) => { if (_spawned && _menu == null && !IsPauseMenuActive()) SetMenu("chat"); }), false);
+            RegisterCommand("-ench_chat", new Action<int, List<object>, string>((s, a, r) => { if (_spawned && _menu == null && !_outsideOpen && !IsPauseMenuActive()) SetMenu("chat"); }), false);
+            On.Event(EventHandlers, GearSetup.CHud, a => _gear = a.Int(0));
+            On.Event(EventHandlers, GearSetup.CDash, a => _ownDash = a.Bool(0));
+            On.Event(EventHandlers, "onClientResourceStop", a => { if (a.Str(0) == "ench_mirage" || a.Str(0) == "ench_drift") _ownDash = false; });
             RegisterKeyMapping("+ench_chat", "NEXO: chat", "keyboard", "T");
             Key("ench_rp", L.T("NEXO: Full RP e Semi RP"), "F4", () => Toggle("rp"));
             Key("ench_admin", L.T("NEXO: pannello admin"), "F10", () =>
@@ -121,7 +149,20 @@ namespace Nexo
                 if (_menu == "admin") SetMenu(null);
                 else TriggerServerEvent("ench_nui:server:rpc", ++_nextId, "admin:open", "", "0");
             });
-            Key("ench_hud", L.T("NEXO: mostra o nascondi HUD"), "F7", () => _hudWanted = !_hudWanted);
+            // Menu admin rapido: come F10, si apre solo se il server dice di sì.
+            Key("ench_admin_rapido", L.T("NEXO: menu admin rapido"), "F11", () =>
+            {
+                if (_menu == "adminquick") SetMenu(null);
+                else if (_menu == null) TriggerServerEvent("ench_nui:server:rpc", ++_nextId, "admin:quick", "", "0");
+            });
+            On.Event(EventHandlers, Ev.CNoclipHint, a => SendNuiMessage(Json.Obj("action", "noclip", "on", a.Bool(0), "step", a.Int(1), "max", a.Int(2), "speed", a.Int(3))));
+            Key("ench_hud", L.T("NEXO: sposta e ridimensiona HUD"), "F7", () => Toggle("hud"));
+            // Un'altra risorsa disegna un pezzo dell'HUD e chiede dove metterlo; la minimappa manda anche la sua misura (JSON).
+            On.Event(EventHandlers, "ench_nui:client:hudAsk", a =>
+            {
+                string map = a.Str(0);
+                SendNuiMessage(string.IsNullOrEmpty(map) ? Json.Obj("action", "hudAsk") : Json.Obj("action", "hudAsk", "map", new Json.Raw(map)));
+            });
 
             string bag = "player:" + GetPlayerServerId(PlayerId());
             _mode = GetStateBagValue(bag, Ev.BagMode) as object as string ?? Ev.Lobby;
@@ -130,10 +171,37 @@ namespace Nexo
             Tick += HudTick;
             Tick += PauseTick;
             Tick += SlowTick;
-            TriggerEvent("ench_nui:client:hello");
+            AddWheel();
+            AddBagWheel();
+            AddHandEditor();
+            AddAim();
+            AddPhone();
+            AddTorch();
+            AddPad();
+            AddSettings();
+            AddPauseCam();
+            Tick += Hello;
+        }
+
+        /// <summary>
+        /// Chiede a ench_core se si è già in gioco: serve quando questa risorsa riparte da sola. Non dal costruttore, perché la risposta
+        /// è immediata e FiveM consegna gli eventi solo a script già registrati: andrebbe persa e i tasti (F3, F5...) resterebbero spenti.
+        /// </summary>
+        private async Task Hello()
+        {
+            Tick -= Hello;
+            for (int i = 0; i < 20 && !_spawned; i++)
+            {
+                TriggerEvent("ench_nui:client:hello");
+                if (_spawned || _menu != null) return; // in gioco, o nella scelta del personaggio
+                await Delay(500);
+            }
         }
 
         // ================================================================== menu
+        /// <summary>Modalità con un menu proprio sul tasto F6.</summary>
+        private static readonly Dictionary<string, string> ModeMenus = new Dictionary<string, string> { { "aimlab", "aimlab" }, { "ipower", "ipower" }, { "pvp", "pvp" }, { "pvpsquadre", "pvpsquadre" }, { "moto", "motopick" }, { "gangwar", "gangpick" } };
+
         private void Toggle(string menu) { if (_spawned) SetMenu(_menu == menu ? null : menu); }
 
         /// <summary>Nelle modalita' con le armi l'inventario non serve: li' TAB e i numeri restano liberi.</summary>
@@ -156,28 +224,37 @@ namespace Nexo
         }
 
         // ================================================================== menu pausa
-        private const int ControlPause = 199, ControlPauseAlt = 200; // P, ESC
+        private const int ControlPause = 199, ControlPauseAlt = 200; // P e START del pad, ESC
 
-        /// <summary>ESC e P aprono il nostro menu; quello di GTA si apre solo da li' (mappa e impostazioni del gioco).</summary>
+        /// <summary>ESC (o START del pad) apre il nostro menu, P non fa niente; quello di GTA si apre solo da li' (impostazioni del gioco); la mappa e' in resources/nexo_mappa, tasto M.</summary>
         private Task PauseTick()
         {
+            PauseCamTick();
+            bool keyboard = IsUsingKeyboard(2);
+            if (keyboard) DisableControlAction(0, ControlPause, true); // P spento sempre, anche prima di entrare
+            if (GtaPageTick()) return Task.FromResult(0);
             if (!_spawned || IsPauseMenuActive()) return Task.FromResult(0);
             if (_menu == null && IsNuiFocused()) _closedAt = GetGameTimer(); // e' aperta la finestra di un altro script: il suo ESC non e' il nostro
             DisableControlAction(0, ControlPause, true);
             DisableControlAction(0, ControlPauseAlt, true);
-            // Lo stesso ESC che ha appena chiuso un menu non deve aprire la pausa.
-            if (_menu == null && GetGameTimer() - _closedAt > 350 && (IsDisabledControlJustReleased(0, ControlPause) || IsDisabledControlJustReleased(0, ControlPauseAlt))) SetMenu("pause");
+            // Lo stesso ESC (o START tenuto premuto) che ha appena chiuso un menu non deve aprire la pausa.
+            if (_menu != null) _pauseWait = true;
+            else if (_pauseWait)
+            {
+                _pauseWait = IsDisabledControlPressed(0, ControlPause) || IsDisabledControlPressed(0, ControlPauseAlt);
+                return Task.FromResult(0);
+            }
+            if (_menu == null && GetGameTimer() - _closedAt > 350 && (!keyboard && IsDisabledControlJustReleased(0, ControlPause) || IsDisabledControlJustReleased(0, ControlPauseAlt))) SetMenu("pause");
             return Task.FromResult(0);
         }
 
-        private static async void NativePause(bool map)
+        private bool _pauseWait;
+
+        private static async void NativePause()
         {
             await Delay(100);
-            ActivateFrontendMenu((uint)GetHashKey(map ? "FE_MENU_VERSION_MP_PAUSE" : "FE_MENU_VERSION_LANDING_MENU"), false, -1);
-            if (!map) return;
-            for (int i = 0; i < 40 && !IsPauseMenuActive(); i++) await Delay(50);
-            await Delay(100);
-            PauseMenuceptionGoDeeper(0); // entra subito nella mappa
+            await GtaClosed(); // le opzioni di GTA aperte sotto al nostro menu
+            ActivateFrontendMenu((uint)GetHashKey("FE_MENU_VERSION_LANDING_MENU"), false, -1);
         }
 
         private static void ForeignChat(object message)
@@ -200,13 +277,19 @@ namespace Nexo
             if (_menu == "inventory" && menu != "inventory" && Ev.IsRp(_mode)) TriggerServerEvent(Ev.StashClose);
             if (_menu == "cloth" && menu != "cloth") TriggerEvent("ench_core:client:clothEnd");
             _menu = menu;
+            if (menu == "admin") _staffSeen = true;
+            _keepInput = false;
+            EndPhoto();
+            SetNuiFocusKeepInput(false);
             SetNuiFocus(menu != null, menu != null && menu != "chat");
             SendNuiMessage(Json.Obj("action", "setMenu", "menu", menu));
+            TriggerEvent("ench_nui:client:menu", menu);
         }
 
-        private static void Key(string command, string label, string key, Action run)
+        /// <summary>Un tasto di NEXO. Tace mentre è aperto il telefono di un altro script, che lascia passare i tasti.</summary>
+        private void Key(string command, string label, string key, Action run)
         {
-            RegisterCommand(command, new Action<int, List<object>, string>((s, a, r) => run()), false);
+            RegisterCommand(command, new Action<int, List<object>, string>((s, a, r) => { if (!_outsideOpen) run(); }), false);
             RegisterKeyMapping(command, label, "keyboard", key);
         }
 
@@ -246,10 +329,13 @@ namespace Nexo
         }
 
         // ================================================================== HUD
+        private bool _ownDash; // la Mirage e le auto del Drift mostrano il loro cruscotto: qui il tachimetro si toglie
+        private int _gear = GearSetup.HudOff; // marcia del cambio manuale (ench_mirage), -1 = folle
+
         private async Task HudTick()
         {
             await Delay(_hudInterval);
-            bool show = _hudWanted && _hudAllowed && _spawned && !IsPauseMenuActive();
+            bool show = (_hudWanted || _menu == "hud") && _hudAllowed && _spawned && !IsPauseMenuActive();
             if (show != _hudShown)
             {
                 _hudShown = show;
@@ -268,14 +354,26 @@ namespace Nexo
                 GetAmmoInClip(ped, weapon, ref clip);
                 reserve = Math.Max(0, GetAmmoInPedWeapon(ped, weapon) - clip);
             }
+            bool drifting = veh != 0 && (_mode == "drift" || _mode == "ipower"); // stessi tachimetri
             string json = Json.Obj("action", "hud", "health", health, "armor", GetPedArmour(ped), "clip", clip, "reserve", reserve,
-                "inVehicle", veh != 0,
+                "inVehicle", veh != 0 && !_ownDash,
                 "speed", veh == 0 ? 0 : (int)Math.Round(GetEntitySpeed(veh) * 3.6f),
                 "rpm", veh == 0 ? 0 : (int)(GetVehicleCurrentRpm(veh) * 50f) * 2,
-                "gear", veh == 0 ? 0 : GetVehicleCurrentGear(veh));
+                "gear", veh == 0 ? 0 : _gear > GearSetup.HudOff ? _gear : GetVehicleCurrentGear(veh),
+                "manual", veh != 0 && _gear > GearSetup.HudOff,
+                "angle", drifting ? DriftAngle(veh) : 0,
+                "handbrake", drifting && GetVehicleHandbrake(veh));
             if (json == _lastHud) return; // niente cambi = niente messaggio
             _lastHud = json;
             SendNuiMessage(json);
+        }
+
+        /// <summary>Gradi tra il muso dell'auto e la direzione in cui va davvero. Da quasi ferma non ha senso: 0.</summary>
+        private static int DriftAngle(int veh)
+        {
+            Vector3 v = GetEntitySpeedVector(veh, true); // x = lato, y = avanti
+            if (v.X * v.X + v.Y * v.Y < 64f) return 0; // 8 m/s, come DriftClient
+            return (int)Math.Round(Math.Abs(Math.Atan2(v.X, v.Y)) * 180 / Math.PI);
         }
 
         private async Task SlowTick()

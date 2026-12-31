@@ -5,7 +5,7 @@ lua54 'yes'
 name 'ench_bridge'
 author 'NEXO'
 description 'Compatibilita con gli script scritti per ESX, QBCore e Qbox e con gli inventari di altri'
-version '0.1.0-beta.1'
+version '0.2.0-beta.1'
 
 server_scripts {
     'lib/shared.lua',

@@ -1,0 +1,15 @@
+/* Cam di morte: bordi scuri e scheda di chi ha ucciso, col colore della sua squadra. */
+.deathcam-bars { position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.75), transparent 16vh, transparent 72vh, rgba(0, 0, 0, 0.8)); animation: deathcam-fade 320ms ease-out; }
+.deathcam { position: relative; display: flex; min-width: 380px; max-width: min(640px, 90vw); flex-direction: column; align-items: center; gap: 8px; padding: 16px 28px 14px; text-align: center; color: var(--text-primary); background: var(--bg-panel-solid); border: 1px solid var(--border-strong); border-bottom: 3px solid var(--team); border-radius: 12px; animation: deathcam-in 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+.deathcam-top { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--text-secondary); }
+.deathcam-name { max-width: 100%; overflow: hidden; font-family: var(--font-display); font-size: 34px; line-height: 1.1; color: var(--team); text-overflow: ellipsis; white-space: nowrap; }
+.deathcam-how { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 16px; font-weight: 600; }
+.deathcam-how span { display: flex; align-items: center; gap: 6px; }
+.deathcam-how .is-head { color: #ff6b6b; }
+.deathcam-time { width: 100%; height: 4px; margin-top: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.14); border-radius: 2px; }
+.deathcam-time i { display: block; height: 100%; background: var(--team); transform-origin: left; animation: deathcam-time linear forwards; }
+.deathcam small { font-size: 13px; color: var(--text-secondary); }
+@keyframes deathcam-fade { from { opacity: 0; } }
+@keyframes deathcam-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes deathcam-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .deathcam, .deathcam-bars { animation: none; } }

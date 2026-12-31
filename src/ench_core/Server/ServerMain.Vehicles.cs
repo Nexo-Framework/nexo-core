@@ -14,11 +14,14 @@ namespace Nexo
     {
         private const string VehiclePrefix = "veh:", VehicleIndexPrefix = "vehicles:";
         private const float GarageNear = 15f;
+        /// <summary>Quanto si può stare lontani dal concessionario (o da un'auto esposta) per comprare sul posto.</summary>
+        private const float DealerNear = 40f;
         /// <summary>Per parcheggiare anche l'auto deve essere al garage, non solo il proprietario.</summary>
         private const float CarNear = 20f;
 
         private VehicleCatalog _catalog = new VehicleCatalog();
         private GarageBook _garages = new GarageBook();
+        private Showroom _showroom = new Showroom();
         /// <summary>Targa -> veicolo di proprietà (tutti i personaggi).</summary>
         private readonly Dictionary<string, OwnedVehicle> _vehicles = new Dictionary<string, OwnedVehicle>();
         /// <summary>Targa -> entita' del veicolo attualmente fuori dal garage.</summary>
@@ -39,6 +42,7 @@ namespace Nexo
             _rpc["garage:sell"] = (s, text, n) => { SellVehicle(s, text); return GarageList(s); };
             _rpc["garage:release"] = (s, text, n) => { ReleaseVehicle(s, text); return GarageList(s); };
             _rpc["dealer:buy"] = (s, text, n) => { BuyVehicle(s, text); return DealerList(s); };
+            _rpc["dealer:buyHere"] = (s, text, n) => { BuyVehicleHere(s, text); return DealerList(s); };
         }
 
         private void AddVehiclesApi()
@@ -63,6 +67,8 @@ namespace Nexo
             foreach (string e in _catalog.Errors) Log(L.T("veicoli.txt: {0}", e));
             _garages = GarageBook.Parse(LoadResourceFile(GetCurrentResourceName(), "data/garage.txt"));
             foreach (string e in _garages.Errors) Log(L.T("garage.txt: {0}", e));
+            _showroom = Showroom.Parse(LoadResourceFile(GetCurrentResourceName(), "data/concessionario.txt"), _garages, _catalog);
+            foreach (string e in _showroom.Errors) Log(L.T("concessionario.txt: {0}", e));
             PublishGarages();
 
             _vehicles.Clear();
@@ -116,6 +122,11 @@ namespace Nexo
             foreach (var g in _garages.Impounds) rows.Add("sequestro|" + g.Id + "|" + CleanGarage(g.Label) + "|" + g.At + "|" + g.Fee);
             foreach (var g in _garages.Dealers) rows.Add("concessionario|" + g.Id + "|" + CleanGarage(g.Label) + "|" + g.At + "|0");
             GlobalState.Set(Ev.GlobalGarages, string.Join(";", rows), true);
+            GlobalState.Set(Ev.GlobalShowroom, string.Join(";", _showroom.Stands.Select(s =>
+            {
+                var def = _catalog.Get(s.Model);
+                return def.Model + "|" + CleanGarage(def.Brand + " " + def.Name) + "  $" + def.Price + "|" + s.At + "|" + def.Color1 + "|" + def.Color2;
+            })), true);
         }
 
         private int OwnedCount(string cid) => _vehicles.Values.Count(v => v.Owner == cid);
@@ -266,7 +277,27 @@ namespace Nexo
         }
 
         // ------------------------------------------------------------------ azioni
-        private void BuyVehicle(Session s, string modelText)
+        /// <summary>Compra stando dal concessionario: stessi controlli, ma l'auto si ritira subito davanti all'ingresso, se si può.</summary>
+        private void BuyVehicleHere(Session s, string modelText)
+        {
+            NeedVehicles(s);
+            var me = PlayerPlace(s.Id);
+            var dealer = _garages.Dealers.FirstOrDefault(d => Distance(d.At, me) <= DealerNear || _showroom.Stands.Any(x => x.Dealer == d.Id && Distance(x.At, me) <= DealerNear));
+            if (dealer == null) throw new UserError(L.T("Vai dal concessionario per comprare sul posto"));
+            var v = BuyVehicle(s, modelText);
+            if (!_showroom.Delivery.TryGetValue(dealer.Id, out var at)) return;
+            // Un'auto sola fuori per personaggio, e il posto di consegna dev'essere libero: altrimenti resta in garage, come dal telefono.
+            if (_vehicles.Values.Any(o => o.Owner == s.Cid && o.IsOut) || _outCars.Values.Any(e => DoesEntityExist(e) && CarAt(e).Distance(at) < 4f)) return;
+            GiveOut(s, v, at, dealer.Id);
+        }
+
+        private static Place CarAt(int ent)
+        {
+            var p = GetEntityCoords(ent);
+            return new Place { X = p.X, Y = p.Y, Z = p.Z };
+        }
+
+        private OwnedVehicle BuyVehicle(Session s, string modelText)
         {
             NeedVehicles(s);
             string model = (modelText ?? "").Trim().ToLowerInvariant();
@@ -289,6 +320,7 @@ namespace Nexo
             AddAction(s.Cid, "veicolo:comprato", L.T("{0} {1} (${2}) in {3}", def.Model, plate, def.Price, g.Id));
             TriggerEvent("nexo:vehicleBought", s.Id, plate, def.Model, def.Price);
             Ui.Notify(Players[s.Id], "money", L.T("Comprata {0} (${1}): la trovi al {2}", def.Name, def.Price, g.Label));
+            return v;
         }
 
         private void SellVehicle(Session s, string plateText)
@@ -315,11 +347,17 @@ namespace Nexo
             var g = _garages.Garage(v.Garage);
             var me = PlayerPlace(s.Id);
             if (g == null || Distance(g.At, me) > GarageNear) throw new UserError(L.T("Vai al {0} per ritirare l'auto", (g != null ? g.Label : "garage")));
+            if (!GiveOut(s, v, g.At, g.Id)) throw new UserError(L.T("Impossibile creare il veicolo adesso"));
+        }
+
+        /// <summary>Crea l'auto di proprietà in un punto e ci fa salire il padrone. false = non creata, resta in garage.</summary>
+        private bool GiveOut(Session s, OwnedVehicle v, Place at, string from)
+        {
             var def = _catalog.Get(v.Model);
             string type = def != null ? def.Type : "automobile";
-            int veh = Garage.GiveOwned(Players[s.Id], v.Model, type, new Spot(g.At.X, g.At.Y, g.At.Z, g.At.H), v.Plate, v.Color1, v.Color2,
+            int veh = Garage.GiveOwned(Players[s.Id], v.Model, type, new Spot(at.X, at.Y, at.Z, at.H), v.Plate, v.Color1, v.Color2,
                 e => _outCars.TryGetValue(v.Plate, out int cur) && cur == e);
-            if (veh == 0) throw new UserError(L.T("Impossibile creare il veicolo adesso"));
+            if (veh == 0) return false;
             v.State = OwnedVehicle.Out;
             v.Reason = "";
             v.Fee = 0;
@@ -327,9 +365,10 @@ namespace Nexo
             _outSpawned[v.Plate] = GetGameTimer();
             SaveVehicle(v);
             SaveOwnerIndex(v.Owner);
-            AddAction(s.Cid, "veicolo:ritirato", L.T("{0} {1} da {2}", v.Model, v.Plate, g.Id));
+            AddAction(s.Cid, "veicolo:ritirato", L.T("{0} {1} da {2}", v.Model, v.Plate, from));
             TriggerEvent("nexo:vehicleSummoned", s.Id, v.Plate, v.Model);
             Ui.Notify(Players[s.Id], "ok", L.T("Auto ritirata: {0}", VehicleLabel(v)));
+            return true;
         }
 
         private void ParkVehicle(Session s, string plateText)

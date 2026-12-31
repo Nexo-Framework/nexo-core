@@ -210,6 +210,7 @@ namespace Nexo
             if (j != null && (grade < 0 || grade > j.Boss)) throw new RpcHost.UserError(L.T("Gradi di {0}: da 0 a {1}", j.Label, j.Boss));
             End(id, null);
             Assign(id, j == null ? "" : j.Id, grade, 0);
+            if (JobId(id) != (j == null ? "" : j.Id)) throw new RpcHost.UserError(L.T("{0} non ha ancora scelto il personaggio", Srv.NameOf(id)));
             string detail = Srv.NameOf(id) + " -> " + (j == null ? L.T("nessun lavoro") : L.T("{0} grado {1}", j.Id, grade));
             if (src > 0) Audit.Log(src, "comando:lavoro", detail); else Audit.Log("console", "comando:lavoro", detail);
             return Srv.NameOf(id) + ": " + (j == null ? L.T("nessun lavoro") : j.Label + ", " + j.At(grade).Name);

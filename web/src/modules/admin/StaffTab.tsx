@@ -15,7 +15,7 @@ const PERMS: { id: string; label: string; hint: string; group: number }[] = [
   { id: 'note', label: tr('Note dei giocatori'), hint: tr('Leggi e segna come fatte le note della guida'), group: 1 },
   { id: 'comandi', label: tr('Comandi e registri'), hint: tr('Scheda Comandi, registri, maxischermi e comandi chat'), group: 2 },
   { id: 'risorse', label: tr('Risorse'), hint: tr('Avvia, ferma e riavvia le risorse'), group: 2 },
-  { id: 'server', label: tr('Server'), hint: tr('Meteo e punti di spawn'), group: 2 },
+  { id: 'server', label: tr('Server'), hint: tr('Meteo, orario e punti di spawn'), group: 2 },
   { id: 'permessi', label: tr('Staff e permessi'), hint: tr('Dà o toglie i permessi allo staff'), group: 2 },
 ];
 const ALL = PERMS.map((p) => p.id);
@@ -101,56 +101,56 @@ export function StaffTab({ refresh = 0 }: { refresh?: number }) {
   return (
     <div className="grid max-h-[540px] grid-cols-[310px_1fr] gap-4 overflow-y-auto pr-1">
       <div className="flex flex-col gap-3">
-        <section className="rounded-xl border border-white/10 bg-black/20 p-3">
-          <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><Users size={13} /> {tr('Giocatori online')}</h2>
+        <section className="rounded-xl border border-line bg-inset p-3">
+          <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-dim"><Users size={13} /> {tr('Giocatori online')}</h2>
           <div className="max-h-[200px] overflow-y-auto">
-            {!state?.online.length && <p className="py-6 text-center text-xs text-slate-400">{tr('Nessun giocatore online.')}</p>}
+            {!state?.online.length && <p className="py-6 text-center text-xs text-dim">{tr('Nessun giocatore online.')}</p>}
             {state?.online.map((o) => (
-              <button key={o.license || o.id} disabled={!o.license} onClick={() => pick(o.license)} className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs ${selected === o.license ? 'bg-emerald-500/15' : 'hover:bg-white/5'} disabled:opacity-40`}>
-                <span className="min-w-0 truncate"><b className="font-mono text-[10px] text-slate-500">#{o.id}</b> {o.name}</span>
+              <button key={o.license || o.id} disabled={!o.license} onClick={() => pick(o.license)} className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs ${selected === o.license ? 'bg-accent-500/15' : 'hover:bg-white/5'} disabled:opacity-40`}>
+                <span className="min-w-0 truncate"><b className="font-mono text-[10px] text-faint">#{o.id}</b> {o.name}</span>
                 {o.role === 'owner' ? <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-200">{tr('Proprietario')}</span>
-                  : o.role === 'staff' ? <span className="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-200">{tr('Staff')}</span>
-                    : <span className="shrink-0 text-[10px] text-slate-500">{tr('Giocatore')}</span>}
+                  : o.role === 'staff' ? <span className="shrink-0 rounded bg-accent-500/20 px-1.5 py-0.5 text-[10px] text-accent-200">{tr('Staff')}</span>
+                    : <span className="shrink-0 text-[10px] text-faint">{tr('Giocatore')}</span>}
               </button>
             ))}
           </div>
         </section>
 
-        <section className="rounded-xl border border-white/10 bg-black/20 p-3">
-          <h2 className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-slate-400"><span className="flex items-center gap-1.5"><UserCog size={13} /> {tr('Staff')}</span><button onClick={() => void load()} title={tr('Aggiorna elenchi')} className="rounded-md p-1 hover:bg-white/10"><RefreshCw size={12} /></button></h2>
+        <section className="rounded-xl border border-line bg-inset p-3">
+          <h2 className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-dim"><span className="flex items-center gap-1.5"><UserCog size={13} /> {tr('Staff')}</span><button onClick={() => void load()} title={tr('Aggiorna elenchi')} className="rounded-md p-1 hover:bg-slot-hover"><RefreshCw size={12} /></button></h2>
           <div className="max-h-[220px] overflow-y-auto">
-            {!state?.staff.length && <p className="py-6 text-center text-xs text-slate-400">{tr('Nessuno staff oltre al proprietario.')}</p>}
+            {!state?.staff.length && <p className="py-6 text-center text-xs text-dim">{tr('Nessuno staff oltre al proprietario.')}</p>}
             {state?.staff.map((m) => (
-              <div key={m.license} className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs ${selected === m.license ? 'bg-emerald-500/15' : 'hover:bg-white/5'}`}>
+              <div key={m.license} className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs ${selected === m.license ? 'bg-accent-500/15' : 'hover:bg-white/5'}`}>
                 <button onClick={() => pick(m.license)} className="min-w-0 flex-1 text-left">
-                  <span className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${m.online ? 'bg-emerald-400' : 'bg-slate-600'}`} /><span className="truncate text-slate-100">{m.name || tr('Senza nome')}</span></span>
-                  <span className="mt-0.5 block truncate text-[10px] text-slate-500">{summary(m)} · {m.license.slice(8, 16)}</span>
+                  <span className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${m.online ? 'bg-emerald-400' : 'bg-slate-600'}`} /><span className="truncate text-main">{m.name || tr('Senza nome')}</span></span>
+                  <span className="mt-0.5 block truncate text-[10px] text-faint">{summary(m)} · {m.license.slice(8, 16)}</span>
                 </button>
                 <button disabled={busy} onClick={() => void remove(m.license, m.name || m.license)} title={tr('Togli permessi')} className="shrink-0 rounded-md p-1 text-rose-300 hover:bg-rose-500/15 disabled:opacity-40"><Trash2 size={12} /></button>
               </div>
             ))}
           </div>
         </section>
-        <p className="rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-[11px] leading-snug text-slate-400">
+        <p className="rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-[11px] leading-snug text-dim">
           {tr('Il proprietario (ACE ench.admin in secrets.cfg) ha sempre tutti i permessi. Lo staff con permessi entra anche se la lista approvati è chiusa. Per approvare chi entra usa le schede Accessi e Approvati.')}
         </p>
       </div>
 
-      <section className="rounded-xl border border-white/10 bg-black/20 p-3">
+      <section className="rounded-xl border border-line bg-inset p-3">
         {!selected ? (
-          <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-2 px-6 text-center text-xs text-slate-400">
-            <ShieldCheck size={26} className="text-slate-500" />
+          <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-2 px-6 text-center text-xs text-dim">
+            <ShieldCheck size={26} className="text-faint" />
             <p>{tr('Scegli un giocatore online o un membro dello staff per dargli o togliergli i permessi.')}</p>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-100">{name || tr('Senza nome')} {online && <span className="font-mono text-[11px] text-slate-500">#{online.id}</span>}</p>
-                <p className="truncate font-mono text-[10px] text-slate-500">{targetLicense}</p>
+                <p className="truncate text-sm font-semibold text-main">{name || tr('Senza nome')} {online && <span className="font-mono text-[11px] text-faint">#{online.id}</span>}</p>
+                <p className="truncate font-mono text-[10px] text-faint">{targetLicense}</p>
               </div>
               {isOwner && <span className="rounded bg-amber-500/20 px-2 py-1 text-[10px] font-semibold text-amber-200">{tr('Proprietario')}</span>}
-              {!isOwner && member && <span className={`rounded px-2 py-1 text-[10px] font-semibold ${member.online ? 'bg-emerald-500/15 text-emerald-200' : 'bg-white/5 text-slate-400'}`}>{member.online ? tr('Online') : tr('Offline')}</span>}
+              {!isOwner && member && <span className={`rounded px-2 py-1 text-[10px] font-semibold ${member.online ? 'bg-emerald-500/15 text-emerald-200' : 'bg-slot text-dim'}`}>{member.online ? tr('Online') : tr('Offline')}</span>}
             </div>
 
             {isOwner ? (
@@ -158,26 +158,26 @@ export function StaffTab({ refresh = 0 }: { refresh?: number }) {
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[11px] text-slate-400">{tr('Scorciatoie:')}</span>
+                  <span className="mr-1 text-[11px] text-dim">{tr('Scorciatoie:')}</span>
                   {PRESETS.map((preset) => (
-                    <button key={preset.id} onClick={() => setChecked(preset.perms)} className={`rounded-lg border px-2.5 py-1 text-[11px] ${same(checked, preset.perms) ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-100' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}`}>{preset.label}</button>
+                    <button key={preset.id} onClick={() => setChecked(preset.perms)} className={`rounded-lg border px-2.5 py-1 text-[11px] ${same(checked, preset.perms) ? 'border-accent-400/40 bg-accent-500/20 text-accent-100' : 'border-line bg-slot text-slate-300 hover:bg-slot-hover'}`}>{preset.label}</button>
                   ))}
                 </div>
                 {state?.online.some((o) => o.license === targetLicense && o.role !== 'owner') && member && (
-                  <p className="text-[11px] text-slate-400">{tr('Pieni poteri come il proprietario: scegli Tutto.')}</p>
+                  <p className="text-[11px] text-dim">{tr('Pieni poteri come il proprietario: scegli Tutto.')}</p>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   {GROUPS.map((g, gi) => (
                     <div key={g} className={gi === 0 ? 'col-span-2 grid grid-cols-2 gap-1.5' : 'flex flex-col gap-1.5'}>
-                      <h3 className={`${gi === 0 ? 'col-span-2' : ''} text-[10px] font-semibold uppercase tracking-wide text-slate-500`}>{g}</h3>
+                      <h3 className={`${gi === 0 ? 'col-span-2' : ''} text-[10px] font-semibold uppercase tracking-wide text-faint`}>{g}</h3>
                       {PERMS.filter((p) => p.group === gi).map((p) => {
                         const on = checked.includes(p.id);
                         return (
-                          <label key={p.id} className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-1.5 ${on ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}>
-                            <input type="checkbox" checked={on} onChange={() => toggle(p.id)} className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-emerald-500" />
+                          <label key={p.id} className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-1.5 ${on ? 'border-accent-500/30 bg-accent-500/10' : 'border-line bg-slot hover:bg-slot-hover'}`}>
+                            <input type="checkbox" checked={on} onChange={() => toggle(p.id)} className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-accent-500" />
                             <span className="min-w-0">
-                              <span className="block text-xs font-semibold text-slate-100">{p.label}</span>
-                              <span className="block text-[10px] leading-snug text-slate-400">{p.hint}</span>
+                              <span className="block text-xs font-semibold text-main">{p.label}</span>
+                              <span className="block text-[10px] leading-snug text-dim">{p.hint}</span>
                             </span>
                           </label>
                         );
@@ -185,10 +185,10 @@ export function StaffTab({ refresh = 0 }: { refresh?: number }) {
                     </div>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
-                  <button disabled={busy || !targetLicense || !checked.length} onClick={() => void save()} className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-400 disabled:opacity-40">{tr('Salva permessi')}</button>
+                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2">
+                  <button disabled={busy || !targetLicense || !checked.length} onClick={() => void save()} className="rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-accent-950 hover:bg-accent-400 disabled:opacity-40">{tr('Salva permessi')}</button>
                   {member && <button disabled={busy} onClick={() => void remove(targetLicense, name)} className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200 hover:bg-rose-500/20 disabled:opacity-40">{tr('Togli permessi')}</button>}
-                  {member && <span className="ml-auto text-[10px] text-slate-500">{tr('dal {0} UTC · {1}', member.when, member.by)}</span>}
+                  {member && <span className="ml-auto text-[10px] text-faint">{tr('dal {0} UTC · {1}', member.when, member.by)}</span>}
                 </div>
               </>
             )}

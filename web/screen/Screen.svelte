@@ -56,7 +56,7 @@
     </section>
   {:else if mode === 'lobby'}
     <section class="big">
-      <h1>{stats?.name || 'NEXO'}</h1>
+      <h1>{stats?.name || 'Nexo Legacy'}</h1>
       <p class="score">{tr('Liv. {0}', lvl.level)}</p>
       <div class="bar"><i style:transform={`scaleX(${lvl.into / lvl.need})`}></i></div>
       <dl>
@@ -89,16 +89,16 @@
     font-weight: 100 900;
     src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
   }
-  :global(body) { margin: 0; overflow: hidden; background: #04110d; }
+  :global(body) { margin: 0; overflow: hidden; background: #080c14; }
   .screen {
-    --ink: #04110d; --main: #34d399; --panel: #0b3328;
+    --ink: #090e1c; --main: #38bdf8; --panel: #13233f;
     box-sizing: border-box; width: 1024px; height: 576px; overflow: hidden;
     display: grid; grid-template-columns: 1fr 432px;
     background: var(--ink); color: #fff; font-family: "Inter Variable", system-ui, sans-serif;
     border: 8px solid var(--main);
   }
-  .drift { --ink: #1a0b02; --main: #fb923c; --panel: #45200a; }
-  .arena { --ink: #16060a; --main: #fb7185; --panel: #42121e; }
+  .drift { --ink: #07070e; --main: #06b6d4; --panel: #1a1033; }
+  .arena, .gungame, .duello { --ink: #0f1115; --main: #eab308; --panel: #2a2410; }
   .big { display: flex; flex-direction: column; justify-content: center; padding: 0 36px; min-width: 0; }
   .wide { grid-column: span 2; }
   .side { background: var(--panel); padding: 34px 28px; min-width: 0; }
@@ -110,7 +110,7 @@
   .bar { height: 18px; margin: 10px 0 30px; border-radius: 9px; overflow: hidden; background: var(--panel); }
   .bar i { display: block; height: 100%; background: var(--main); transform-origin: left; transition: transform 800ms ease-out; }
   dl { display: flex; gap: 40px; }
-  dt { font-size: 24px; color: #a9cbbf; }
+  dt { font-size: 24px; color: #b3c0d2; }
   dd { font-size: 46px; font-weight: 750; font-variant-numeric: tabular-nums; }
   ol { list-style: none; }
   li { display: flex; align-items: baseline; gap: 14px; padding: 13px 0; font-size: 30px; font-weight: 600; border-top: 2px solid rgb(255 255 255 / 0.14); }

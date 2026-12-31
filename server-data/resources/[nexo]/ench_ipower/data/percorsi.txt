@@ -1,0 +1,9 @@
+# Luoghi delle sfide di iPower: tipo | x,y,z,direzione (si leggono in gioco con /pos)
+# partenza + almeno due tappa = percorso del duello a round; inseguimento = partenza dell'inseguimento; arena = centro della demolizione
+partenza|1735.0,3270.5,41.1,105
+tappa|1409.0,3183.0,40.5,105
+tappa|1110.0,3103.0,40.4,105
+tappa|1409.0,3183.0,40.5,285
+tappa|1735.0,3270.5,41.1,285
+inseguimento|1735.0,3270.5,41.1,105
+arena|-1336.0,-3044.0,13.94,330

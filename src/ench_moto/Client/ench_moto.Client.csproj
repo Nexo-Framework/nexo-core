@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Res>ench_moto</Res><Side>Client</Side></PropertyGroup>
+  <Import Project="../../Side.props" />
+</Project>

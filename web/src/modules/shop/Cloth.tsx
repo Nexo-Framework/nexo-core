@@ -99,14 +99,14 @@ export default function Cloth() {
   const pieceChanged = !!slot && !!preview && !!base && (preview[slot.index] !== base[slot.index] || (preview[slot.index] >= 0 && preview[slot.index + 1] !== base[slot.index + 1]));
 
   return (
-    <section className="glass menu-enter fixed inset-y-6 right-6 flex w-[348px] flex-col rounded-2xl font-sans text-slate-100">
+    <section className="glass menu-enter fixed inset-y-6 right-6 flex w-[348px] flex-col rounded-2xl font-sans text-main">
       <header className="flex items-center gap-2 px-5 pt-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-fuchsia-300"><Shirt size={18} /></div>
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-slot text-fuchsia-300"><Shirt size={18} /></div>
         <div className="flex-1">
           <h1 className="text-[15px] font-semibold">{tr('Abbigliamento')}</h1>
-          {data && <p className="text-xs tabular-nums text-emerald-300">$ {fmt(data.money)}</p>}
+          {data && <p className="text-xs tabular-nums text-accent-300">$ {fmt(data.money)}</p>}
         </div>
-        <button onClick={closeMenu} aria-label={tr('Chiudi')} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><X size={16} /></button>
+        <button onClick={closeMenu} aria-label={tr('Chiudi')} className="rounded-lg p-2 text-slate-300 hover:bg-slot-hover hover:text-white"><X size={16} /></button>
       </header>
       {!data ? (
         <p className="px-5 py-8 text-center text-xs text-white/70">{tr('Caricamento…')}</p>
@@ -115,40 +115,40 @@ export default function Cloth() {
           {!data.open && data.why && <p className="mx-5 mt-3 rounded-lg bg-amber-500/15 px-3 py-2 text-xs text-amber-200">{data.why}</p>}
           <div className="grid grid-cols-2 gap-1.5 px-5 pt-4">
             {data.slots.map((s) => (
-              <button key={s.id} onClick={() => setSlotId(s.id)} className={`rounded-lg px-2.5 py-1.5 text-left text-[11px] ${s.id === slot?.id ? 'bg-white/20 font-semibold' : 'bg-white/5 hover:bg-white/10'}`}>
+              <button key={s.id} onClick={() => setSlotId(s.id)} className={`rounded-lg px-2.5 py-1.5 text-left text-[11px] ${s.id === slot?.id ? 'bg-white/20 font-semibold' : 'bg-slot hover:bg-slot-hover'}`}>
                 <span className="block truncate">{s.label}</span>
                 <span className="block text-[10px] text-white/50">{s.price > 0 ? `$ ${fmt(s.price)}` : tr('Non in vendita')}</span>
               </button>
             ))}
           </div>
-          <div className="mt-4 flex-1 space-y-4 overflow-y-auto border-t border-white/10 px-5 py-4">
+          <div className="mt-4 flex-1 space-y-4 overflow-y-auto border-t border-line px-5 py-4">
             {slot && preview && (
               <>
                 <div className="space-y-3">
                   <Stepper label={tr('Modello')} text={slot.none && model < 0 ? tr('Niente') : undefined} value={model} min={slot.none ? -1 : 0} max={lim(slot.index, slot.prop ? 30 : 50)} onChange={(v) => setValue(slot.index, v)} />
                   {model >= 0 && lim(slot.index + 1, 0) > 0 && <Stepper small label={tr('Variante')} value={variant} min={0} max={Math.min(63, lim(slot.index + 1, 0))} onChange={(v) => setValue(slot.index + 1, v)} />}
                 </div>
-                <div className="rounded-xl bg-white/5 px-3 py-2 text-xs">
+                <div className="rounded-xl bg-slot px-3 py-2 text-xs">
                   <p className="font-semibold">{slot.label}</p>
                   <p className="mt-0.5 text-white/60">{slot.price > 0 ? tr('Prezzo: $ {0}', fmt(slot.price)) : tr('Questo capo non è in vendita qui')}</p>
                 </div>
               </>
             )}
             <div className="space-y-2">
-              <button disabled={!data.open || !pieceChanged || !slot || slot.price <= 0 || slot.price > data.money} onClick={buyPiece} className="w-full rounded-xl bg-emerald-500 py-2 text-sm font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400">
+              <button disabled={!data.open || !pieceChanged || !slot || slot.price <= 0 || slot.price > data.money} onClick={buyPiece} className="w-full rounded-xl bg-accent-500 py-2 text-sm font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:bg-white/10 disabled:text-dim">
                 {tr('Compra capo{0}', slot && slot.price > 0 ? ` ($ ${fmt(slot.price)})` : '')}
               </button>
-              <button disabled={!data.open || !changes.length || blocked || total > data.money} onClick={buyAll} className="w-full rounded-xl bg-sky-500 py-2 text-sm font-semibold text-sky-950 enabled:hover:bg-sky-400 disabled:bg-white/10 disabled:text-slate-400">
+              <button disabled={!data.open || !changes.length || blocked || total > data.money} onClick={buyAll} className="w-full rounded-xl bg-sky-500 py-2 text-sm font-semibold text-sky-950 enabled:hover:bg-sky-400 disabled:bg-white/10 disabled:text-dim">
                 {tr('Compra completo{0}', changes.length ? ` ($ ${fmt(total)})` : '')}
               </button>
-              <button disabled={!changes.length} onClick={reset} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 py-1.5 text-xs text-slate-300 enabled:hover:bg-white/10 disabled:opacity-35">
+              <button disabled={!changes.length} onClick={reset} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-line py-1.5 text-xs text-slate-300 enabled:hover:bg-slot-hover disabled:opacity-35">
                 <RotateCcw size={13} /> {tr('Ripristina')}
               </button>
             </div>
             {blocked && <p className="text-[11px] text-amber-200">{tr('Uno dei capi cambiati non è in vendita qui.')}</p>}
             {changes.length > 0 && !blocked && <p className="text-[11px] text-white/55">{tr('Capi cambiati: {0}', changes.map((s) => s.label).join(', '))}</p>}
           </div>
-          <footer className="border-t border-white/10 px-5 py-3">
+          <footer className="border-t border-line px-5 py-3">
             {msg && <p className={`mb-1 min-h-4 text-xs ${msg.ok ? 'text-emerald-300' : 'text-rose-300'}`} role="status">{msg.text}</p>}
             <p className="text-[11px] text-white/45">{tr('Anteprima dal vivo: paghi solo quando compri. ESC per uscire senza salvare.')}</p>
           </footer>
@@ -161,10 +161,10 @@ export default function Cloth() {
 /** Scelta a passi: le frecce girano in tondo, il cursore serve per saltare lontano. */
 function Stepper({ label, text, value, min, max, small, onChange }: { label: string; text?: string; value: number; min: number; max: number; small?: boolean; onChange: (v: number) => void }) {
   const step = (d: number) => onChange(value + d > max ? min : value + d < min ? max : value + d);
-  const arrow = 'rounded-lg bg-white/5 p-1.5 hover:bg-white/15';
+  const arrow = 'rounded-lg bg-slot p-1.5 hover:bg-white/15';
   return (
     <div className={small ? 'text-xs' : 'text-sm'}>
-      <div className="flex justify-between"><span className={small ? 'text-slate-400' : 'text-slate-300'}>{label}</span><span className="tabular-nums text-slate-400">{text ?? tr('{0} di {1}', value - Math.max(0, min) + 1, max - Math.max(0, min) + 1)}</span></div>
+      <div className="flex justify-between"><span className={small ? 'text-dim' : 'text-slate-300'}>{label}</span><span className="tabular-nums text-dim">{text ?? tr('{0} di {1}', value - Math.max(0, min) + 1, max - Math.max(0, min) + 1)}</span></div>
       <div className="mt-1.5 flex items-center gap-2">
         <button aria-label={tr('{0}: precedente', label)} onClick={() => step(-1)} className={arrow}><ChevronLeft size={15} /></button>
         <input type="range" aria-label={label} min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="slider min-w-0 flex-1" />

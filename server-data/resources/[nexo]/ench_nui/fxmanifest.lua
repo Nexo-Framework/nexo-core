@@ -4,7 +4,7 @@ game 'gta5'
 name 'ench_nui'
 author 'NEXO'
 description 'Interfaccia unica: HUD, modalita, personaggi, inventario, telefono, chat, admin'
-version '0.1.0-beta.1'
+version '0.2.0-beta.1'
 
 client_script 'dist/ench_nui.Client.net.dll'
 server_script 'dist/ench_nui.Server.net.dll'
@@ -15,6 +15,7 @@ ui_page 'ui/index.html'
 
 files {
     'data/pausa.json',
+    'data/banners/*.jpg',
     'oggetti/*',
     'ui/index.html',
     'ui/assets/*',

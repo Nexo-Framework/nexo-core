@@ -6,6 +6,11 @@ import { levelOf } from '../../lib/level';
 import { useUi } from '../../store/ui';
 import { RiveIcon, type IconHandle, type IconName } from './RiveIcon';
 import { locale, tr } from '../../lib/i18n';
+import { useDials } from '../../lib/dials';
+import { useHudLayout } from '../../store/hudLayout';
+import { DriftSpeedo } from './DriftSpeedo';
+import { Spot } from './Spot';
+import { ModeIcon } from '../modes/ModeIcon';
 
 const RPM_ARC = 220; // lunghezza (px) dell'arco SVG dei giri
 
@@ -18,17 +23,21 @@ function pulse(el: HTMLElement | null, cls: string) {
 }
 
 /**
- * HUD + tachimetro.
+ * HUD + tachimetro, uguale in ogni modalità (classe hud-nexo: non segue i temi). Nel Drift e in iPower il tachimetro è DriftSpeedo, o uno di quelli di ench_drift.
  * React disegna la struttura UNA volta; ogni update (fino a ~30/s) scrive direttamente nel DOM via ref,
  * solo per i valori cambiati. Micro-animazioni (danno, soldi, salute critica) = classi CSS one-shot.
  * Nessun backdrop-filter: e' sempre a schermo, quindi teniamo il costo GPU al minimo.
  */
 export function Hud() {
   const cash = useUi((s) => s.stats.cash);
+  const mode = useUi((s) => s.stats.mode);
   const food = useUi((s) => s.stats.food);
   const water = useUi((s) => s.stats.water);
   // Fame e sete non esistono nelle partite PvP: li' le icone spariscono.
   const life = useUi((s) => ['lobby', 'drift', 'rpfull', 'rpsemi'].includes(s.stats.mode));
+  const drift = useUi((s) => s.stats.mode === 'drift' || s.stats.mode === 'ipower');
+  const edit = useHudLayout((s) => s.edit);
+  const round = useDials((s) => s.style === 'nexo'); // gli altri tachimetri li disegna ench_drift
   const r = {
     speed: useRef<HTMLSpanElement>(null),
     gear: useRef<HTMLSpanElement>(null),
@@ -48,7 +57,8 @@ export function Hud() {
   useEffect(() => {
     const apply = (s: HudValues, prev?: HudValues) => {
       if (!prev || s.speed !== prev.speed) r.speed.current!.textContent = String(s.speed).padStart(3, '0');
-      if (!prev || s.gear !== prev.gear) r.gear.current!.textContent = s.gear === 0 ? 'R' : String(s.gear);
+      if (!prev || s.gear !== prev.gear) r.gear.current!.textContent = s.gear === 0 ? 'R' : s.gear < 0 ? 'N' : String(s.gear);
+      if (!prev || s.manual !== prev.manual) r.gear.current!.style.color = s.manual ? '#22d3ee' : '';
       if (!prev || s.rpm !== prev.rpm) {
         r.rpmArc.current!.style.strokeDashoffset = String(RPM_ARC * (1 - s.rpm / 100));
         r.rpmArc.current!.style.stroke = s.rpm > 85 ? 'url(#rpm-red)' : 'url(#rpm)';
@@ -89,7 +99,9 @@ export function Hud() {
   }, [cash]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 font-sans text-slate-100">
+    <>
+    {drift && (round || !edit) && <DriftSpeedo key={String(edit)} demo={edit} />}
+    <div className="hud-nexo pointer-events-none fixed inset-0 font-sans text-slate-100">
       {/* Stato giocatore */}
       <div className="absolute bottom-6 left-7 flex flex-col gap-2">
         <div className="flex items-end gap-1.5">
@@ -98,8 +110,11 @@ export function Hud() {
           {life && <Need name="cibo" value={food} />}
           {life && <Need name="acqua" value={water} />}
         </div>
-        <LevelBar />
-        <div ref={cashRef} className="glass-lite mt-1 flex w-fit items-center gap-2 rounded-xl py-1.5 pl-2 pr-3">
+        <Spot id="livello" className="w-fit"><LevelBar /></Spot>
+        <div className="mt-1 flex items-center gap-2">
+        <Spot id="modalita"><ModeIcon key={mode} mode={mode} size={40} className="mode-icon-hud block" /></Spot>
+        <Spot id="soldi" className="relative w-fit">
+        <div ref={cashRef} className="glass-lite flex w-fit items-center gap-2 rounded-xl py-1.5 pl-2 pr-3">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber-400/15 text-amber-300">
             <Wallet size={13} strokeWidth={2.5} />
           </span>
@@ -107,16 +122,23 @@ export function Hud() {
             <span className="text-slate-500">$</span> {cash.toLocaleString(locale())}
           </span>
         </div>
+        <XpGain />
+        </Spot>
+        </div>
       </div>
 
       {/* Munizioni */}
-      <div ref={r.ammo} className="glass-lite absolute bottom-7 right-8 flex items-baseline gap-2 rounded-2xl px-4 py-2 font-mono tabular-nums">
+      <Spot id="munizioni" className="absolute bottom-7 right-8" w={128} h={48}>
+      <div ref={r.ammo} className="glass-lite flex items-baseline gap-2 rounded-2xl px-4 py-2 font-mono tabular-nums">
         <span ref={r.clip} className="text-3xl font-bold leading-none">0</span>
         <span ref={r.reserve} className="text-sm text-slate-400">0</span>
       </div>
+      </Spot>
 
       {/* Tachimetro */}
-      <div ref={r.vehicle} className="glass-lite absolute bottom-7 right-8 h-[124px] w-[188px] rounded-2xl">
+      <div className={drift ? 'hidden' : ''}>
+      <Spot id="tachimetro" className="absolute bottom-7 right-8" w={188} h={124}>
+      <div ref={r.vehicle} className="glass-lite relative h-[124px] w-[188px] rounded-2xl">
         <svg viewBox="0 0 188 124" className="absolute inset-0">
           <defs>
             <linearGradient id="rpm" x1="0" x2="1">
@@ -151,16 +173,19 @@ export function Hud() {
           <span ref={r.gear} className="font-mono text-sm font-bold text-amber-300">1</span>
         </div>
       </div>
+      </Spot>
+      </div>
     </div>
+    </>
   );
 }
 
 function Vital({ name, size, icon, val }: { name: IconName; size: number; icon: React.Ref<IconHandle>; val: React.Ref<HTMLSpanElement> }) {
   return (
-    <div className="flex flex-col items-center">
+    <Spot id={name} className="flex flex-col items-center">
       <RiveIcon name={name} size={size} ref={icon} />
       <span ref={val} className="-mt-0.5 text-sm font-bold tabular-nums [text-shadow:0_1px_4px_#000]">100</span>
-    </div>
+    </Spot>
   );
 }
 
@@ -180,7 +205,6 @@ function Need({ name, value }: { name: IconName; value: number }) {
 
 function LevelBar() {
   const xp = useUi((s) => s.stats.xp);
-  const gain = useUi((s) => s.xpGain);
   const { level, into, need } = levelOf(xp);
   return (
     <div className="relative flex w-60 items-center gap-2 text-xs font-semibold [text-shadow:0_1px_4px_#000]">
@@ -188,7 +212,13 @@ function LevelBar() {
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/60">
         <div className="hud-bar h-full w-full rounded-full bg-violet-400" style={{ transform: `scaleX(${into / need})` }} />
       </div>
-      {gain && <span key={gain.key} className="slide-in absolute left-full ml-3 whitespace-nowrap text-sm text-violet-300">{tr('+{0} xp', gain.amount)} <span className="font-medium text-white/80">{gain.why}</span></span>}
     </div>
   );
+}
+
+/** Accanto ai soldi e non accanto al livello: li' c'e' la minimappa (nexo_minimappa). */
+function XpGain() {
+  const gain = useUi((s) => s.xpGain);
+  if (!gain) return null;
+  return <span key={gain.key} className="slide-in absolute left-full top-1.5 ml-3 whitespace-nowrap text-sm font-semibold text-violet-300 [text-shadow:0_1px_4px_#000]">{tr('+{0} xp', gain.amount)} <span className="font-medium text-white/80">{gain.why}</span></span>;
 }

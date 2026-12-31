@@ -1,0 +1,965 @@
+/* ==========================================================================
+   NEXO LEGACY: TEMI DI ENCH 2 (CSS Custom Properties + [data-theme] su <html>)
+     minimal -> lobby    nopixel -> Full RP, Semi RP, Gang War
+     cyber   -> Drift    esport  -> Arena PvP, Gungame, Duello    sport -> Calcio
+   Il tema segue la modalita' del giocatore: vedi lib/theme.ts.
+   ========================================================================== */
+
+/* --- Font locali (nessuna richiesta a internet: FiveM NUI puo' girare offline) --- */
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Orbitron Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("../node_modules/@fontsource-variable/orbitron/files/orbitron-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Rajdhani";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Rajdhani";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Rajdhani";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2") format("woff2");
+}
+/* Font aggiuntivi per il tema per-modalita' (un carattere diverso per ogni modalita') */
+@font-face {
+  font-family: "Saira Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/saira/files/saira-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Exo 2 Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Russo One";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/russo-one/files/russo-one-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Quantico";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/quantico/files/quantico-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Quantico";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/quantico/files/quantico-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Teko Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("../node_modules/@fontsource-variable/teko/files/teko-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Syne Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url("../node_modules/@fontsource-variable/syne/files/syne-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* ==========================================================================
+   1. MINIMAL DARK & GLASS (default / fallback)
+   ========================================================================== */
+:root,
+[data-theme="minimal"] {
+  --bg-panel: rgba(15, 23, 42, 0.68);
+  --bg-panel-solid: rgba(9, 14, 28, 0.94);
+  --bg-panel-lite: rgba(15, 23, 42, 0.6);
+  --bg-slot: rgba(255, 255, 255, 0.05);
+  --bg-slot-hover: rgba(255, 255, 255, 0.12);
+  --bg-inset: rgba(2, 6, 23, 0.32);
+  --bg-input: rgba(255, 255, 255, 0.06);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-inset: rgba(255, 255, 255, 0.07);
+  --border-active: #38bdf8;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-on-accent: #04121f;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #60a5fa;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --status-health: #10b981;
+  --status-armor: #3b82f6;
+  --status-warn: #f59e0b;
+  --status-danger: #f43f5e;
+  --status-ok: #34d399;
+  --team-red: #f43f5e;
+  --team-blue: #38bdf8;
+  --bar-health: linear-gradient(90deg, #10b981, #6ee7b7);
+  --bar-armor: linear-gradient(90deg, #3b82f6, #7dd3fc);
+  --bar-stamina: linear-gradient(90deg, #10b981, #6ee7b7);
+  --bar-accent: linear-gradient(90deg, #38bdf8, #60a5fa);
+  --bar-danger: linear-gradient(90deg, #f43f5e, #fb923c);
+  --bar-warn: linear-gradient(90deg, #f59e0b, #fbbf24);
+  --bar-mask: none;
+  --radius-panel: 18px;
+  --radius-slot: 12px;
+  --radius-control: 10px;
+  --clip-panel: none;
+  --clip-slot: none;
+  --clip-control: none;
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --panel-blur: 6px;
+  --panel-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --hud-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --accent-glow: 0 8px 24px rgba(56, 189, 248, 0.18);
+  --panel-pattern: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 42%);
+  --label-transform: none;
+  --label-tracking: 0.02em;
+  --slot-selected-bg: rgba(56, 189, 248, 0.1);
+  --sheen-opacity: 0.45;
+  --icon-bg: rgba(56, 189, 248, 0.14);
+  --icon-color: #7dd3fc;
+  --select-option-bg: #0f172a;
+  --rpm-1: #34d399;
+  --rpm-2: #fbbf24;
+  --rpm-3: #fb7185;
+  --rpm-red: #ef4444;
+}
+
+/* ==========================================================================
+   2. NOPIXEL MODERNO (RP Avanzato / Economia / Lavori / Gang War)
+   ========================================================================== */
+[data-theme="nopixel"] {
+  --bg-panel: rgba(11, 16, 27, 0.88);
+  --bg-panel-solid: rgba(8, 12, 22, 0.97);
+  --bg-panel-lite: rgba(11, 16, 27, 0.82);
+  --bg-slot: rgba(20, 29, 47, 0.75);
+  --bg-slot-hover: rgba(30, 44, 70, 0.9);
+  --bg-inset: rgba(5, 9, 18, 0.48);
+  --bg-input: rgba(20, 29, 47, 0.85);
+  --bg-hover: rgba(45, 212, 191, 0.08);
+  --border-color: rgba(45, 212, 191, 0.18);
+  --border-strong: rgba(45, 212, 191, 0.34);
+  --border-inset: rgba(45, 212, 191, 0.12);
+  --border-active: #10b981;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-on-accent: #03140c;
+  --accent-primary: #10b981;
+  --accent-secondary: #2dd4bf;
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --status-health: #10b981;
+  --status-armor: #2dd4bf;
+  --status-warn: #f59e0b;
+  --status-danger: #f43f5e;
+  --status-ok: #34d399;
+  --team-red: #f43f5e;
+  --team-blue: #2dd4bf;
+  --bar-health: linear-gradient(90deg, #059669, #34d399);
+  --bar-armor: linear-gradient(90deg, #0d9488, #2dd4bf);
+  --bar-stamina: linear-gradient(90deg, #10b981, #2dd4bf);
+  --bar-accent: linear-gradient(90deg, #10b981, #2dd4bf);
+  --bar-danger: linear-gradient(90deg, #e11d48, #fb923c);
+  --bar-warn: linear-gradient(90deg, #d97706, #fbbf24);
+  --bar-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 11px);
+  --radius-panel: 10px;
+  --radius-slot: 6px;
+  --radius-control: 8px;
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "JetBrains Mono Variable", ui-monospace, monospace;
+  --panel-blur: 8px;
+  --panel-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(45, 212, 191, 0.12);
+  --hud-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(45, 212, 191, 0.12);
+  --accent-glow: 0 0 18px rgba(16, 185, 129, 0.28);
+  --panel-pattern: radial-gradient(120% 90% at 0% 0%, rgba(16, 185, 129, 0.1), transparent 55%);
+  --label-transform: uppercase;
+  --label-tracking: 0.09em;
+  --slot-selected-bg: radial-gradient(120% 120% at 50% 0%, rgba(45, 212, 191, 0.28), rgba(16, 185, 129, 0.08) 55%, transparent 80%);
+  --sheen-opacity: 0.3;
+  --icon-bg: rgba(16, 185, 129, 0.16);
+  --icon-color: #34d399;
+  --select-option-bg: #0b101b;
+  --rpm-1: #10b981;
+  --rpm-2: #2dd4bf;
+  --rpm-3: #f59e0b;
+  --rpm-red: #f43f5e;
+}
+
+/* ==========================================================================
+   3. CYBER / NEON (Street Racing / Drift / Notturno)
+   ========================================================================== */
+[data-theme="cyber"] {
+  --bg-panel: rgba(7, 7, 14, 0.88);
+  --bg-panel-solid: rgba(5, 5, 10, 0.97);
+  --bg-panel-lite: rgba(7, 7, 14, 0.8);
+  --bg-slot: rgba(18, 18, 36, 0.75);
+  --bg-slot-hover: rgba(34, 24, 64, 0.9);
+  --bg-inset: rgba(2, 2, 8, 0.55);
+  --bg-input: rgba(18, 18, 36, 0.85);
+  --bg-hover: rgba(236, 72, 153, 0.1);
+  --border-color: rgba(6, 182, 212, 0.35);
+  --border-strong: rgba(6, 182, 212, 0.55);
+  --border-inset: rgba(6, 182, 212, 0.2);
+  --border-active: #ec4899;
+  --text-primary: #f8fafc;
+  --text-secondary: #9fb0cf;
+  --text-muted: #5f7092;
+  --text-on-accent: #041018;
+  --accent-primary: #06b6d4;
+  --accent-secondary: #ec4899;
+  --accent-soft: rgba(6, 182, 212, 0.15);
+  --status-health: #06b6d4;
+  --status-armor: #ec4899;
+  --status-warn: #f59e0b;
+  --status-danger: #f43f5e;
+  --status-ok: #2dd4bf;
+  --team-red: #fb7185;
+  --team-blue: #22d3ee;
+  --bar-health: linear-gradient(90deg, #06b6d4, #8b5cf6 60%, #ec4899);
+  --bar-armor: linear-gradient(90deg, #ec4899, #8b5cf6 55%, #06b6d4);
+  --bar-stamina: linear-gradient(90deg, #06b6d4, #ec4899);
+  --bar-accent: linear-gradient(90deg, #06b6d4, #8b5cf6 50%, #ec4899);
+  --bar-danger: linear-gradient(90deg, #f43f5e, #fb923c);
+  --bar-warn: linear-gradient(90deg, #f59e0b, #f43f5e);
+  --bar-mask: none;
+  --radius-panel: 4px;
+  --radius-slot: 4px;
+  --radius-control: 4px;
+  --clip-panel: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  --clip-slot: none;
+  --clip-control: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  --font-display: "Orbitron Variable", "Rajdhani", sans-serif;
+  --font-body: "Rajdhani", "Inter Variable", sans-serif;
+  --font-numeric: "Rajdhani", "Inter Variable", sans-serif;
+  --panel-blur: 4px;
+  --panel-shadow: 0 0 16px rgba(6, 182, 212, 0.28), inset 0 0 20px rgba(236, 72, 153, 0.07), 0 24px 48px rgba(0, 0, 0, 0.6);
+  --hud-shadow: 0 0 14px rgba(6, 182, 212, 0.3), inset 0 0 14px rgba(236, 72, 153, 0.07);
+  --accent-glow: 0 0 14px rgba(6, 182, 212, 0.45), inset 0 0 12px rgba(236, 72, 153, 0.15);
+  --panel-pattern:
+    repeating-linear-gradient(0deg, rgba(6, 182, 212, 0.055) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(236, 72, 153, 0.04) 0 1px, transparent 1px 36px);
+  --label-transform: uppercase;
+  --label-tracking: 0.14em;
+  --slot-selected-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(236, 72, 153, 0.16));
+  --sheen-opacity: 0;
+  --icon-bg: rgba(6, 182, 212, 0.16);
+  --icon-color: #22d3ee;
+  --select-option-bg: #0b0b18;
+  --rpm-1: #06b6d4;
+  --rpm-2: #8b5cf6;
+  --rpm-3: #ec4899;
+  --rpm-red: #fb7185;
+}
+
+/* ==========================================================================
+   4. ESPORT / COMPETITIVO (Arena PvP / Gungame / Battle Royale / Duello)
+   ========================================================================== */
+[data-theme="tactical"] {
+  --bg-panel: rgba(18, 22, 19, 0.9);
+  --bg-panel-solid: rgba(14, 17, 15, 0.97);
+  --bg-panel-lite: rgba(18, 22, 19, 0.86);
+  --bg-slot: rgba(28, 34, 29, 0.8);
+  --bg-slot-hover: rgba(42, 51, 44, 0.95);
+  --bg-inset: rgba(8, 11, 9, 0.5);
+  --bg-input: rgba(28, 34, 29, 0.9);
+  --bg-hover: rgba(217, 119, 6, 0.08);
+  --border-color: rgba(217, 119, 6, 0.35);
+  --border-strong: rgba(217, 119, 6, 0.55);
+  --border-inset: rgba(217, 119, 6, 0.22);
+  --border-active: #d97706;
+  --text-primary: #e9eee6;
+  --text-secondary: #a3ad9d;
+  --text-muted: #707b6b;
+  --text-on-accent: #150e03;
+  --accent-primary: #d97706;
+  --accent-secondary: #65a30d;
+  --accent-soft: rgba(217, 119, 6, 0.15);
+  --status-health: #65a30d;
+  --status-armor: #d97706;
+  --status-warn: #d97706;
+  --status-danger: #ef4444;
+  --status-ok: #84cc16;
+  --team-red: #ef4444;
+  --team-blue: #84cc16;
+  --bar-health: linear-gradient(90deg, #4d7c0f, #84cc16);
+  --bar-armor: linear-gradient(90deg, #b45309, #f59e0b);
+  --bar-stamina: linear-gradient(90deg, #65a30d, #a3e635);
+  --bar-accent: linear-gradient(90deg, #d97706, #65a30d);
+  --bar-danger: linear-gradient(90deg, #dc2626, #f97316);
+  --bar-warn: linear-gradient(90deg, #b45309, #d97706);
+  --bar-mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 16px);
+  --radius-panel: 2px;
+  --radius-slot: 2px;
+  --radius-control: 2px;
+  --clip-panel: none;
+  --clip-slot: none;
+  --clip-control: none;
+  --font-display: "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, monospace;
+  --font-numeric: "IBM Plex Mono", ui-monospace, monospace;
+  --panel-blur: 0px;
+  --panel-shadow: none;
+  --hud-shadow: none;
+  --accent-glow: none;
+  --panel-pattern:
+    repeating-linear-gradient(0deg, rgba(101, 163, 13, 0.055) 0 1px, transparent 1px 20px),
+    repeating-linear-gradient(90deg, rgba(101, 163, 13, 0.055) 0 1px, transparent 1px 20px);
+  --label-transform: uppercase;
+  --label-tracking: 0.1em;
+  --slot-selected-bg: rgba(217, 119, 6, 0.14);
+  --sheen-opacity: 0;
+  --icon-bg: rgba(217, 119, 6, 0.16);
+  --icon-color: #f59e0b;
+  --select-option-bg: #141815;
+  --rpm-1: #65a30d;
+  --rpm-2: #d97706;
+  --rpm-3: #f59e0b;
+  --rpm-red: #ef4444;
+}
+
+[data-theme="sport"] {
+  --bg-panel: rgba(10, 15, 28, 0.85);
+  --bg-panel-solid: rgba(8, 12, 24, 0.95);
+  --bg-panel-lite: rgba(10, 15, 28, 0.8);
+  --bg-slot: rgba(255, 255, 255, 0.08);
+  --bg-slot-hover: rgba(16, 185, 129, 0.25);
+  --bg-inset: rgba(4, 8, 18, 0.5);
+  --bg-input: rgba(255, 255, 255, 0.08);
+  --bg-hover: rgba(34, 197, 94, 0.1);
+  --border-color: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.3);
+  --border-inset: rgba(255, 255, 255, 0.09);
+  --border-active: #22c55e;
+  --text-primary: #f8fafc;
+  --text-secondary: #a7b3c9;
+  --text-muted: #6f7d96;
+  --text-on-accent: #03160b;
+  --accent-primary: #22c55e;
+  --accent-secondary: #38bdf8;
+  --accent-soft: rgba(34, 197, 94, 0.16);
+  --status-health: #22c55e;
+  --status-armor: #eab308;
+  --status-warn: #eab308;
+  --status-danger: #ef4444;
+  --status-ok: #4ade80;
+  --team-red: #ef4444;
+  --team-blue: #38bdf8;
+  --bar-health: linear-gradient(90deg, #16a34a, #4ade80);
+  --bar-armor: linear-gradient(90deg, #eab308, #f97316);
+  --bar-stamina: linear-gradient(90deg, #16a34a, #4ade80);
+  --bar-accent: linear-gradient(90deg, #22c55e, #38bdf8);
+  --bar-danger: linear-gradient(90deg, #ef4444, #f97316);
+  --bar-warn: linear-gradient(90deg, #eab308, #f97316);
+  --bar-mask: none;
+  --radius-panel: 6px;
+  --radius-slot: 4px;
+  --radius-control: 4px;
+  --clip-panel: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  --clip-slot: none;
+  --clip-control: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  --font-display: "Chakra Petch", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Chakra Petch", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-numeric: "Chakra Petch", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --panel-blur: 6px;
+  --panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --hud-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --accent-glow: 0 0 18px rgba(34, 197, 94, 0.3);
+  --panel-pattern: linear-gradient(180deg, rgba(34, 197, 94, 0.08), transparent 38%);
+  --label-transform: uppercase;
+  --label-tracking: 0.08em;
+  --slot-selected-bg: rgba(34, 197, 94, 0.12);
+  --sheen-opacity: 0.25;
+  --icon-bg: rgba(34, 197, 94, 0.16);
+  --icon-color: #4ade80;
+  --select-option-bg: #0a0f1c;
+  --rpm-1: #22c55e;
+  --rpm-2: #38bdf8;
+  --rpm-3: #eab308;
+  --rpm-red: #ef4444;
+}
+
+[data-theme="esport"] {
+  --bg-panel: rgba(15, 17, 21, 0.92);
+  --bg-panel-solid: rgba(13, 15, 19, 0.97);
+  --bg-panel-lite: rgba(15, 17, 21, 0.86);
+  --bg-slot: rgba(28, 31, 38, 0.85);
+  --bg-slot-hover: rgba(45, 50, 62, 0.95);
+  --bg-inset: rgba(8, 9, 12, 0.55);
+  --bg-input: rgba(28, 31, 38, 0.9);
+  --bg-hover: rgba(234, 179, 8, 0.08);
+  --border-color: rgba(234, 179, 8, 0.3);
+  --border-strong: rgba(234, 179, 8, 0.5);
+  --border-inset: rgba(255, 255, 255, 0.07);
+  --border-active: #eab308;
+  --text-primary: #f8fafc;
+  --text-secondary: #a1a8b3;
+  --text-muted: #6b7280;
+  --text-on-accent: #15120a;
+  --accent-primary: #eab308;
+  --accent-secondary: #f97316;
+  --accent-soft: rgba(234, 179, 8, 0.15);
+  --status-health: #eab308;
+  --status-armor: #f8fafc;
+  --status-warn: #f97316;
+  --status-danger: #ef4444;
+  --status-ok: #a3e635;
+  --team-red: #ef4444;
+  --team-blue: #f8fafc;
+  --bar-health: linear-gradient(90deg, #f97316, #eab308);
+  --bar-armor: linear-gradient(90deg, #cbd5e1, #f8fafc);
+  --bar-stamina: linear-gradient(90deg, #a3e635, #eab308);
+  --bar-accent: linear-gradient(90deg, #eab308, #f97316);
+  --bar-danger: linear-gradient(90deg, #ef4444, #f97316);
+  --bar-warn: linear-gradient(90deg, #f97316, #eab308);
+  --bar-mask: none;
+  --radius-panel: 0px;
+  --radius-slot: 0px;
+  --radius-control: 0px;
+  --clip-panel: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  --clip-slot: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  --clip-control: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-numeric: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --panel-blur: 6px;
+  --panel-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --hud-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  --accent-glow: 0 0 14px rgba(234, 179, 8, 0.35);
+  --panel-pattern: none;
+  --label-transform: uppercase;
+  --label-tracking: 0.06em;
+  --slot-selected-bg: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(249, 115, 22, 0.08));
+  --sheen-opacity: 0;
+  --icon-bg: rgba(234, 179, 8, 0.16);
+  --icon-color: #facc15;
+  --select-option-bg: #111318;
+  --rpm-1: #a3e635;
+  --rpm-2: #eab308;
+  --rpm-3: #f97316;
+  --rpm-red: #ef4444;
+}
+
+
+
+/* ==========================================================================
+   UTILITY CONDIVISE (usano solo variabili: cambiano volto con data-theme)
+   ========================================================================== */
+.ui-panel {
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  background-color: var(--bg-panel);
+  background-image: var(--panel-pattern);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  clip-path: var(--clip-panel);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.ui-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 10% auto 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  opacity: var(--sheen-opacity);
+  pointer-events: none;
+}
+/* Pannelli grandi (Shell) e widget HUD: nessun backdrop-filter, costo GPU minimo. */
+.ui-panel--solid {
+  background-color: var(--bg-panel-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.ui-panel--lite {
+  background-color: var(--bg-panel-lite);
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ui-slot {
+  position: relative;
+  background-color: var(--bg-slot);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-slot);
+  clip-path: var(--clip-slot);
+  color: var(--text-primary);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+.ui-slot:hover {
+  background-color: var(--bg-slot-hover);
+  border-color: var(--border-strong);
+}
+.ui-slot.is-active,
+.ui-slot.active {
+  background-color: var(--bg-slot-hover);
+  background-image: var(--slot-selected-bg);
+  border-color: var(--border-active);
+  box-shadow: var(--accent-glow);
+}
+.ui-slot.is-over {
+  background-color: var(--accent-soft);
+  border-color: var(--border-active);
+  box-shadow: var(--accent-glow);
+}
+
+.ui-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-inset);
+  border-radius: var(--radius-control);
+  clip-path: var(--clip-control);
+}
+
+.ui-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+[data-theme="esport"] .ui-title,
+[data-theme="sport"] .ui-title {
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+[data-theme="cyber"] .ui-title {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ui-num {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-label {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  text-transform: var(--label-transform);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
+}
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  clip-path: var(--clip-control);
+  background-color: var(--bg-slot);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+.ui-btn:hover {
+  background-color: var(--bg-slot-hover);
+  border-color: var(--border-strong);
+}
+.ui-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+  filter: none;
+}
+.ui-btn--primary {
+  background-color: var(--accent-primary);
+  background-image: var(--bar-accent);
+  border-color: transparent;
+  color: var(--text-on-accent);
+  font-weight: 700;
+  box-shadow: var(--accent-glow);
+  text-transform: var(--label-transform);
+  letter-spacing: var(--label-tracking);
+}
+.ui-btn--primary:hover {
+  background-color: var(--accent-primary);
+  border-color: transparent;
+  filter: brightness(1.1);
+}
+.ui-btn--primary:disabled {
+  background-image: none;
+  background-color: var(--bg-slot);
+  color: var(--text-muted);
+  border-color: var(--border-color);
+}
+.ui-btn--ghost {
+  background-color: transparent;
+}
+.ui-btn--ghost:hover {
+  background-color: var(--bg-hover);
+}
+.ui-btn--danger {
+  border-color: rgba(244, 63, 94, 0.38);
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
+}
+.ui-btn--danger:hover {
+  border-color: rgba(244, 63, 94, 0.6);
+  background-color: rgba(244, 63, 94, 0.22);
+}
+.ui-btn--icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.ui-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--icon-bg);
+  color: var(--icon-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  clip-path: var(--clip-control);
+  box-shadow: var(--accent-glow);
+}
+
+.ui-input {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-inset);
+  border-radius: var(--radius-control);
+  clip-path: var(--clip-control);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+.ui-input::placeholder {
+  color: var(--text-muted);
+}
+.ui-input:focus {
+  outline: none;
+  border-color: var(--border-active);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+select.ui-input option {
+  background-color: var(--select-option-bg);
+  color: var(--text-primary);
+}
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--border-color);
+  border-radius: calc(var(--radius-control) * 0.75);
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-transform: var(--label-transform);
+  letter-spacing: var(--label-tracking);
+  white-space: nowrap;
+}
+
+/* Barre: il riempimento cambia solo transform: scaleX (compositor GPU). La maschera a segmenti
+   e' sul binario, cosi' i segmenti restano della stessa larghezza a ogni valore. */
+.ui-bar {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-inset);
+  border-radius: 999px;
+  -webkit-mask-image: var(--bar-mask);
+  mask-image: var(--bar-mask);
+}
+[data-theme="esport"] .ui-bar { border-radius: 1px; }
+.ui-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background-image: var(--bar-accent);
+  transform-origin: left center;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ui-bar-fill.hud-fast-dyn {
+  transition-duration: 60ms;
+  transition-timing-function: linear;
+}
+.ui-bar-fill--health { background-image: var(--bar-health); }
+.ui-bar-fill--armor { background-image: var(--bar-armor); }
+.ui-bar-fill--stamina { background-image: var(--bar-stamina); }
+.ui-bar-fill--accent { background-image: var(--bar-accent); }
+.ui-bar-fill--danger { background-image: var(--bar-danger); }
+.ui-bar-fill--warn { background-image: var(--bar-warn); }
+.ui-bar--shot .ui-bar-fill { transition-duration: 40ms; transition-timing-function: linear; }
+
+.ui-text-primary { color: var(--text-primary); }
+.ui-text-secondary { color: var(--text-secondary); }
+.ui-text-muted { color: var(--text-muted); }
+.ui-text-accent { color: var(--accent-primary); }
+.ui-text-health { color: var(--status-health); }
+.ui-text-warn { color: var(--status-warn); }
+.ui-text-danger { color: var(--status-danger); }
+.ui-bg-accent-soft { background-color: var(--accent-soft); }
+
+/* Etichette tecniche stile terminale: visibili solo in tactical e esport. */
+.ui-tech-only { display: none !important; }
+[data-theme="tactical"] .ui-tech-only,
+[data-theme="esport"] .ui-tech-only { display: inline-flex !important; }
+[data-theme="tactical"] .ui-plain-only,
+[data-theme="esport"] .ui-plain-only { display: none !important; }
+
+
+/* Cyber: pulsazione degli elementi attivi (solo box-shadow, pochi elementi). */
+@keyframes cyber-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(6, 182, 212, 0.35), inset 0 0 10px rgba(236, 72, 153, 0.12); }
+  50% { box-shadow: 0 0 22px rgba(236, 72, 153, 0.5), 0 0 10px rgba(6, 182, 212, 0.4), inset 0 0 16px rgba(6, 182, 212, 0.2); }
+}
+[data-theme="cyber"] .ui-slot.is-active,
+[data-theme="cyber"] .ui-pulse {
+  animation: cyber-pulse 2.4s ease-in-out infinite;
+}
+
+/* Dettagli per tema */
+[data-theme="cyber"] .ui-num,
+[data-theme="cyber"] .hud-speed {
+  font-family: var(--font-display);
+}
+[data-theme="cyber"] .ui-panel--lite .ui-num,
+[data-theme="cyber"] .ui-slot .ui-num {
+  font-family: var(--font-numeric);
+}
+[data-theme="cyber"] .ui-panel--lite .hud-speed,
+[data-theme="esport"] .hud-speed {
+  /* numeri grandi del tachimetro: Orbitron in cyber, Barlow Condensed in esport */
+  letter-spacing: 0.02em;
+}
+[data-theme="esport"] .hud-stat-value {
+  font-size: 2.35rem;
+  line-height: 0.9;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+[data-theme="cyber"] .hud-speed {
+  font-size: 40px;
+  color: var(--accent-primary);
+  text-shadow: 0 0 14px rgba(6, 182, 212, 0.55);
+}
+[data-theme="esport"] .hud-speed {
+  font-size: 46px;
+  font-weight: 800;
+}
+.ui-icon-tile--health { color: var(--status-health); }
+.ui-icon-tile--armor { color: var(--status-armor); }
+.ui-divider { background-color: var(--border-color); }
+.ui-sep-b { border-bottom: 1px solid var(--border-inset); }
+.ui-row { transition: background-color 120ms ease; }
+.ui-row:hover { background-color: var(--bg-hover); }
+.ui-row.is-selected { background-color: var(--accent-soft); }
+
+/* Anteprima nel browser (npm run dev, fuori da FiveM): sfondo coerente col tema. */
+[data-theme="nopixel"] body.nui-browser {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(16, 185, 129, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 50%),
+    linear-gradient(160deg, #0b101b, #05080f) !important;
+}
+[data-theme="cyber"] body.nui-browser {
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(6, 182, 212, 0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 80%, rgba(236, 72, 153, 0.22) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, rgba(6, 182, 212, 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, #0a0a18, #04040a) !important;
+}
+[data-theme="esport"] body.nui-browser {
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(234, 179, 8, 0.16) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 80%, rgba(249, 115, 22, 0.14) 0%, transparent 50%),
+    linear-gradient(160deg, #1c1f26, #0c0e12) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="cyber"] .ui-slot.is-active,
+  [data-theme="cyber"] .ui-pulse { animation: none; }
+  .ui-panel, .ui-slot, .ui-btn, .ui-bar-fill { transition: none; }
+}
+
+/* ==========================================================================
+   FONT PER MODALITA' ([data-mode] su <html>, impostato da applyModeConfig/applyMode)
+   Ogni modalita' ha una famiglia tipografica diversa, coerente con il suo tema:
+   il cambio modalita' cambia subito testi, titoli, numeri, menu NUI, notifiche,
+   prompt e skin del menu GTA senza ricaricare la pagina.
+   ========================================================================== */
+[data-mode="lobby"] {
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+[data-mode="roleplay"] {
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+[data-mode="semirp"] {
+  --font-display: "Saira Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Saira Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Saira Variable", ui-sans-serif, system-ui, sans-serif;
+}
+[data-mode="gangwar"] {
+  --font-display: "Exo 2 Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Exo 2 Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Exo 2 Variable", ui-sans-serif, system-ui, sans-serif;
+}
+[data-mode="drift"] {
+  --font-display: "Orbitron Variable", "Rajdhani", sans-serif;
+  --font-body: "Orbitron Variable", "Rajdhani", sans-serif;
+  --font-numeric: "Orbitron Variable", "Rajdhani", sans-serif;
+}
+[data-mode="arena"] {
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-numeric: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+[data-mode="gungame"] {
+  --font-display: "Russo One", "Arial Narrow", sans-serif;
+  --font-body: "Russo One", "Arial Narrow", sans-serif;
+  --font-numeric: "Russo One", "Arial Narrow", sans-serif;
+}
+[data-mode="duel"] {
+  --font-display: "Rajdhani", sans-serif;
+  --font-body: "Rajdhani", sans-serif;
+  --font-numeric: "Rajdhani", sans-serif;
+}
+[data-mode="battleroyale"] {
+  --font-display: "Teko Variable", "Arial Narrow", sans-serif;
+  --font-body: "Teko Variable", "Arial Narrow", sans-serif;
+  --font-numeric: "Teko Variable", "Arial Narrow", sans-serif;
+}
+[data-mode="aimlab"] {
+  --font-display: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-body: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-numeric: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+[data-mode="extraction"] {
+  --font-display: "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, monospace;
+  --font-numeric: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-mode="survival"] {
+  --font-display: "Quantico", "Arial Narrow", sans-serif;
+  --font-body: "Quantico", "Arial Narrow", sans-serif;
+  --font-numeric: "Quantico", "Arial Narrow", sans-serif;
+}
+[data-mode="sport"] {
+  --font-display: "Chakra Petch", "Barlow Condensed", sans-serif;
+  --font-body: "Chakra Petch", "Barlow Condensed", sans-serif;
+  --font-numeric: "Chakra Petch", "Barlow Condensed", sans-serif;
+}
+[data-mode="ipower"] {
+  --font-display: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
+}

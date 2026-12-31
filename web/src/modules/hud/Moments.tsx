@@ -3,6 +3,8 @@ import { fmt, levelOf } from '../../lib/level';
 import type { Announce, AnnounceKind, Welcome } from '../../lib/types';
 import { momentDone, useUi } from '../../store/ui';
 import { tr } from '../../lib/i18n';
+import { Spot } from './Spot';
+import { ModeIcon } from '../modes/ModeIcon';
 import { EASE, Sequence, bounceFrames, random } from '../../lib/motion';
 
 /** Momenti animati: ingresso nelle modalità, vittoria, sconfitta, record, livello e scheda di benvenuto. */
@@ -12,14 +14,14 @@ export default function Moments() {
   const mode = useUi((s) => s.stats.mode);
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden font-sans text-white">
-      {welcome && mode === 'lobby' && <WelcomeCard key={welcome.name + welcome.xp} w={welcome} />}
-      {moment && <Big key={moment.key} m={moment} />}
+      <Spot id="benvenuto" className="absolute left-0 top-[14%]" w={340} h={330}>{welcome && mode === 'lobby' && <WelcomeCard key={welcome.name + welcome.xp} w={welcome} />}</Spot>
+      <Spot id="titoli" className="absolute inset-x-0 top-[24%] h-44">{moment ? <Big key={moment.key} m={moment} /> : null}</Spot>
     </div>
   );
 }
 
 const LOOK: Record<Exclude<AnnounceKind, 'info'>, { band: string; back: string; ink: string }> = {
-  enter: { band: '#34d399', back: '#04110d', ink: '#ffffff' },
+  enter: { band: 'var(--accent-primary)', back: 'var(--bg-panel-solid)', ink: '#ffffff' },
   win: { band: '#fbbf24', back: '#3b1d02', ink: '#fff3d1' },
   lose: { band: '#64748b', back: '#0f172a', ink: '#cbd5e1' },
   record: { band: '#22d3ee', back: '#042430', ink: '#ffffff' },
@@ -31,6 +33,7 @@ function Big({ m }: { m: Announce }) {
   const root = useRef<HTMLDivElement>(null);
   const kind = m.kind as Exclude<AnnounceKind, 'info'>;
   const look = LOOK[kind];
+  const mode = useUi.getState().stats.mode; // l'icona della modalità in cui si entra
   const party = kind === 'win' || kind === 'level' || kind === 'record';
 
   useLayoutEffect(() => {
@@ -63,10 +66,11 @@ function Big({ m }: { m: Announce }) {
   }, [m, kind, party]);
 
   return (
-    <div ref={root} className="absolute inset-x-0 top-[24%] h-44">
+    <div ref={root} className="relative h-full">
       <div className="band absolute -inset-x-24 top-0 h-full -skew-x-12" style={{ background: look.band }} />
       <div className="back absolute -inset-x-24 top-2.5 flex h-[calc(100%-20px)] flex-col items-center justify-center" style={{ background: look.back, color: look.ink }}>
-        <div className="flex overflow-hidden whitespace-pre pb-1 text-7xl font-extrabold leading-none tracking-tight" aria-label={m.title}>
+        {kind === 'enter' && <ModeIcon mode={mode} size={190} live className="sub !absolute left-[calc(50%-46vw)] top-1/2 -mt-[95px]" />}
+        <div className="flex overflow-hidden whitespace-pre ui-title pb-1 text-7xl font-extrabold leading-none tracking-tight" aria-label={m.title}>
           {[...m.title].map((c, i) => <span key={i} className="ch inline-block" aria-hidden="true">{c}</span>)}
         </div>
         <div className="sub mt-3 text-xl font-medium">{m.sub}</div>
@@ -97,14 +101,14 @@ function WelcomeCard({ w }: { w: Welcome }) {
   }, [w, into, need]);
 
   return (
-    <div ref={root} className="absolute left-0 top-[14%]">
-      <div className="card w-[340px] rounded-r-2xl bg-[#04110d] py-6 pl-7 pr-6 shadow-2xl" style={{ borderRight: '6px solid #34d399' }}>
+    <div ref={root}>
+      <div className="card w-[340px] rounded-r-2xl border border-l-0 border-line bg-[#090e1c] py-6 pl-7 pr-6 shadow-2xl" style={{ borderRight: '4px solid var(--accent-primary)' }}>
         <div className="row text-2xl font-bold tracking-tight">{w.name}</div>
-        <div className="row mt-0.5 text-sm text-emerald-200">{tr('{0}º su {1} nella classifica', w.rank, fmt(w.of))}</div>
-        <div className="row mt-4 flex items-end justify-between"><span className="text-4xl font-extrabold">{tr('Livello {0}', level)}</span><span className="text-xs tabular-nums text-emerald-200">{fmt(into)} / {fmt(need)}</span></div>
-        <div className="row mt-2 h-2 overflow-hidden rounded-full bg-white/15"><div className="xp h-full origin-left rounded-full bg-emerald-400" /></div>
+        <div className="row mt-0.5 text-sm ui-text-secondary">{tr('{0}º su {1} nella classifica', w.rank, fmt(w.of))}</div>
+        <div className="row mt-4 flex items-end justify-between"><span className="text-4xl font-extrabold">{tr('Livello {0}', level)}</span><span className="text-xs tabular-nums ui-text-secondary">{fmt(into)} / {fmt(need)}</span></div>
+        <div className="row mt-2 h-2 overflow-hidden rounded-full bg-white/15"><div className="xp h-full origin-left rounded-full bg-accent-400" /></div>
         <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3">
-          {rows.map(([k, v]) => <div key={k} className="row"><dt className="text-xs text-emerald-200">{k}</dt><dd className="num text-2xl font-bold tabular-nums" data-v={v}>0</dd></div>)}
+          {rows.map(([k, v]) => <div key={k} className="row"><dt className="text-xs ui-text-secondary">{k}</dt><dd className="num text-2xl font-bold tabular-nums" data-v={v}>0</dd></div>)}
         </dl>
       </div>
     </div>

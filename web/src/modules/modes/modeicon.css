@@ -1,0 +1,72 @@
+/* Icone delle modalità: normale, 3D (striscia di 16 fotogrammi), olografica, luminosa. */
+.mode-icon { position: relative; display: inline-block; flex-shrink: 0; pointer-events: none; }
+.mode-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mode-icon .b { fill: var(--mi); }
+.mode-icon .l { fill: #fff; }
+.mode-icon .d { fill: #151b28; }
+.mode-icon.is-piatta { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+
+/* 3D: la striscia scorre di un fotogramma alla volta, avanti e indietro. Ferma, mostra quello di tre quarti. */
+.mode-icon-cut { position: absolute; inset: -6%; overflow: hidden; }
+.mode-icon-cut img { width: 1600%; max-width: none; height: 100%; transform: translateX(-31.25%); }
+.mode-icon.is-3d { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)); }
+.mode-icon.is-3d.is-live img, .mode-icon-host:hover .mode-icon.is-3d img, .mode-icon-host:focus-visible .mode-icon.is-3d img { animation: mode-icon-turn 1.5s steps(15) infinite alternate; }
+@keyframes mode-icon-turn { from { transform: translateX(0); } to { transform: translateX(-93.75%); } }
+
+/* Olografica: tutta di un colore, trasparente, con righe che scorrono e il fascio del proiettore sotto. */
+.mode-icon.is-olo svg { opacity: 0.88; filter: drop-shadow(0 0 5px var(--mi)); }
+.mode-icon.is-olo .b { fill: color-mix(in srgb, var(--mi) 50%, transparent); stroke: var(--mi); stroke-width: 1; }
+.mode-icon.is-olo .l { fill: color-mix(in srgb, var(--mi) 35%, #fff); }
+.mode-icon.is-olo .d { fill: rgba(4, 12, 24, 0.55); stroke: var(--mi); stroke-width: 0.6; }
+.mode-icon-lines { position: absolute; inset: 0; overflow: hidden; }
+.mode-icon-lines::before { content: ''; position: absolute; inset: -12px 0 0; background: repeating-linear-gradient(0deg, rgba(3, 10, 20, 0.42) 0 1px, transparent 1px 4px); -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent); mask-image: radial-gradient(closest-side, #000 60%, transparent); }
+.mode-icon-beam { position: absolute; left: 12%; right: 12%; bottom: -16%; height: 62%; opacity: 0.34; background: linear-gradient(0deg, var(--mi), transparent); clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0); }
+.mode-icon.is-olo.is-live svg, .mode-icon-host:hover .mode-icon.is-olo svg { animation: mode-icon-olo 4s linear infinite; }
+.mode-icon.is-olo.is-live .mode-icon-lines::before, .mode-icon-host:hover .mode-icon-lines::before { animation: mode-icon-lines 0.9s linear infinite; }
+@keyframes mode-icon-lines { to { transform: translateY(12px); } }
+@keyframes mode-icon-olo {
+  0%, 61%, 100% { opacity: 0.88; transform: none; }
+  62% { opacity: 0.45; transform: translateX(3px) skewX(-6deg); }
+  63.5% { opacity: 0.95; transform: translateX(-2px); }
+  65% { opacity: 0.88; transform: none; }
+}
+
+/* Luminosa: tubo al neon, solo contorni accesi. */
+.mode-icon.is-luce svg { filter: drop-shadow(0 0 1.5px var(--mi)) drop-shadow(0 0 7px var(--mi)); }
+.mode-icon.is-luce path { fill: color-mix(in srgb, var(--mi) 12%, transparent); stroke-width: 1.7; stroke-linejoin: round; }
+.mode-icon.is-luce .b { stroke: color-mix(in srgb, var(--mi) 72%, #fff); }
+.mode-icon.is-luce .l { stroke: #fff; }
+.mode-icon.is-luce .d { stroke: color-mix(in srgb, var(--mi) 55%, transparent); stroke-width: 1; }
+.mode-icon.is-luce.is-live svg, .mode-icon-host:hover .mode-icon.is-luce svg { animation: mode-icon-neon 3.2s ease-in-out infinite; }
+@keyframes mode-icon-neon { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } 53% { opacity: 1; } 55% { opacity: 0.6; } 58% { opacity: 1; } }
+
+/* Serie Fluent: una figura sola, che nel 3D oscilla in prospettiva. */
+.mode-icon-art { position: absolute; inset: 0; isolation: isolate; }
+.mode-icon.is-photo img { width: 100%; max-width: none; height: 100%; transform: none; animation: none !important; }
+.mode-icon.is-photo.is-3d { perspective: 260px; }
+.mode-icon.is-photo.is-3d .mode-icon-art { transform: rotateY(-16deg); }
+.mode-icon.is-photo.is-3d.is-live .mode-icon-art, .mode-icon-host:hover .mode-icon.is-photo.is-3d .mode-icon-art, .mode-icon-host:focus-visible .mode-icon.is-photo.is-3d .mode-icon-art { animation: mode-icon-sway 1.5s ease-in-out infinite alternate; }
+@keyframes mode-icon-sway { from { transform: rotateY(-34deg) translateY(2%); } to { transform: rotateY(34deg) translateY(-2%); } }
+.mode-icon.is-photo.is-luce .mode-icon-art { filter: brightness(1.12) saturate(1.15) drop-shadow(0 0 2px var(--mi)) drop-shadow(0 0 9px var(--mi)); }
+.mode-icon.is-photo.is-luce.is-live .mode-icon-art, .mode-icon-host:hover .mode-icon.is-photo.is-luce .mode-icon-art { animation: mode-icon-neon 3.2s ease-in-out infinite; }
+.mode-icon.is-photo.is-olo .mode-icon-art { opacity: 0.86; filter: drop-shadow(0 0 5px var(--mi)); }
+.mode-icon.is-photo.is-olo img { filter: grayscale(1) brightness(1.35) contrast(1.15); }
+.mode-icon.is-photo .mode-icon-lines { -webkit-mask: var(--mask) center / 100% 100%; mask: var(--mask) center / 100% 100%; }
+.mode-icon-tint { position: absolute; inset: 0; background: var(--mi); mix-blend-mode: multiply; -webkit-mask: var(--mask) center / 100% 100%; mask: var(--mask) center / 100% 100%; }
+.mode-icon.is-photo.is-olo.is-live .mode-icon-art, .mode-icon-host:hover .mode-icon.is-photo.is-olo .mode-icon-art { animation: mode-icon-olo 4s linear infinite; }
+
+/* Sull'HUD l'icona si muove solo appena entri, poi resta ferma. */
+.mode-icon-hud.is-3d img { animation: mode-icon-turn 1.5s steps(15) 4 alternate; }
+.mode-icon-hud.is-photo.is-3d .mode-icon-art { animation: mode-icon-sway 1.5s ease-in-out 4 alternate; }
+.mode-icon-hud.is-olo svg, .mode-icon-hud.is-luce svg { animation-iteration-count: 3; }
+
+/* Scelta dello stile. */
+.icon-sets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.icon-sets button { padding: 5px; border: 1px solid var(--border-strong); border-radius: 8px; }
+.icon-sets button[aria-pressed='true'] { font-weight: 700; border-color: var(--accent-primary); background: rgba(255, 255, 255, 0.12); }
+.icon-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.icon-looks button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px 2px 5px; font-size: 11px; border: 1px solid var(--border-strong); border-radius: 8px; }
+.icon-looks button:hover { background: rgba(255, 255, 255, 0.08); }
+.icon-looks button[aria-pressed='true'] { font-weight: 700; border-color: var(--accent-primary); background: rgba(255, 255, 255, 0.12); }
+
+@media (prefers-reduced-motion: reduce) { .mode-icon img, .mode-icon svg, .mode-icon-art, .mode-icon-lines::before { animation: none !important; } }

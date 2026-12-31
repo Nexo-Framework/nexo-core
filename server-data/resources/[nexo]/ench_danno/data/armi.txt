@@ -1,0 +1,19 @@
+# Danno di partenza delle armi del PvP: arma|nome|tipo|danno|colpo in testa mortale (si o no)[|gta]
+# Si cambia in gioco da F10 > Danno armi: quei valori restano salvati e vincono su questi, che sono gli "originali".
+# danno = punti vita tolti da un colpo al corpo, da vicino (100 = tutta la vita, il giubbotto dell'Arena ne aggiunge 50).
+# gta = arma del gioco base: il valore vero lo legge il gioco quando entra il proprietario del server.
+# Un'arma nuova dell'Arena va aggiunta qui, altrimenti non compare in F10 e nella guida.
+WEAPON_PISTOL50|Desert Eagle|pistol|51|si|gta
+WEAPON_GLOCK20|Glock 20|pistol|26|si
+WEAPON_REVOLVER_MK2_STARKILLER|Starkiller|pistol|200|si
+WEAPON_SNIPERRIFLE|CheyTac M200|sniper|101|si|gta
+WEAPON_AK47|AK-47|rifle|30|no
+WEAPON_BULLPUPMK2_RETROPIXEL|Bullpup Retro|rifle|33|no
+WEAPON_SPECIALCARBINE_MK2_OMEXFREE01|Carabina Cashback|rifle|32.5|no
+WEAPON_COMBATMG|Mitragliatrice|mg|45|no|gta
+WEAPON_COMBATMG_MK2_GRAVEYARD|Graveyard|mg|47|no
+WEAPON_ASSAULTSMG_OMEX_FREE01|SMG Cashback|smg|30|no
+WEAPON_COMBATPDW_MIAMICASH|Miami Cash|smg|28|no
+WEAPON_MACHINEPISTOL_SPECTRAL|Spectral|smg|27|no
+WEAPON_MICROSMG_DARKMATTER|Dark Matter|smg|21|no
+WEAPON_MICROSMG_DEATHPUNK|Deathpunk|smg|21|no

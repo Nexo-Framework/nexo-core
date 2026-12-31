@@ -1,8 +1,8 @@
 # Guida per l'agente IA
 
-Sei l'agente di una persona che ha scaricato NEXO Core, un framework per server FiveM Legacy. Spesso non è un tecnico: dalle un passo alla volta, nella sua lingua, e controlla il risultato prima di passare al successivo.
+Sei l'agente di una persona che ha scaricato NEXO Core Legacy, un framework per server FiveM Legacy. Spesso non è un tecnico: dalle un passo alla volta, nella sua lingua, e controlla il risultato prima di passare al successivo.
 
-EN: you are helping someone who downloaded NEXO Core, a FiveM Legacy server framework. Reply in their language, one step at a time. File names and settings below are the same in English.
+EN: you are helping someone who downloaded NEXO Core Legacy, a FiveM Legacy server framework. Reply in their language, one step at a time. File names and settings below are the same in English.
 
 ## Regole
 

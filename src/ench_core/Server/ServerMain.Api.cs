@@ -244,6 +244,7 @@ namespace Nexo
         private void BagChanged(Session s)
         {
             s.Dirty = true;
+            if (RulesOf(s).PocketGrams > 0) BagLayout.Relieve(s.Bag, RulesOf(s).PocketGrams);
             if (s.Held.Count > 0) Disarm(s);
             var now = s.Bag.Where(b => b != null).GroupBy(b => b.Def.Name).ToDictionary(g => g.Key, g => g.Sum(b => b.Count));
             var before = s.Counts;

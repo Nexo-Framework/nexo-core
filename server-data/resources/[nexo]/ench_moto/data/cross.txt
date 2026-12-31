@@ -1,0 +1,58 @@
+# Moto Cross, pista di Redwood Lights: 1.8 km a giro. Punti presi dalle strade del gioco, non ancora provati in gara.
+# EN: Moto Cross, Redwood Lights track. Points taken from the game road network.
+# moto = modello, giri = giri della gara, raggio = metri entro cui un checkpoint vale, spawn = griglia (x,y,z,direzione),
+# checkpoint = nell'ordine in cui si prendono, l'ultimo e' il traguardo. In gioco: F8, scrivi  pos  e copia la riga.
+# EN: moto = model, giri = laps, raggio = checkpoint radius in metres, spawn = grid, checkpoint = in order, the last one is the finish line.
+nome|Redwood Lights
+moto|sanchez
+giri|3
+raggio|9
+
+spawn|1046.0,2408.6,52.3,87
+spawn|1049.0,2411.6,51.7,87
+spawn|1051.5,2408.2,51.0,84
+spawn|1054.7,2411.1,50.0,84
+spawn|1057.2,2407.6,49.8,84
+spawn|1060.3,2410.5,49.1,84
+spawn|1063.0,2407.1,49.1,88
+spawn|1066.0,2410.2,49.1,88
+spawn|1068.7,2406.9,48.8,88
+spawn|1071.5,2410.3,49.7,95
+
+checkpoint|992.0,2404.1,50.7,0
+checkpoint|948.4,2385.2,47.7,0
+checkpoint|947.7,2356.7,47.5,0
+checkpoint|980.7,2329.9,47.5,0
+checkpoint|945.5,2299.9,44.0,0
+checkpoint|974.1,2272.6,47.0,0
+checkpoint|1014.5,2255.2,44.1,0
+checkpoint|1061.4,2257.0,44.8,0
+checkpoint|1106.8,2249.9,48.1,0
+checkpoint|1111.9,2218.1,49.2,0
+checkpoint|1071.1,2217.3,46.4,0
+checkpoint|1025.4,2214.0,48.1,0
+checkpoint|982.1,2226.3,46.6,0
+checkpoint|940.3,2247.0,44.4,0
+checkpoint|902.8,2275.4,45.6,0
+checkpoint|872.8,2311.8,46.9,0
+checkpoint|886.5,2353.5,50.7,0
+checkpoint|892.9,2399.7,48.9,0
+checkpoint|887.8,2447.1,49.5,0
+checkpoint|914.8,2482.8,50.8,0
+checkpoint|959.7,2473.9,48.8,0
+checkpoint|998.9,2451.3,47.0,0
+checkpoint|1043.4,2435.8,44.1,0
+checkpoint|1086.5,2450.3,48.6,0
+checkpoint|1122.3,2480.3,50.7,0
+checkpoint|1161.6,2462.6,53.1,0
+checkpoint|1164.8,2415.1,56.9,0
+checkpoint|1165.5,2367.1,56.6,0
+checkpoint|1166.3,2319.3,55.9,0
+checkpoint|1164.5,2272.3,49.7,0
+checkpoint|1139.0,2284.8,49.2,0
+checkpoint|1139.5,2331.4,52.1,0
+checkpoint|1139.8,2379.0,50.2,0
+checkpoint|1139.5,2426.9,50.0,0
+checkpoint|1115.7,2450.4,50.2,0
+checkpoint|1083.3,2415.4,49.8,0
+checkpoint|1038.5,2409.8,52.7,0

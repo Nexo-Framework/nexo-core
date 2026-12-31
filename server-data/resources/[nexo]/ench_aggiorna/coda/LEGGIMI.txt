@@ -1,0 +1,4 @@
+Qui il server e aggiorna.ps1 si scambiano le richieste (stato.txt, richiesta.txt, esito.txt). Non serve toccare niente.
+Per ricaricare un modulo dopo averne copiato i file: riavvia.txt con l'ora in secondi Unix nella prima riga e poi i nomi, uno per riga.
+EN: the server and aggiorna.ps1 exchange requests here. To reload a module after copying its files: riavvia.txt with the Unix time on
+the first line, then resource names, one per line.

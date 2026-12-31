@@ -1,0 +1,6 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="12" y="33" width="40" height="20" rx="4" fill="#1a2238" stroke="#ff5a5f" stroke-width="2.4"/>
+<path d="M12 41H52" stroke="#ff5a5f" stroke-width="2"/>
+<path d="M20 33V28H30V33ZM34 33V28H44V33Z" fill="#e5484d" stroke="#ff8a8d" stroke-width="1.6"/>
+<text x="32" y="48" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="6.5" font-weight="700" fill="#f5f7fa">SHELLS</text>
+</svg>

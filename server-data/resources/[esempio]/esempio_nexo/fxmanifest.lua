@@ -7,7 +7,7 @@ lua54 'yes'
 name 'esempio_nexo'
 author 'NEXO'
 description 'Risorsa di esempio: export di ench_core, avvisi nexo:*, app del telefono con RPC esterna'
-version '0.1.0-beta.1'
+version '0.2.0-beta.1'
 
 server_scripts { 'server/main.lua' }
 

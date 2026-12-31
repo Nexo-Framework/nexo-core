@@ -77,6 +77,23 @@ namespace Nexo
         }
 
         // ------------------------------------------------------------------ regole della modalità
+        /// <summary>Annulla sul server i colpi tra compagni di squadra. same(tiratore, colpito) = true se sono compagni.</summary>
+        protected void ShieldTeams(Func<int, int, bool> same) => OnServer.Game(EventHandlers, "weaponDamageEvent", a =>
+        {
+            int from = (int)Conv.Long(a.Raw(0));
+            if (!Members.ContainsKey(from) || !(a.Raw(1) is IDictionary<string, object> hit)) return;
+            if (!hit.TryGetValue("hitGlobalId", out var net) || Conv.Long(net) == 0)
+                net = hit.TryGetValue("hitGlobalIds", out var all) && all is System.Collections.IEnumerable list ? list.Cast<object>().FirstOrDefault() : null;
+            int target = net == null ? 0 : (int)Conv.Long(net);
+            if (target == 0) return;
+            foreach (int id in Members.Keys)
+            {
+                if (id == from || !same(from, id)) continue;
+                int ped = GetPlayerPed(id.ToString());
+                if (ped != 0 && NetworkGetNetworkIdFromEntity(ped) == target) { CancelEvent(); return; }
+            }
+        });
+
         internal abstract void OnEnter(Member m);
         internal abstract void OnSpawned(Member m);
         internal abstract void OnKilled(Member victim, Member killer, int weapon);
@@ -114,9 +131,10 @@ namespace Nexo
         internal void AnnounceAll(string title, string sub, int ms, Func<Member, string> kind = null) { foreach (var m in Members.Values) Ui.Announce(P(m), title, sub, ms, kind == null ? "info" : kind(m)); }
 
         /// <param name="seconds">secondi rimasti, -1 = nessun timer</param>
-        internal static string MatchJson(string title, string sub, int seconds, IEnumerable<Member> rows, Func<Member, string> value)
+        /// <param name="panel">JSON del riquadro proprio della modalità (MatchPanel in web/src/lib/types.ts), diverso per ogni giocatore</param>
+        internal static string MatchJson(string title, string sub, int seconds, IEnumerable<Member> rows, Func<Member, string> value, string panel = null)
             => Json.Obj("action", "match", "match", new Json.Raw(Json.Obj(
-                "title", title, "sub", sub, "seconds", seconds,
+                "title", title, "sub", sub, "seconds", seconds, "panel", panel == null ? null : new Json.Raw(panel),
                 "rows", Json.Arr(rows.Select(r => Json.Obj("id", r.Id, "name", r.Name, "value", value(r)))))));
 
         internal void PushAll(string json) { foreach (var m in Members.Values) Ui.Push(P(m), json); }
@@ -200,5 +218,24 @@ namespace Nexo
             }
             On.Try("secondo", OnSecond);
         }
+    }
+
+    /// <summary>Round da vincere, scelti nel menu di PvP Mappe e PvP Squadre: per la partita vale la scelta di chi e' entrato in coda per primo.</summary>
+    internal static class RoundRule
+    {
+        public const int Default = 3;
+        private static readonly int[] Options = { 1, 3, 5, 7, 10 };
+
+        /// <summary>Campo i dell'azione del menu. Se manca resta la scelta di prima; false = numero non ammesso.</summary>
+        public static bool Read(string[] p, int i, ref int rounds)
+        {
+            if (p.Length <= i) return true;
+            if (!int.TryParse(p[i], out int n) || !Options.Contains(n)) return false;
+            rounds = n;
+            return true;
+        }
+
+        /// <summary>Premi in proporzione ai round: quelli di sempre valgono per 3.</summary>
+        public static int Prize(int amount, int rounds) => amount * rounds / Default;
     }
 }

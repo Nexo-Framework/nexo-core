@@ -1,0 +1,58 @@
+# Moto Sprint, pista RB Ring: 4,5 km sul circuito della mappa rbring, dai 45 m del rettilineo ai 108 m del punto piu' alto. 2 giri.
+# Punti presi dal centro della pista (collisioni rbrcol_* della mappa) e quote misurate sull'asfalto.
+# EN: Moto Sprint, RB Ring track: 4.5 km on the rbring map circuit, from 45 m on the straight up to 108 m at the highest point. 2 laps.
+# Centro pista e quote dall'asfalto delle collisioni della mappa.
+# moto = modello, nome = nome della pista, desc = descrizione breve, giri = giri della gara,
+# raggio = metri entro cui un checkpoint vale, spawn = griglia (x,y,z,direzione),
+# checkpoint = nell'ordine in cui si prendono, l'ultimo e' il traguardo. In gioco: F8, scrivi  pos  e copia la riga.
+# EN: moto = model, nome = track name, desc = short description, giri = laps, raggio = checkpoint radius in metres,
+# spawn = grid, checkpoint = in order, the last one is the finish line.
+# versione = cambiala quando rifai il percorso: i record vecchi non valgono piu'. EN: change it when the route changes, old records are dropped.
+nome|RB Ring
+desc|Il circuito RB Ring: salite, staccate e il lungo rettilineo, 4,5 km.
+versione|1
+moto|bati2
+giri|2
+raggio|18
+
+spawn|-6685.9,6650.2,44.9,61
+spawn|-6685.0,6655.2,44.8,61
+spawn|-6681.0,6647.5,44.9,61
+spawn|-6680.2,6652.5,44.8,61
+spawn|-6676.2,6644.7,44.9,61
+spawn|-6675.3,6649.7,44.8,61
+spawn|-6671.3,6642.0,44.9,61
+spawn|-6670.4,6647.0,44.8,61
+spawn|-6666.4,6639.2,44.9,61
+spawn|-6665.5,6644.2,44.8,61
+
+checkpoint|-6818.3,6725.8,47.9,62
+checkpoint|-6941.3,6793.3,57.7,62
+checkpoint|-6943.5,6922.0,63.6,355
+checkpoint|-6922.2,7064.1,63.0,351
+checkpoint|-6879.8,7232.1,66.3,342
+checkpoint|-6843.2,7333.0,69.0,339
+checkpoint|-6809.8,7470.1,77.2,355
+checkpoint|-6809.2,7619.3,93.0,2
+checkpoint|-6769.5,7709.5,107.9,235
+checkpoint|-6658.8,7612.8,105.8,224
+checkpoint|-6569.0,7499.0,99.1,215
+checkpoint|-6486.3,7382.3,95.6,215
+checkpoint|-6395.8,7268.8,90.6,223
+checkpoint|-6292.5,7160.5,83.2,224
+checkpoint|-6363.6,7090.8,75.0,90
+checkpoint|-6494.0,7140.5,74.0,49
+checkpoint|-6583.9,7253.9,76.2,37
+checkpoint|-6698.3,7320.8,75.1,104
+checkpoint|-6768.8,7207.7,64.5,166
+checkpoint|-6782.8,7070.5,57.1,208
+checkpoint|-6655.0,7034.7,59.0,270
+checkpoint|-6525.8,6982.3,60.3,227
+checkpoint|-6416.5,6881.5,66.0,227
+checkpoint|-6307.4,6780.9,68.3,227
+checkpoint|-6200.1,6679.1,65.4,212
+checkpoint|-6227.7,6548.9,58.0,152
+checkpoint|-6320.5,6469.2,48.9,78
+checkpoint|-6449.2,6523.2,46.5,62
+checkpoint|-6572.2,6590.7,44.8,60
+checkpoint|-6695.2,6658.2,44.9,60

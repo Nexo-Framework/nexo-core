@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vinewood media</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #05080c; }
+      .track { display: flex; height: 100%; width: max-content; animation: vinewood-scroll var(--dur, 30s) linear infinite; will-change: transform; }
+      .slide { width: 100vw; height: 100vh; flex: none; object-fit: cover; object-position: center; display: block; }
+      @keyframes vinewood-scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+      #video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #empty {
+        width: 100%; height: 100%;
+        background:
+          radial-gradient(120% 120% at 20% 10%, #22d3ee33 0%, transparent 55%),
+          radial-gradient(120% 120% at 80% 90%, #34d39933 0%, transparent 55%),
+          linear-gradient(135deg, #0b1118, #132330 55%, #0b1118);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script>
+      let currentKey = '';
+      let currentCfg = null;
+
+      function parseData(value) {
+        if (value && typeof value === 'object') return value;
+        if (typeof value !== 'string' || value === '') return null;
+        try { return JSON.parse(value); } catch { return null; }
+      }
+
+      function applyConfig(raw) {
+        const cfg = {
+          mode: raw && typeof raw.mode === 'string' ? raw.mode : 'color',
+          images: raw && Array.isArray(raw.images) ? raw.images.filter((x) => typeof x === 'string' && x.length > 0) : [],
+          video: raw && typeof raw.video === 'string' ? raw.video : '',
+          speed: Number(raw && raw.speed) || 60,
+        };
+        const key = JSON.stringify(cfg);
+        if (key === currentKey) return;
+        currentKey = key;
+        currentCfg = cfg;
+
+        const stage = document.getElementById('stage');
+        stage.innerHTML = '';
+
+        if (cfg.mode === 'images' && cfg.images.length > 0) {
+          const track = document.createElement('div');
+          track.className = 'track';
+          for (let loop = 0; loop < 2; loop++) {
+            for (const src of cfg.images) {
+              const img = document.createElement('img');
+              img.className = 'slide';
+              img.src = src;
+              img.alt = '';
+              img.draggable = false;
+              track.appendChild(img);
+            }
+          }
+          const speed = Math.max(10, Math.min(200, cfg.speed));
+          const width = Math.max(320, window.innerWidth || 768);
+          const dur = Math.max(2, (width * cfg.images.length) / speed);
+          track.style.setProperty('--dur', dur.toFixed(2) + 's');
+          stage.appendChild(track);
+        } else if (cfg.mode === 'video' && cfg.video) {
+          const video = document.createElement('video');
+          video.id = 'video';
+          video.src = cfg.video;
+          video.autoplay = true;
+          video.loop = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.setAttribute('playsinline', '');
+          stage.appendChild(video);
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else {
+          const empty = document.createElement('div');
+          empty.id = 'empty';
+          stage.appendChild(empty);
+        }
+      }
+
+      const initial = parseData(new URLSearchParams(location.search).get('data'));
+      if (initial) applyConfig(initial);
+
+      window.addEventListener('message', (event) => {
+        const data = parseData(event.data);
+        if (data) applyConfig(data);
+      });
+
+      window.addEventListener('resize', () => {
+        if (!currentCfg) return;
+        const cfg = currentCfg;
+        currentKey = '';
+        applyConfig(cfg);
+      });
+    </script>
+  </body>
+</html>

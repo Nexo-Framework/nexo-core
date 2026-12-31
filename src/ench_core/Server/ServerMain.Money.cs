@@ -80,8 +80,13 @@ namespace Nexo
         private static void Save(Session s, bool now)
         {
             string key = KeyOf(s.Key, s.Slot);
-            if (now) SetResourceKvp(key, Pack(s));
-            else SetResourceKvpNoSync(key, Pack(s));
+            // Quello che ha in mano si salva dentro la borsa: se il server cade non si perde.
+            var bag = s.Bag;
+            if (s.Hand != null) { s.Bag = BagLayout.Copy(bag); BagLayout.PutBack(s.Bag, s.Hand); }
+            string text = Pack(s);
+            s.Bag = bag;
+            if (now) SetResourceKvp(key, text);
+            else SetResourceKvpNoSync(key, text);
             s.Dirty = false;
         }
 

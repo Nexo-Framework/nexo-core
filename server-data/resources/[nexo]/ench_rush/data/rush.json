@@ -1,0 +1,16 @@
+{
+  "robberies": [
+    { "id": "store_little_seoul", "name": "Negozio Little Seoul", "x": -706.0, "y": -913.6, "z": 19.2, "radius": 2.5, "seconds": 10, "min": 500, "max": 1500, "cooldown": 180, "stars": 2 },
+    { "id": "store_vespucci", "name": "Negozio Vespucci", "x": -1222.9, "y": -906.9, "z": 12.3, "radius": 2.5, "seconds": 12, "min": 700, "max": 1800, "cooldown": 180, "stars": 2 },
+    { "id": "bank_fleeca_hawick", "name": "Fleeca Bank Hawick", "x": 313.8, "y": -278.9, "z": 54.1, "radius": 3.0, "seconds": 20, "min": 3000, "max": 6500, "cooldown": 420, "stars": 3 }
+  ],
+  "refuges": [
+    { "id": "extract_docks", "name": "Rifugio Porto", "x": 1200.5, "y": -3252.8, "z": 5.5, "radius": 4.0 },
+    { "id": "extract_sandy", "name": "Rifugio Sandy Shores", "x": 1983.5, "y": 3748.2, "z": 32.1, "radius": 4.0 }
+  ],
+  "cars": [
+    { "model": "sultan", "x": 229.7, "y": -800.1, "z": 30.6, "heading": 158.0 },
+    { "model": "buffalo", "x": 233.1, "y": -791.8, "z": 30.6, "heading": 158.0 },
+    { "model": "sanchez", "x": 236.4, "y": -783.4, "z": 30.6, "heading": 158.0 }
+  ]
+}

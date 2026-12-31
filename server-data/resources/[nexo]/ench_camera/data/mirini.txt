@@ -1,0 +1,10 @@
+# Posizione dell'occhio quando si mira in prima persona, rispetto alla canna dell'arma (metri).
+# EN: eye position when aiming in first person, relative to the gun barrel (metres).
+# nome  avanti(+)/dietro(-) dall'impugnatura  di lato  sopra la canna  campo visivo (gradi)
+# Nome = gruppo (pistol smg rifle mg shotgun) oppure arma precisa (WEAPON_...), che vince sul gruppo.
+# Si regolano in gioco da F10 > Visuali, oppure ognuno per se' con il comando enchmira.
+pistol   -0.35  0.000  0.030  52
+smg      -0.25  0.000  0.055  50
+rifle    -0.22  0.000  0.065  46
+mg       -0.22  0.000  0.070  48
+shotgun  -0.25  0.000  0.030  52

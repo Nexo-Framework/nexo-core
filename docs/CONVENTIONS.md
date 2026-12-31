@@ -85,7 +85,7 @@ I nomi condivisi stanno in `src/Logic/Ev.cs`: se aggiungi un evento o una chiave
 
 ## TypeScript / NUI (`web/`)
 
-- React 19 + TypeScript per la maggior parte delle schermate, **Svelte 5** per `chat/Chat.svelte`, `pause/Pause.svelte`, `jobs/Jobs.svelte`, `modes/ComingSoon.svelte`, schermata di caricamento e maxischermi. Nuovo modulo: segui lo stile del modulo vicino; non mischiare React e Svelte nello stesso albero senza motivo.
+- React 19 + TypeScript per la maggior parte delle schermate, **Svelte 5** per `chat/Chat.svelte`, `pause/Pause.svelte`, `jobs/Jobs.svelte`, schermata di caricamento e maxischermi. Nuovo modulo: segui lo stile del modulo vicino; non mischiare React e Svelte nello stesso albero senza motivo.
 - Tailwind 4; target **Chromium 103** (`vite.config.ts`): niente CSS/JS più recenti, niente `backdrop-filter` pesanti né animazioni costose (vedi `LEGGIMI.md` § "Se il PC fatica"). Le prestazioni contano: il client FiveM condivide la CPU con il gioco.
 - La pagina parla con il gioco solo tramite: `onNuiMessage` (unico listener globale in `web/src/main.tsx` → `web/src/bridge.ts`, smistamento per `action`) e `fetchRpc` (`web/src/lib/nui.ts`). Niente `fetch` diretti sparsi nei componenti.
 - `web/src/bridge.ts` traduce i messaggi in store (`web/src/store/`) e chiama le RPC; gli store non conoscono il gioco.
@@ -101,7 +101,7 @@ Non c'è generazione automatica: chi cambia un lato deve cambiare l'altro e rico
 |---|---|---|
 | `src/Logic/Items.cs` (`All`, grammi, prezzi, etichette) | `web/src/lib/items.ts` | oggetti, etichette, descrizioni, icone, colori, prezzi |
 | `src/Logic/Level.cs` | `web/src/lib/level.ts` | soglie XP/livelli |
-| `src/Logic/Look.cs` (69 valori) | `web/src/lib/look.ts` | limiti del creatore aspetto |
+| `src/Logic/Look.cs` (90 valori) e `src/Logic/Tattoos.cs` | `web/src/lib/look.ts` e `web/src/lib/tattoos.ts` | limiti del creatore aspetto |
 | JSON di `Ui.Push`, risposte RPC, `Ev.cs` (modalità, lavori, stato) | `web/src/lib/types.ts` | tipi dei messaggi e delle risposte |
 | `Ev.cs` / `Ui.cs` (azioni e campi) | `web/src/bridge.ts` | traduzione messaggi → store |
 | chiavi locali (`localStorage`/preferenze) | `web/src/lib/prefs.ts` | preferenze grafiche |

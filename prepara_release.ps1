@@ -31,7 +31,8 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { Fail "build.ps1 fallito (exit $LASTEXITCODE)" }
 }
 
-$resources = @('[nexo]', '[compat]', '[esempio]')
+# Le mappe di altri autori non sono nel progetto: docs/MAPPE.md.
+$resources = @('[nexo]', '[compat]', '[esempio]', 'nexo_target', 'nexo_regole_pvp', 'nexo_zone', 'nexo_mappa', 'nexo_minimappa', 'nexo_effetti', 'nexo_effetti_gara', 'nexo_livree', 'nexo_corpi', 'nexo_consumi', 'nexo_visuali', 'nexo_cyber', 'nexo_cyberbar', 'nexo_internetcafe', 'nexo_rbring')
 foreach ($res in $resources) {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot "server-data\resources\$res"))) { Fail "Risorsa mancante: $res" }
 }
@@ -73,6 +74,11 @@ function Copy-CleanTree([string]$source, [string]$dest) {
 foreach ($f in @('server.cfg', 'sicurezza.cfg', 'compat.cfg', 'secrets.cfg.example')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "server-data\$f") -Destination (Join-Path $stage $f) -Force
 }
+# La mappa arenax5 e' in [terzi]: senza la risorsa la sua riga non serve.
+$cfgStage = Join-Path $stage 'server.cfg'
+[System.IO.File]::WriteAllLines($cfgStage, [string[]](Get-Content -LiteralPath $cfgStage -Encoding UTF8 | Where-Object { $_ -notmatch '^ensure arenax5' }), (New-Object System.Text.UTF8Encoding $false))
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\templates\moduli.cfg') -Destination (Join-Path $stage 'moduli.cfg') -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\MAPPE.md') -Destination (Join-Path $stage 'MAPPE.md') -Force
 foreach ($f in @('LICENSE', 'LICENZE_TERZI.md')) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $stage $f) -Force }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Destination (Join-Path $stage 'VERSION') -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\templates\RELEASE_README.md') -Destination (Join-Path $stage 'LEGGIMI-RELEASE.md') -Force
@@ -84,7 +90,7 @@ foreach ($res in $resources) {
 }
 
 $required = @(
-    'server.cfg', 'sicurezza.cfg', 'compat.cfg', 'secrets.cfg.example', 'LEGGIMI-RELEASE.md', 'VERSION',
+    'server.cfg', 'sicurezza.cfg', 'compat.cfg', 'moduli.cfg', 'secrets.cfg.example', 'LEGGIMI-RELEASE.md', 'VERSION',
     'resources\[nexo]\ench_core\dist\ench_core.Server.net.dll',
     'resources\[nexo]\ench_core\dist\ench_core.Client.net.dll',
     'resources\[nexo]\ench_nui\dist\ench_nui.Server.net.dll',

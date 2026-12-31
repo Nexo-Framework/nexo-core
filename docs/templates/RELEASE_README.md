@@ -1,8 +1,8 @@
-# NEXO Legacy — server pronto (FiveM Legacy)
+# NEXO Core Legacy — server pronto (FiveM Legacy)
 
-Questa cartella contiene la parte pronta da avviare di NEXO Legacy: risorse `[nexo]`, ponti `[compat]` (ESX, QBCore, Qbox) e risorsa di esempio `[esempio]`, piu' i file di configurazione. Non contiene segreti (`secrets.cfg`), dati dei giocatori, `cache`, `db` ne' il programma FXServer.
+Questa cartella contiene la parte pronta da avviare di NEXO Core Legacy: risorse `[nexo]`, ponti `[compat]` (ESX, QBCore, Qbox) e risorsa di esempio `[esempio]`, piu' i file di configurazione. Non contiene segreti (`secrets.cfg`), dati dei giocatori, `cache`, `db` ne' il programma FXServer.
 
-EN: this folder is the ready-to-run part of NEXO Legacy: `[nexo]` resources, `[compat]` bridges and sample resource, configuration files, and no secrets/player data/cache/database/FXServer binary.
+EN: this folder is the ready-to-run part of NEXO Core Legacy: `[nexo]` resources, `[compat]` bridges and sample resource, configuration files, and no secrets/player data/cache/database/FXServer binary.
 
 ## Con txAdmin (consigliato)
 

@@ -1,0 +1,34 @@
+.pad-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.75), 0 0 18px var(--accent-primary, #38bdf8);
+  transition: transform 90ms ease-out, width 90ms ease-out, height 90ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad-cursor { transition: none; }
+}
+/* Il cursore del mouse resta fermo in mezzo allo schermo: col pad non serve. Con "none" FiveM rimette la freccia, quindi e' un'immagine
+   vuota (un punto quasi trasparente: Windows ne vuole almeno uno). */
+html.is-pad:not(.is-mouse), html.is-pad:not(.is-mouse) * { cursor: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAHElEQVR42u3BAQ0AAAzDoOb+RV/IgKoLAAAAWPYwWAADIEi4agAAAABJRU5ErkJggg==) 0 0, none !important; }
+html.is-pad [data-pad-root] :focus { outline: none; }
+
+/* Tastiera a schermo ed elenchi (padInput.ts) */
+.pad-overlay { position: fixed; inset: 0; z-index: 9990; display: flex; align-items: center; justify-content: center; background: rgba(2, 6, 12, 0.72); color: #f1f5f9; }
+.pad-overlay__box { display: flex; flex-direction: column; gap: 8px; max-height: 84vh; padding: 18px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; background: #0f1626; }
+.pad-overlay__title { font-size: 14px; color: #a9b6c8; }
+.pad-overlay__text { min-height: 44px; max-width: 640px; padding: 8px 12px; border-radius: 8px; background: #060a13; font-size: 20px; overflow-wrap: anywhere; }
+.pad-overlay__text::after { content: ''; display: inline-block; width: 2px; height: 20px; margin-left: 2px; vertical-align: -3px; background: var(--accent-primary, #38bdf8); }
+.pad-overlay__keys, .pad-overlay__list { display: flex; flex-direction: column; gap: 6px; }
+.pad-overlay__list { min-width: 320px; overflow-y: auto; }
+.pad-overlay__row { display: flex; gap: 6px; justify-content: center; }
+.pad-overlay button { flex: 1; min-width: 46px; min-height: 42px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; background: #1c2740; font-size: 17px; font-weight: 600; }
+.pad-overlay__list button { flex: none; text-align: left; font-size: 15px; }
+.pad-overlay button.is-on, .pad-overlay button.is-ok { background: #2563eb; }
+.pad-overlay :focus { outline: none; }
+.pad-legend { display: flex; justify-content: center; gap: 22px; margin-top: 14px; font-size: 13px; }
+.pad-legend kbd { margin-right: 4px; padding: 1px 7px; border-radius: 5px; background: rgba(56, 189, 248, 0.25); font: inherit; font-weight: 700; }

@@ -38,6 +38,9 @@ namespace Nexo
             new ClothingSlot { Id = "collane", Label = "Collane e sciarpe", Index = Look.Cloth + 6 },
             new ClothingSlot { Id = "cappello", Label = "Cappello", Index = Look.Prop, Prop = true, None = true },
             new ClothingSlot { Id = "occhiali", Label = "Occhiali", Index = Look.Prop + 2, Prop = true, None = true },
+            new ClothingSlot { Id = "orecchini", Label = "Orecchini", Index = Look.PropAt(2), Prop = true, None = true },
+            new ClothingSlot { Id = "orologio", Label = "Orologio", Index = Look.PropAt(3), Prop = true, None = true },
+            new ClothingSlot { Id = "bracciale", Label = "Bracciale", Index = Look.PropAt(4), Prop = true, None = true },
         };
 
         /// <summary>Prezzi di partenza (Semi RP, Full RP) se il file non c'e' o non ha la riga. 0 = non venduto.</summary>
@@ -51,6 +54,9 @@ namespace Nexo
             { "collane", new[] { 15, 20 } },
             { "cappello", new[] { 12, 15 } },
             { "occhiali", new[] { 12, 15 } },
+            { "orecchini", new[] { 15, 20 } },
+            { "orologio", new[] { 40, 50 } },
+            { "bracciale", new[] { 20, 25 } },
         };
 
         private readonly Dictionary<string, int[]> _prices = new Dictionary<string, int[]>();

@@ -1,3 +1,5 @@
-Metti qui le immagini (.png) degli oggetti aggiunti da altri script, con lo stesso nome dell'oggetto: lockpick.png, radio.png. Senza immagine si vede un'icona.
+Metti qui le immagini (.png o .svg) degli oggetti, con lo stesso nome dell'oggetto: lockpick.png, nexo_lager.svg.
+Le icone di casa sono richiamate da items.ts (campo image); quelle degli altri script dal server (RegisterItem, settimo valore).
+Senza immagine si vede un'icona Lucide.
 
-EN: put here the images (.png) of items added by other scripts, named like the item: lockpick.png, radio.png. Without an image an icon is shown.
+EN: put item images (.png or .svg) here, named like the item. Without an image a Lucide icon is shown.

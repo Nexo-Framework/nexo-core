@@ -1,0 +1,3 @@
+# Zombie: dove cominciano i giocatori     (in gioco: F8, scrivi  pos  e copia la riga)
+# EN: where players start, one line per place; a new one is picked at every game
+luogo|Sandy Shores|1839.6,3672.9,34.3,210

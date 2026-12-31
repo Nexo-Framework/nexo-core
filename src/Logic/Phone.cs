@@ -263,4 +263,16 @@ namespace Nexo
             return sb.ToString();
         }
     }
+
+    /// <summary>Direzione della torcia mandata dal client: "gradi;gradi", vuoto = spenta.</summary>
+    internal static class TorchText
+    {
+        public static bool Valid(string s)
+        {
+            if (s == null || s.Length > 9) return false;
+            if (s.Length == 0) return true;
+            string[] p = s.Split(';');
+            return p.Length == 2 && int.TryParse(p[0], out int yaw) && int.TryParse(p[1], out int pitch) && yaw >= -720 && yaw <= 720 && pitch >= -90 && pitch <= 90;
+        }
+    }
 }

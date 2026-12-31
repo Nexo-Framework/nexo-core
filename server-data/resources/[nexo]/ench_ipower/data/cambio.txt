@@ -1,0 +1,17 @@
+# Cambio manuale delle auto in iPower. Marce e forza arrivano dal modello dell'auto, qui c'e' il resto.
+# Ognuno sceglie dal menu F6 se cambiare a mano e se usare la frizione. Dopo una modifica: restart ench_ipower dalla console del server.
+# EN: manual gearbox of the iPower cars. Each player picks manual gears and clutch in the F6 menu. Restart ench_ipower after a change.
+
+[auto]
+# Giri al minuto: motore al minimo e al limitatore. EN: idle and limiter rpm.
+giri_minimo = 850
+giri_limitatore = 7500
+
+# Frizione lasciata di colpo coi giri alti: quanto tira in piu' il motore (0-4). EN: clutch kick strength.
+strappo_frizione = 0.6
+
+# Quanto carico tengono le gomme prima di pattinare, m/s2. EN: tyre load limit.
+presa_gomme = 24
+
+# Frenata con la levetta destra tutta giu', in m/s2 (solo pad con la frizione su LT). EN: full right-stick braking.
+frenata_massima = 11

@@ -1,0 +1,44 @@
+# Moto Sprint, colline di Vinewood: 3.1 km a giro. Punti presi dalle strade del gioco, non ancora provati in gara.
+# EN: Moto Sprint, Vinewood hills. Points taken from the game road network.
+# moto = modello, nome = nome della pista, desc = descrizione breve, giri = giri della gara,
+# raggio = metri entro cui un checkpoint vale, spawn = griglia (x,y,z,direzione),
+# checkpoint = nell'ordine in cui si prendono, l'ultimo e' il traguardo. In gioco: F8, scrivi  pos  e copia la riga.
+# EN: moto = model, nome = track name, desc = short description, giri = laps, raggio = checkpoint radius in metres,
+# spawn = grid, checkpoint = in order, the last one is the finish line.
+nome|Osservatorio
+desc|Colline di Vinewood: curve veloci intorno all'osservatorio, 3 giri.
+moto|bati2
+giri|3
+raggio|14
+
+spawn|-214.2,1494.0,287.9,285
+spawn|-216.1,1489.4,287.9,285
+spawn|-217.1,1493.2,287.9,285
+spawn|-219.0,1488.6,287.9,285
+spawn|-223.0,1491.7,287.9,285
+spawn|-224.9,1487.0,287.9,285
+spawn|-228.9,1490.1,287.9,285
+spawn|-230.9,1485.5,287.9,285
+spawn|-234.8,1488.6,287.9,285
+spawn|-236.8,1483.9,287.9,285
+
+checkpoint|-57.5,1495.0,278.4,0
+checkpoint|60.8,1423.1,263.9,0
+checkpoint|187.6,1357.7,243.5,0
+checkpoint|250.7,1245.8,230.8,0
+checkpoint|287.0,1100.0,216.2,0
+checkpoint|270.7,992.9,209.4,0
+checkpoint|160.1,922.8,208.3,0
+checkpoint|56.4,1030.3,216.7,0
+checkpoint|-93.0,1053.9,225.0,0
+checkpoint|-242.4,1059.5,234.8,0
+checkpoint|-340.0,967.0,232.3,0
+checkpoint|-467.3,897.0,238.1,0
+checkpoint|-588.5,979.4,240.6,0
+checkpoint|-724.4,1002.5,237.3,0
+checkpoint|-727.6,1144.0,261.5,0
+checkpoint|-668.6,1262.3,274.6,0
+checkpoint|-594.5,1346.2,295.7,0
+checkpoint|-460.6,1360.5,301.2,0
+checkpoint|-352.3,1455.1,287.9,0
+checkpoint|-204.8,1494.5,287.9,0

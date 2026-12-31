@@ -1,0 +1,32 @@
+# INTERNI DI GTA che il gioco non carica da solo. Dopo una modifica riavvia il server e rientra.
+#   ipl    | nome                    carica un pezzo di mappa
+#   arredo | x,y,z | nome,nome,-nome accende (o spegne, con -) gli arredi dell'interno che si trova in quel punto
+# EN: GTA interiors that are not loaded by default. ipl = map part to load; props = interior props to switch on (or off with -).
+# Concessionario Premium (-47,-1115)
+ipl|shr_int
+arredo|-47.2,-1115.3,26.5|-csr_inMission,-csr_afterMissionA,-csr_afterMissionB,-shutter_closed,csr_beforeMission,shutter_open
+# Case: attici moderni a Eclipse Towers (case.txt: bilocale e attico)
+ipl|apa_v_mp_h_01_a
+ipl|apa_v_mp_h_01_c
+# Edifici della città che senza questi pezzi si vedono vuoti o aperti
+ipl|FIBlobby
+ipl|facelobby
+ipl|post_hiest_unload
+ipl|refit_unload
+ipl|FINBANK
+ipl|Coroner_Int_on
+ipl|coronertrash
+ipl|id2_14_during_door
+ipl|id2_14_during1
+ipl|v_tunnel_hole
+ipl|sp1_10_real_interior
+ipl|sp1_10_real_interior_lod
+ipl|ch1_02_open
+ipl|bkr_bi_id1_23_door
+ipl|bkr_bi_hw1_13_int
+ipl|hei_sm_16_interior_v_bahama_milo_
+ipl|farm
+ipl|farmint
+ipl|farm_lod
+ipl|farm_props
+ipl|des_farmhouse

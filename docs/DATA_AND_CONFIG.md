@@ -1,6 +1,6 @@
 # Dati e configurazione
 
-Tutto ciò che si può cambiare senza toccare il C#. Dopo una modifica a un file in `server-data/resources/[nexo]/...` basta `restart <risorsa>` dalla console del server; dopo `server.cfg` o `compat.cfg` serve un riavvio del server.
+Tutto ciò che si può cambiare senza toccare il C#. Dopo una modifica a un file in `server-data/resources/[nexo]/...` basta `restart <risorsa>` dalla console del server (per `ench_core`, `ench_nui` ed `ench_camera` `aggiorna <risorsa>`, che riaccende anche chi ne dipende); dopo `server.cfg` o `compat.cfg` serve un riavvio del server.
 
 ## `server-data/server.cfg`
 
@@ -23,6 +23,7 @@ Tutto ciò che si può cambiare senza toccare il C#. Dopo una modifica a un file
 | `ench_rp_traffic` | 0 | `ench_core` | `1` = traffico e passanti nell'RP (`compat.cfg` lo mette a 1) |
 | `ench_food_minutes` / `ench_water_minutes` | 90 / 60 | `ench_core` | Minuti per passare da sazio ad affamato / da dissetato a assetato |
 | `ench_deposit_slots` / `ench_deposit_kg` | 40 / 100 | `ench_core` | Deposito personale nell'RP (posti e kg) |
+| `ench_ground_minutes` | 20 | `ench_core` | Minuti prima che un oggetto a terra sparisca (Full RP e Semi RP, massimo 200 insieme) |
 | `ench_wear` | 1 | `ench_core` | Usura armi: `0` spenta, `2` doppia (anche decimali: è letta come numero) |
 | `ench_xp_kill` | 100 | `ench_core` | XP per eliminazione |
 | `ench_xp_kill_repeat` | 20 | `ench_core` | XP se la stessa vittima entro 5 minuti |
@@ -44,6 +45,8 @@ Tutto ciò che si può cambiare senza toccare il C#. Dopo una modifica a un file
 | `ench_discord_token` | — | `ench_core` | **Segreto**, solo in `secrets.cfg` con `set` (mai `setr`/`sets`) |
 | `ench_guard` | 1 | tutte | `sicurezza.cfg`: 0 spenta, 1 avvisa, 2 blocca |
 | `ench_guard_events`, `ench_guard_entities`, `ench_guard_models` | 30, 40, elenco | tutte, `ench_core` | `sicurezza.cfg`: messaggi al secondo per risorsa, entità in 10 s, modelli vietati |
+| `ench_arena_armi` | vuoto | `ench_arena` | Le scrive un modulo di armi: `WEAPON_X:colpi,WEAPON_Y:colpi`. Se c'è, l'Arena dà queste invece dei kit |
+| `ench_armi_modulo` | vuoto | `ench_core`, `ench_nui` client | `WEAPON_X\|icona\|Nome;...`: nomi delle armi di un modulo per ruota (TAB) e uccisioni |
 | `ench_jail_seconds` | 300 | `ench_core` | Secondi di cella predefiniti per un arresto (10..3600) |
 | `ench_jail_spot` | `402.9,-996.8,-99.0,180` | `ench_core` | Cella (x,y,z,direzione): ogni carcerato sta in un'istanza dedicata (`bucket 8000 + id`) in questo punto |
 | `ench_fine_max` | 1000 | `ench_core` | Importo massimo di una multa emessa dalla polizia (1..1.000.000) |
@@ -62,7 +65,7 @@ Tutto ciò che si può cambiare senza toccare il C#. Dopo una modifica a un file
 
 Regole di sintassi: una voce per riga; niente `;` nei commenti in linea (FXServer può interpretarlo come separatore e stampare "No such command ...": è il motivo per cui il commento di `ench_screens` usa la virgola). `set onesync on` non serve su Legacy (OneSync è sempre attivo e la convar è interna).
 
-Comandi del server (tutti riservati agli admin via ACE `command.*`; console o chat/F8 secondo i casi): `soldi <id> <importo>`, `dai <id> <oggetto> [quantità]`, `xp <id> <punti>`, `lavoro <id> <lavoro|nessuno> [grado]`, `schermo <larghezza>|via`, `salva`, `stato`, `movimenti [filtro] [righe]` (registro movimenti di denaro), `azioni [filtro] [righe]` (registro azioni/moderazione), `kvp` (misura chiavi, caratteri e tempi del KVP), `ban <id|licenza> [giorni, 0 = permanente] <motivo>`, `unban <licenza>`, `bans` (elenco ban attivi), `scarcera <id>` (libera subito un carcerato). In chat: `/report <testo>` manda una segnalazione agli admin, `/soccorso` chiama i medici in turno (non sono messaggi pubblici) e `/skin` (nella lobby) riapre il creatore completo sul personaggio attuale, tenendo soldi, oggetti e progressi. Comandi dello staff in chat: `/tp` o `/tpm` (teletrasporto al segnaposto sulla mappa, permesso Teletrasporto), `/back` o `/torna` (ritorno al punto precedente, permesso Teletrasporto), `/noclip` o `/nc` (volo attraverso i muri, permesso Noclip). Comandi in gioco: `pos` (F8, stampa la posizione), `/auto <modello>` (Drift).
+Comandi del server (tutti riservati agli admin via ACE `command.*`; console o chat/F8 secondo i casi): `soldi <id> <importo>`, `dai <id> <oggetto> [quantità]`, `xp <id> <punti>`, `lavoro <id> <lavoro|nessuno> [grado]`, `schermo <larghezza>|via`, `salva`, `stato`, `movimenti [filtro] [righe]` (registro movimenti di denaro), `azioni [filtro] [righe]` (registro azioni/moderazione), `kvp` (misura chiavi, caratteri e tempi del KVP), `ban <id|licenza> [giorni, 0 = permanente] <motivo>`, `unban <licenza>`, `bans` (elenco ban attivi), `scarcera <id>` (libera subito un carcerato). In chat: `/report <testo>` manda una segnalazione agli admin, `/soccorso` chiama i medici in turno (non sono messaggi pubblici) e `/skin` (nella lobby) riapre il creatore completo sul personaggio attuale, tenendo soldi, oggetti e progressi. Comandi dello staff in chat: `/tp` o `/tpm` (teletrasporto al segnaposto sulla mappa, permesso Teletrasporto), `/back` o `/torna` (ritorno al punto precedente, permesso Teletrasporto), `/noclip` o `/nc` (volo attraverso i muri, permesso Noclip). Comandi in gioco: `pos` (F8, stampa la posizione), `/auto <modello>` e `/gara [giri|esci|stop]` (Drift; `stop` chiede il permesso Comandi).
 
 Dal pannello F10: **Permessi** (permesso Staff e permessi) mostra giocatori online e membri dello staff e permette di dare o togliere i 12 permessi (Giocatori; Soldi, oggetti e lavori; Teletrasporto; Noclip; Ban e scarcerazione; Segnalazioni; Accessi e approvati; Note dei giocatori; Comandi e registri; Risorse; Server; Staff e permessi) con le scorciatoie Tutto (`*`), Moderatore, Supporto e Nessuno (`admin:staff`, `admin:staffSet`, `admin:staffRemove`); il proprietario (ACE `ench.admin` in `secrets.cfg`) ha sempre tutto e lo staff con permessi passa sempre dai controlli d'ingresso. In alto gli strumenti **Vai al segnaposto** (`admin:tp`, `/tp`), **Torna indietro** (`admin:back`, `/back`, `/torna`) e **Noclip** (`admin:noclip`, `/noclip`, `/nc`). **Risorse** elenca le risorse e permette Avvia/Ferma/Riavvia (`admin:resources`, `admin:resource`, `ench_core` ed `ench_nui` protette). **Comandi** è diviso in moduli con elenchi e pulsanti (giocatore, soldi, oggetto con lista oggetti e quantità, esperienza, lavoro con elenco lavori e grado, maxischermo, `/skin`, `/soccorso`, `/auto`, `/report`, ban con durata e motivi pronti, revoca ban, scarcerazione, lista approvati, console/registri, risorse) più un comando libero avanzato; mostra solo i moduli permessi e ogni comando chiede il permesso del suo modulo (`AdminPerms.CommandPerm`); i comandi di NEXO li esegue la risorsa che li possiede, con la risposta nel pannello; in console vanno solo `start`/`stop`/`restart`/`ensure`/`refresh` (permesso Risorse), con i permessi `add_ace resource.ench_nui command.*` di `server.cfg` (`resource.ench_core` per riavviare le modalità dopo un punto di spawn), e sul giocatore admin i comandi della chat `/skin`, `/report`, `/soccorso`, `/auto`, `/back`, `/noclip` e `schermo` (`admin:command`, solo elenco bianco); **Server** gestisce meteo e punti di spawn (`admin:server`, `admin:weather`, `admin:spawn`). Ogni scheda e ogni RPC chiedono il permesso corrispondente (`admin:me` dice allo staff quali ha); il pannello si adatta a quelli. Il meteo è salvato in KVP `server_weather` (tipi GTA V: `EXTRASUNNY`, `CLEAR`, `NEUTRAL`, `SMOG`, `FOGGY`, `OVERCAST`, `CLOUDS`, `CLEARING`, `RAIN`, `THUNDER`, `SNOW`, `BLIZZARD`, `SNOWLIGHT`, `XMAS`, `HALLOWEEN`). Lobby e stanza personaggi si salvano in KVP `server_spawn_lobby`/`server_spawn_studio` (`x,y,z,h`); gli altri punti riscrivono i file `data/*.txt` e riavviano la risorsa: `ench_rp` (`arrivo`, `ospedale`), `ench_arena`/`ench_gungame` (`arene.txt`), `ench_duel` (`campi.txt`), `ench_drift` (`partenze.txt`), `ench_gangwar` (`zone.txt`, basi).
 
@@ -79,18 +82,23 @@ Tutti stanno in `server-data/resources/[nexo]/<risorsa>/data/` (o `config/`) e a
 |---|---|---|
 | `ench_arena/data/arene.txt`, `ench_gungame/data/arene.txt` | `arena|Nome|centro x,y,z|raggio` poi `spawn|x,y,z,dir` | `FfaMode` / `ArenaMode` / `GungameMode` |
 | `ench_duel/data/campi.txt` | `campo|Nome|spawn 1|spawn 2` | `DuelMode` (un campo = due punti di comparsa) |
-| `ench_drift/data/partenze.txt` | `spawn|x,y,z,dir` | `DriftMode` |
-| `ench_gangwar/data/zone.txt` | due righe `base|Nome squadra|spawn` (una per squadra), poi `zona|Nome|centro|raggio` | `GangWarMode` |
+| `ench_drift/data/partenze.txt` | `spawn|x,y,z,dir`, `checkpoint|x,y,z,0` (gara, nell'ordine; l'ultimo è il traguardo) | `DriftMode` |
+| `ench_gangwar/data/zone.txt` | due righe `base|Nome squadra|spawn` (una per squadra), poi `zona|Nome|centro|raggio|Ballas` (Ballas facoltativo, da 1 a 10) | `GangWarMode` |
+| `ench_pvp/data/mappe.txt` | `mappa|id|nome|categoria|spawn squadra 1|spawn squadra 2|confine|minZ|maxZ` (spawn `x,y,z,dir` separati da `;`, confine come vertici `x,y` separati da `;`); nel Core sono luoghi di GTA | `PvpMode` (mappe, punti di comparsa e confini delle partite) |
+| `ench_pvpsquadre/data/mappe.txt` | `mappa|id|nome|risorsa|spawn squadra A|spawn squadra B|confine|minZ|maxZ` (spawn `x,y,z,dir` separati da `;`, max 5 per squadra; confine come vertici `x,y` separati da `;`); ordine = rotazione; una mappa la cui `risorsa` non è avviata viene saltata | `PvpSquadreMode` (mappe, rotazione, voti, punti di comparsa e confini delle partite) |
 | `ench_rp/data/citta.txt` | `arrivo|x,y,z,dir` (prima comparsa), `ospedale|x,y,z,dir` (risveglio), `negozio|x,y,z`, `deposito|x,y,z`, `abbigliamento|x,y,z` (M5), `armeria|x,y,z` (M5) | `RpModes` (pubblica i punti in GlobalState; li leggono `RpClient` per blip/tasto E e `ench_core` per la distanza) |
 | `ench_core/data/bauli.txt` | `modello | posti | kg | posti cruscotto | kg cruscotto`; `0` posti = niente. Senza riga propria vale il tipo: `automobile`, `bike`, `boat`, `heli`, `plane`, `trailer`, `submarine`, `train` | `ServerMain.Stash` (dopo una modifica riavviare il server) |
 | `ench_core/data/veicoli.txt` | `modello | nome | marca | prezzo | categoria | tipo | colore1 | colore2` (catalogo concessionario; `tipo` default `automobile`, colori GTA 0..159 facoltativi, prezzo 0 = non in vendita) | `ServerMain.Vehicles` (dopo una modifica riavviare il server) |
+| `ench_core/data/concessionario.txt` | `consegna | id | x,y,z,dir` e `posto | id | modello | x,y,z,dir` (auto esposte, solo modelli in vendita) | `Showroom` (server), `ShowroomClient` |
+| `ench_core/data/interni.txt` | `ipl | nome`, `arredo | x,y,z | nome,-nome` | `ClientMain.Interiors` |
 | `ench_core/data/garage.txt` | `tipo | id | nome | x,y,z,dir | valore`: `garage` (posti 1..50), `sequestro` (costo di uscita 0..1.000.000), `concessionario` (solo punto mappa, valore ignorato) | `ServerMain.Vehicles` e blip in `RpClient` (dopo una modifica riavviare il server) |
-| `ench_core/data/abbigliamento.txt` | `tipo|prezzo_semi|prezzo_full` (M5): `tipo` = `maglia`, `sotto`, `braccia`, `pantaloni`, `scarpe`, `collane`, `cappello`, `occhiali`; `0` = non venduto in quella modalità, tipo senza riga = prezzo predefinito in `Clothing.cs` | `ServerMain.Shop` (`ClothingBook`, dopo una modifica riavviare il server) |
+| `ench_core/data/abbigliamento.txt` | `tipo|prezzo_semi|prezzo_full` (M5): `tipo` = `maglia`, `sotto`, `braccia`, `pantaloni`, `scarpe`, `collane`, `cappello`, `occhiali`, `orecchini`, `orologio`, `bracciale`; `0` = non venduto in quella modalità, tipo senza riga = prezzo predefinito in `Clothing.cs` | `ServerMain.Shop` (`ClothingBook`, dopo una modifica riavviare il server) |
+| `ench_core/data/borsa.txt` | `modalità \| scoperta si/no \| kg delle Tasche`: regole dell'inventario per modalità, tutte spente di fabbrica; vale dove l'inventario si apre con TAB |
 | `ench_core/data/armeria.txt` | `oggetto|prezzo_semi|prezzo_full` (M5): solo armi, munizioni e kit di riparazione di `Items.cs` (`0` = non venduto); senza file valgono i prezzi predefiniti degli oggetti | `ServerMain.Shop` (`ArmoryBook`, dopo una modifica riavviare il server) |
 | `ench_core/data/case.txt` | `id\|nome\|ingresso x,y,z,dir\|interno x,y,z,dir\|affitto\|acquisto\|giorni` (M6): `affitto`/`acquisto` 0 = non disponibile, `giorni` facoltativo (default `ench_house_rent_days`) | `ServerMain.Houses` (`HouseBook`, dopo una modifica riavviare il server) |
 | `ench_core/data/attivita.txt` | righe di cinque tipi (M8): `raccolta\|id\|nome\|oggetto\|quantita\|cooldown\|tetto_ora\|x,y,z,dir`, `stazione\|id\|tipo\|nome\|x,y,z,dir`, `ricetta\|id\|stazione\|nome\|ingredienti\|risultato\|secondi\|costo`, `mercato\|id\|nome\|x,y,z,dir`, `prezzo\|oggetto\|prezzo` | `ServerMain.Crime` (`ActivityBook`, dopo una modifica riavviare il server) |
 | `ench_nui/data/schermi.txt` | `modalita|x,y,z,dir|larghezza metri|altezza da terra` (`modalita` = `lobby`, `arena`, `drift`, ...) | `ScreenServer` |
-| `ench_nui/data/pausa.json` | `{"discord": "...", "regole": [{"titolo": "...", "righe": ["...", ...]}]}` | `Pause.svelte` |
+| `ench_nui/data/pausa.json` | `{"discord": "...", "telecamera": {"vista": "figura" (o "primopiano", "aereo", "nessuna"), "transizioneMs": 600, "sfocatura": true}, "regole": [{"titolo": "...", "righe": ["...", ...]}]}` | `Pause.svelte` |
 | `ench_loading/ui/config.js` (sorgente `web/loading/public/config.js`) | `window.NEXO = { logo3d: true/false }` | schermata di caricamento |
 | `ench_jobs/config/lavori.cfg` | vedi sotto | `src/Logic/Jobs.cs` (`JobBook.Parse`) |
 
@@ -114,7 +122,7 @@ Il file è autodocumentato (commenti in testa). In sintesi:
   - `deposito = posti | kg | grado minimo` (deposito comune ai colleghi, si apre in sede dal menu lavori; senza riga: 50 | 200 | 0).
 - Sezioni `[punti: nome]` con righe `punto = x,y,z`.
 
-Un errore in un lavoro lo fa saltare solo a lui e viene stampato in console con il nome della sezione; `test/logic` (`test.ps1`) verifica che il `lavori.cfg` di casa si legga senza errori e abbia 6 lavori.
+Un errore in un lavoro lo fa saltare solo a lui e viene stampato in console con il nome della sezione; `test/logic` (`test.ps1`) verifica che il `lavori.cfg` di casa si legga senza errori e abbia 7 lavori.
 
 ## Formati salvati (KVP di `ench_core`)
 
@@ -135,7 +143,7 @@ Formato attuale (`Pack`): stringa con `|`:
 | 2, 3 | `Cash`, `Bank` | interi (max 1.000.000.000) |
 | 4, 5 | `Kills`, `Deaths` | statistiche del personaggio |
 | 6 | `Bag` | vedi sotto (`Items.Pack`) |
-| 7 | `Look` | 69 numeri separati da virgola (`src/Logic/Look.cs`, `Length = 69`, `Look.Parse` restituisce `null` se fuori range) |
+| 7 | `Look` | 90 numeri separati da virgola (`src/Logic/Look.cs`, `Length = 90`) più, in fondo, da 0 a 64 numeri di tatuaggi (`src/Logic/Tattoos.cs`); i vecchi aspetti da 69 numeri si leggono ancora. `Look.Parse` restituisce `null` se fuori range |
 | 8–14 | `Food`, `Water`, `Xp`, `Wins`, `DriftBest`, `PlaceRPFull`, `PlaceRPSemi` | aggiunti in v2; nelle v1 valgono 100, 100, 0, 0, 0, "" |
 | 15–17 | `Job`, `Grade`, `JobDone` | aggiunti in v3 |
 | 18–20 | `Cid`, `FirstLen`, `Extra` | aggiunti in v4. `Cid`: 3 lettere + 5 cifre (stile QBCore), stabile e non riusato; se mancava (personaggi v1–v3) è derivato dalla chiave. `FirstLen`: lunghezza del nome dentro `CharName`. `Extra`: JSON libero degli altri script (max 60.000 caratteri, `SetExtra`/`GetPlayer(id).extra`), protetto con `Esc` |
@@ -171,6 +179,7 @@ Chiavi nuove in KVP di `ench_core`, tutte versionate con la stessa regola (campi
 | Chiave | Formato | Note |
 |---|---|---|
 | `veh:<TARGA>` | `1\|targa\|modello\|proprietario\|stato\|garage\|colore1\|colore2\|acquisto\|motivo\|prezzo\|tariffa` | Veicolo di proprietà (`OwnedVehicle.Pack`). `targa` = `NX` + 6 caratteri (8 in tutto, unica); `proprietario` = codice personaggio (`Cid`); `stato` = `parked` (in garage), `out` (fuori), `impounded` (sequestrato); `garage` = id da `data/garage.txt`; `colore1`/`colore2` 0..159; `acquisto` = secondi Unix; `motivo` = `distrutta` o `abbandonata` (solo sequestrato); `prezzo` = prezzo pagato; `tariffa` = costo di uscita dal sequestro. Venduto = chiave cancellata. Al riavvio del server gli stati `out` tornano `parked` |
+| `handposes` | `codice=posa\|...` | Oggetti in mano cambiati dallo staff (`HandPose.PackAll`) |
 | `vehicles:<cid>` | `1\|targa;targa;...` | Indice per personaggio delle targhe possedute (`VehicleRules.IndexPack`); aggiornato a ogni acquisto/vendita e riscritto al caricamento. Il collegamento completo è anche ricostruito da `veh:*` all'avvio |
 
 - Un solo veicolo `out` per personaggio; i garage hanno capienza (`posti` in `data/garage.txt`) contata su tutti i veicoli assegnati; l'acquisto sceglie il garage libero più vicino, il richiamo richiede di essere entro 15 m dal garage del veicolo, il parcheggio entro 15 m da un garage, con l'auto entro 20 m dallo stesso garage.

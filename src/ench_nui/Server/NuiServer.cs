@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using CitizenFX.Core;
 using static CitizenFX.Core.Native.API;
 
@@ -13,7 +14,9 @@ namespace Nexo
     /// </summary>
     public sealed class NuiServer : BaseScript
     {
-        private const float HearDistance = 25f;
+        private readonly Random _rng = new Random();
+        private readonly Dictionary<string, long> _chatAt = new Dictionary<string, long>();
+        private HashSet<string> _words;
         private static readonly string[] StaffOnly = new string[0];
 
         private sealed class Rpc { public Func<Player, string, long, string> Run; public int CooldownMs; public string[] Perms; public bool Core, External; }
@@ -30,9 +33,11 @@ namespace Nexo
 
         public NuiServer()
         {
+            Tick += RenewUpdater;
             Open("ping", 500, (p, s, n) => Json.Obj("ok", true));
             Open("modes:list", 300, (p, s, n) => Json.Obj(
                 "current", Bag(p, Ev.BagMode) as string ?? Ev.Lobby,
+                "online", Players.Count(),
                 "modes", new Json.Raw(GetStateBagValue("global", Ev.GlobalModes) as object as string ?? "[]")));
             Open("modes:set", 1000, (p, s, n) =>
             {
@@ -47,11 +52,12 @@ namespace Nexo
                 return "{}";
             });
             // Gestite da ench_core (personaggi, inventario, registri): qui solo la frequenza e i permessi, la risposta arriva da lui.
-            foreach (string name in new[] { "char:list", "inv:get", "inv:move", "inv:use", "inv:drop", "inv:put", "shop:list", "shop:buy" }) Core(name, 150);
+            foreach (string name in new[] { "char:list", "inv:get", "inv:move", "inv:use", "inv:drop", "inv:put", "inv:sort", "inv:near", "inv:store", "inv:exam", "lab:get", "lab:new", "lab:set", "lab:put", "lab:sort", "lab:exam", "shop:list", "shop:buy" }) Core(name, 150);
             foreach (string name in new[] { "char:play", "char:create", "char:delete", "char:look", "char:skin", "char:edit", "char:switch", "rp:rent", "cloth:buy", "cloth:buyAll", "armory:buy" }) Core(name, 1000);
             foreach (string name in new[] { "cloth:list", "armory:list", "casa:info" }) Core(name, 300);
             foreach (string name in new[] { "casa:affitta", "casa:compra", "casa:entra", "casa:esci" }) Core(name, 1000);
             Core("casa:armadio", 500);
+            foreach (string name in new[] { "inv:hand", "inv:give" }) Core(name, 500);
             foreach (string name in new[] { "msg:inbox", "msg:chat", "contact:list", "phone:notices", "phone:noticesRead" }) Core(name, 300);
             Core("msg:send", 1000);
             foreach (string name in new[] { "contact:add", "contact:remove" }) Core(name, 500);
@@ -59,7 +65,7 @@ namespace Nexo
             Core("crim:list", 300);
             foreach (string name in new[] { "crim:raccogli", "crim:prepara", "crim:vendi" }) Core(name, 1000);
             foreach (string name in new[] { "garage:list", "dealer:list" }) Core(name, 300);
-            foreach (string name in new[] { "garage:summon", "garage:park", "garage:sell", "garage:release", "dealer:buy" }) Core(name, 1000);
+            foreach (string name in new[] { "garage:summon", "garage:park", "garage:sell", "garage:release", "dealer:buy", "dealer:buyHere" }) Core(name, 1000);
             foreach (string name in new[] { "society:info", "invoice:list", "police:info" }) Core(name, 300);
             foreach (string name in new[] { "society:deposit", "society:withdraw", "invoice:create", "invoice:pay", "police:arrest", "police:release", "police:fine" }) Core(name, 1000);
 
@@ -71,11 +77,12 @@ namespace Nexo
             foreach (string name in new[] { "admin:reports", "admin:reportClose" }) Core(name, 500, AdminPerms.Reports);
             foreach (string name in new[] { "admin:staff", "admin:staffSet", "admin:staffRemove" }) Core(name, 500, AdminPerms.Permissions);
 
-            // Personalizzazione del server (F10 > Server): meteo e punti di spawn, con scrittura dei file e riavvio risorse.
-            foreach (string name in new[] { "admin:server", "admin:weather", "admin:spawn" }) Core(name, 500, AdminPerms.Server);
+            // Personalizzazione del server (F10 > Server): meteo, orario e punti di spawn, con scrittura dei file e riavvio risorse.
+            foreach (string name in new[] { "admin:server", "admin:weather", "admin:clock", "admin:spawn", "admin:handList", "admin:handSave" }) Core(name, 500, AdminPerms.Server);
 
             Add("admin:resources", 500, AdminPerms.Resources, (p, s, n) => ResourcesJson());
             Add("admin:resource", 500, AdminPerms.Resources, (p, s, n) => ResourceAction(p, s));
+            Add("admin:update", 1000, AdminPerms.Resources, (p, s, n) => ApplyUpdate(p));
             Add("admin:command", 500, AdminPerms.Commands, (p, s, n) => AdminCommand(p, s));
 
             Open("phone:apps", 500, (p, s, n) => GetStateBagValue("global", Ev.GlobalPhoneApps) as object as string ?? "[]");
@@ -93,6 +100,7 @@ namespace Nexo
             Add("guide:go", 1000, AdminPerms.Teleport, (p, s, n) => { GuideGo(p, s); return "{}"; });
             Open("chat:send", 800, (p, s, n) => { Chat(p, s); return "{}"; });
             AddStaff("admin:open", 500, (p, s, n) => { SyncNoclip(p); p.TriggerEvent("ench_nui:client:open", "admin"); return "{}"; });
+            AddStaff("admin:quick", 500, (p, s, n) => { SyncNoclip(p); p.TriggerEvent("ench_nui:client:open", "adminquick"); return "{}"; });
             AddStaff("admin:me", 300, (p, s, n) => AdminMe(p));
             AddStaff("admin:players", 500, (p, s, n) => AdminPlayers());
             Add("admin:goto", 300, AdminPerms.Teleport, (p, s, n) =>
@@ -150,6 +158,8 @@ namespace Nexo
             });
 
             OnServer.Net(EventHandlers, "ench_nui:server:rpc", (p, id, a) => OnRpc(p, a.Int(0), a.Str(1), a.Str(2), a.Str(3)));
+            // Torcia del telefono: "direzione;altezza" in gradi, vuoto = spenta. Solo il server può scriverla (sv_stateBagStrictMode).
+            OnServer.Net(EventHandlers, Ev.Torch, (p, id, a) => { if (TorchText.Valid(a.Str(0))) p.State.Set(Ev.BagTorch, a.Str(0), true); });
             OnServer.Net(EventHandlers, "ench_nui:server:quit", (p, id, a) => p.Drop(L.T("Sei uscito da NEXO. A presto!")));
             OnServer.Net(EventHandlers, "playerDropped", (p, id, a) => OnDropped(p));
         }
@@ -251,14 +261,20 @@ namespace Nexo
         };
 
         /// <summary>Risorse che dal pannello non si fermano né si riavviano: senza ench_core si ferma tutto, senza ench_nui sparisce il pannello.</summary>
-        private static readonly HashSet<string> Protected = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ench_core", "ench_nui" };
+        private static readonly HashSet<string> Protected = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ench_core", "ench_nui", Updater };
 
-        private static bool ResourceExists(string name)
+        /// <summary>Risorsa Lua che copia gli aggiornamenti e riavvia a server acceso, riaccendendo anche chi dipende da ciò che si ferma.</summary>
+        private const string Updater = "ench_aggiorna";
+
+        private static bool ResourceExists(string name) => RealName(name) != null;
+
+        /// <summary>Nome con le maiuscole vere, null se la risorsa non c'è.</summary>
+        private static string RealName(string name)
         {
             int count = GetNumResources();
             for (int i = 0; i < count; i++)
-                if (string.Equals(GetResourceByFindIndex(i), name, StringComparison.OrdinalIgnoreCase)) return true;
-            return false;
+                if (string.Equals(GetResourceByFindIndex(i), name, StringComparison.OrdinalIgnoreCase)) return GetResourceByFindIndex(i);
+            return null;
         }
 
         private static bool ProtectedResource(string name) => Protected.Contains(name);
@@ -304,7 +320,36 @@ namespace Nexo
                 list.Add(Json.Obj("name", name, "state", GetResourceState(name) ?? "unknown", "protected", ProtectedResource(name)));
             }
             list.Sort(StringComparer.OrdinalIgnoreCase);
-            return Json.Obj("resources", Json.Arr(list));
+            string update = GetResourceState(Updater) == "started" ? GetConvar("ench_aggiorna_stato", "") : "";
+            return Json.Obj("resources", Json.Arr(list), "update", update.StartsWith("{", StringComparison.Ordinal) ? new Json.Raw(update) : null);
+        }
+
+        private string ApplyUpdate(Player p)
+        {
+            NeedUpdater();
+            Audit.Log(p, "admin:risorsa", "aggiorna");
+            Debug.WriteLine("[ench_nui] admin " + p.Name + ": aggiorna");
+            TriggerEvent(Updater + ":applica", int.Parse(p.Handle));
+            return ResourcesJson();
+        }
+
+        /// <summary>ench_aggiorna non può riavviare se stessa: quando i suoi file cambiano ("renew") o gira ancora una versione che non lo dice, lo fa ench_nui, a lavoro finito.</summary>
+        private async Task RenewUpdater()
+        {
+            await Delay(10000);
+            string state = GetResourceState(Updater) == "started" ? GetConvar("ench_aggiorna_stato", "") : "";
+            bool old = state.StartsWith("{", StringComparison.Ordinal) && !state.Contains("\"busy\":true") && (!state.Contains("\"renew\":") || state.Contains("\"renew\":true"));
+            _renew = old ? _renew + 1 : 0;
+            if (_renew != 2 || Perms.MissingCommand("restart", "stop", "start") != null) return; // due letture di fila: l'ultimo avviso è già partito
+            ExecuteCommand("refresh");
+            ExecuteCommand("restart " + Updater);
+        }
+
+        private int _renew;
+
+        private static void NeedUpdater()
+        {
+            if (GetResourceState(Updater) != "started") throw new RpcError(L.T("La risorsa {0} è ferma", Updater));
         }
 
         private string ResourceAction(Player p, string text)
@@ -313,13 +358,21 @@ namespace Nexo
             if (parts.Length != 2) throw new RpcError(L.T("Richiesta non valida"));
             string action = parts[0].Trim().ToLowerInvariant(), name = parts[1].Trim();
             if (action != "start" && action != "stop" && action != "restart") throw new RpcError(L.T("Azione non valida"));
-            if (!ResourceExists(name)) throw new RpcError(L.T("Risorsa non trovata"));
-            if (ProtectedResource(name) && action != "start") throw new RpcError(L.T("Questa risorsa non si può fermare dal pannello"));
+            name = RealName(name) ?? throw new RpcError(L.T("Risorsa non trovata"));
+            bool isProtected = ProtectedResource(name);
+            if (isProtected && (action == "stop" || (action == "restart" && string.Equals(name, Updater, StringComparison.OrdinalIgnoreCase)))) throw new RpcError(L.T("Questa risorsa non si può fermare dal pannello"));
+            if (action == "restart" && isProtected) NeedUpdater();
             string state = GetResourceState(name) ?? "";
             if (action == "start" && state == "started") throw new RpcError(L.T("La risorsa è già avviata"));
             if (action == "stop" && state != "started" && state != "starting") throw new RpcError(L.T("La risorsa è già ferma"));
-            NeedCommand(action);
-            ExecuteCommand(action + " " + name);
+            // Il riavvio passa da ench_aggiorna: FiveM ferma anche le risorse che dipendono da questa e da solo non le riaccende.
+            if (action == "restart" && state == "started" && GetResourceState(Updater) == "started") TriggerEvent(Updater + ":riavvia", int.Parse(p.Handle), name);
+            else
+            {
+                NeedCommand(action);
+                if (action == "start") ExecuteCommand("refresh"); // file o manifest appena cambiati
+                ExecuteCommand(action + " " + name);
+            }
             Audit.Log(p, "admin:risorsa", action + " " + name);
             Debug.WriteLine("[ench_nui] admin " + p.Name + ": " + action + " " + name);
             return ResourcesJson();
@@ -454,6 +507,12 @@ namespace Nexo
                 TriggerEvent(Ev.LDriftCar, Token.Get(), me, auto.Length > 1 ? auto[1].Trim() : "");
                 return;
             }
+            // /gara (o /race): gare a checkpoint nel Drift.
+            if (auto[0].Equals("/gara", StringComparison.OrdinalIgnoreCase) || auto[0].Equals("/race", StringComparison.OrdinalIgnoreCase))
+            {
+                TriggerEvent(Ev.LDriftRace, Token.Get(), me, auto.Length > 1 ? auto[1].Trim() : "");
+                return;
+            }
             // Strumenti dello staff dalla chat: /noclip (/nc) e /back (/torna).
             if (text.Equals("/noclip", StringComparison.OrdinalIgnoreCase) || text.Equals("/nc", StringComparison.OrdinalIgnoreCase))
             {
@@ -468,20 +527,32 @@ namespace Nexo
                 return;
             }
             string mode = Bag(p, Ev.BagMode) as string;
-            // Nell'RP si parla con chi e' vicino, col nome del personaggio. "//" davanti = tutto il server; "/me" = azione; "/l" = colleghi.
-            bool everyone = text.StartsWith("//", StringComparison.Ordinal), action = text.StartsWith("/me ", StringComparison.Ordinal), team = text.StartsWith("/l ", StringComparison.Ordinal);
+            // Da vicino si parla nell'RP (sempre), in Extraction e Rush District (con "/v"). "//" davanti = tutto il server; "/l" = colleghi.
+            bool everyone = text.StartsWith("//", StringComparison.Ordinal), team = text.StartsWith("/l ", StringComparison.Ordinal);
             string job = Bag(p, Ev.BagJob) as string;
             if (team && string.IsNullOrEmpty(job)) throw new RpcError(L.T("Non hai un lavoro"));
-            bool local = Ev.IsRp(mode) && !everyone && !team;
-            text = (everyone ? text.Substring(2) : action ? text.Substring(4) : team ? text.Substring(3) : text).Trim();
+            string kind = null;
+            if (everyone || team) text = text.Substring(everyone ? 2 : 3).Trim();
+            else kind = ChatRules.Command(ref text);
+            if (kind == null) kind = team ? "job" : Ev.IsRp(mode) && !everyone ? "near" : "all";
+            bool local = !everyone && !team && kind != "all";
+            float range = ChatRules.Range(mode, kind);
+            if (local && range <= 0) throw new RpcError(L.T("Qui la chat da vicino non c'è"));
+            if (kind == "dice") text = L.T("tira i dadi: {0} e {1}", _rng.Next(1, 7), _rng.Next(1, 7));
             if (text.Length == 0) return;
+            long now = GetGameTimer();
+            int slow = ChatRules.SlowMs(mode);
+            if (_chatAt.TryGetValue(p.Handle, out long before) && now - before < slow) throw new RpcError(L.T("Un attimo: qui si scrive un messaggio ogni {0} s", (slow / 1000f).ToString("0.#")));
+            _chatAt[p.Handle] = now;
+            text = ChatRules.Clean(text, _words ?? (_words = ChatRules.ReadWords(LoadResourceFile(GetCurrentResourceName(), "data/filtro.txt"))));
+            if (kind == "try") text += _rng.Next(2) == 0 ? L.T(" (ci riesce)") : L.T(" (non ci riesce)");
             string from = local || team ? Bag(p, Ev.BagChar) as string ?? p.Name : p.Name;
             Debug.WriteLine("[chat] " + p.Name + (local ? L.T(" (vicino, {0})", from) : "") + ": " + text);
-            string json = Json.Obj("action", "chat", "from", from, "id", me, "admin", !local && Perms.IsStaff(p), "text", text, "kind", action ? "me" : team ? "job" : local ? "near" : "all");
+            string json = Json.Obj("action", "chat", "from", from, "id", me, "admin", !local && Perms.IsStaff(p), "text", text, "kind", kind);
             var here = Srv.Position(me);
             int bucket = GetPlayerRoutingBucket(p.Handle);
             foreach (var o in Players)
-                if (team ? Bag(o, Ev.BagJob) as string == job : !local || (GetPlayerRoutingBucket(o.Handle) == bucket && Vector3.Distance(Srv.Position(int.Parse(o.Handle)), here) <= HearDistance)) Ui.Push(o, json);
+                if (team ? Bag(o, Ev.BagJob) as string == job : !local || (GetPlayerRoutingBucket(o.Handle) == bucket && Vector3.Distance(Srv.Position(int.Parse(o.Handle)), here) <= range)) Ui.Push(o, json);
         }
 
         private void OnRpc(Player p, int requestId, string name, string s, string number)
@@ -531,7 +602,10 @@ namespace Nexo
         private string AdminPlayers() => Json.Obj("players", Json.Arr(Players.Select(p => Json.Obj(
             "id", int.Parse(p.Handle), "name", p.Name, "ping", GetPlayerPing(p.Handle),
             "mode", Bag(p, Ev.BagMode) as string ?? Ev.Lobby,
-            "money", Conv.Long(Bag(p, Ev.BagCash)) + Conv.Long(Bag(p, Ev.BagBank))))));
+            "money", Conv.Long(Bag(p, Ev.BagCash)) + Conv.Long(Bag(p, Ev.BagBank)),
+            "job", Perms.JobOf(int.Parse(p.Handle)), "grade", Perms.GradeOf(int.Parse(p.Handle))))),
+            // Lavori di lavori.cfg con i nomi dei gradi: F10 li mostra senza un elenco scritto a mano.
+            "jobs", Json.Arr(Perms.Roles().All.Values.Select(r => Json.Obj("id", r.Id, "label", string.IsNullOrEmpty(r.Label) ? r.Id : r.Label, "grades", Quoted(r.Grades)))));
 
         private void OnDropped(Player p)
         {

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Res>ench_aimlab</Res><Side>Server</Side><Compat>true</Compat></PropertyGroup>
+  <ItemGroup><Compile Include="../../ShModes/*.cs" /></ItemGroup>
+  <Import Project="../../Side.props" />
+</Project>

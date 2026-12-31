@@ -24,6 +24,45 @@ namespace Nexo
         }
     }
 
+    /// <summary>
+    /// Orario del server scelto da F10 > Server. Si salva "f|secondi" (fermo) o "s|scarto" (scorre): lo scarto si somma all'ora vera,
+    /// quindi l'orario va avanti anche a server spento e resta uguale per tutti. Un giorno di gioco dura 48 minuti, come in GTA.
+    /// </summary>
+    internal static class ClockRules
+    {
+        public const string Default = "f|43200"; // mezzogiorno
+        public const int Day = 86400, Speed = 30; // secondi di gioco per ogni secondo vero
+
+        /// <summary>"HH:MM|0" o "HH:MM|1" (1 = scorre) nel testo da salvare; null se non valido.</summary>
+        public static string FromRequest(string text, long utcSeconds)
+        {
+            var p = (text ?? "").Split('|', ':');
+            if (p.Length != 3 || !Int(p[0], 23, out int h) || !Int(p[1], 59, out int m) || !Int(p[2], 1, out int run)) return null;
+            int at = h * 3600 + m * 60;
+            return run == 1 ? "s|" + Wrap(at - utcSeconds * Speed) : "f|" + at;
+        }
+
+        /// <summary>Testo salvato, se buono; altrimenti l'orario di fabbrica.</summary>
+        public static string Normalize(string saved)
+        {
+            var p = (saved ?? "").Split('|');
+            return p.Length == 2 && (p[0] == "f" || p[0] == "s") && Int(p[1], Day - 1, out _) ? saved : Default;
+        }
+
+        public static bool Runs(string saved) => Normalize(saved)[0] == 's';
+
+        /// <summary>Secondi di gioco dalla mezzanotte in questo momento.</summary>
+        public static int Now(string saved, long utcSeconds)
+        {
+            string v = Normalize(saved);
+            int n = int.Parse(v.Substring(2), CultureInfo.InvariantCulture);
+            return v[0] == 's' ? Wrap(n + utcSeconds * Speed) : n;
+        }
+
+        public static int Wrap(long seconds) => (int)((seconds % Day + Day) % Day);
+        private static bool Int(string t, int max, out int v) => int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out v) && v <= max;
+    }
+
     /// <summary>Punto di comparsa "x,y,z,direzione" dei file data/*.txt, senza dipendenze da FiveM (per i test).</summary>
     internal sealed class SpawnPoint
     {
@@ -90,20 +129,20 @@ namespace Nexo
             else { if (at >= lines.Count) lines.Add(line); else lines.Insert(at, line); }
         }
 
-        // ------------------------------------------------------------------ elenco semplice (Drift: data/partenze.txt)
-        public static List<SpawnPoint> ReadSpawnList(string text)
+        // ------------------------------------------------------------------ elenco semplice (Drift: data/partenze.txt, righe "spawn" o "checkpoint")
+        public static List<SpawnPoint> ReadSpawnList(string text, string word = "spawn")
         {
             var list = new List<SpawnPoint>();
             foreach (string line in Lines(text))
             {
                 if (IsComment(line)) continue;
                 var p = Fields(line);
-                if (p.Length >= 2 && string.Equals(p[0], "spawn", StringComparison.OrdinalIgnoreCase) && SpawnPoint.TryParse(p[1], out var s)) list.Add(s);
+                if (p.Length >= 2 && string.Equals(p[0], word, StringComparison.OrdinalIgnoreCase) && SpawnPoint.TryParse(p[1], out var s)) list.Add(s);
             }
             return list;
         }
 
-        public static string SetSpawnList(string text, int index, SpawnPoint point, out bool ok)
+        public static string SetSpawnList(string text, int index, SpawnPoint point, out bool ok, string word = "spawn")
         {
             ok = false;
             if (point == null || index < 0) return null;
@@ -113,34 +152,34 @@ namespace Nexo
             {
                 if (IsComment(lines[i])) continue;
                 var p = Fields(lines[i]);
-                if (p.Length < 2 || !string.Equals(p[0], "spawn", StringComparison.OrdinalIgnoreCase) || !SpawnPoint.TryParse(p[1], out _)) continue;
+                if (p.Length < 2 || !string.Equals(p[0], word, StringComparison.OrdinalIgnoreCase) || !SpawnPoint.TryParse(p[1], out _)) continue;
                 if (n++ == index) { lines[i] = p[0] + "|" + point.Csv(); ok = true; return Join(lines); }
             }
             return null;
         }
 
-        public static string AddSpawnList(string text, SpawnPoint point, out bool ok)
+        public static string AddSpawnList(string text, SpawnPoint point, out bool ok, string word = "spawn")
         {
             ok = false;
             if (point == null) return null;
             var lines = Lines(text);
-            InsertLine(lines, lines.Count, "spawn|" + point.Csv());
+            InsertLine(lines, lines.Count, word + "|" + point.Csv());
             ok = true;
             return Join(lines);
         }
 
-        /// <summary>Rimuove una partenza; rifiuta se ne resterebbe nessuna.</summary>
-        public static string RemoveSpawnList(string text, int index, out bool ok)
+        /// <summary>Rimuove una partenza; rifiuta se ne resterebbero meno di min.</summary>
+        public static string RemoveSpawnList(string text, int index, out bool ok, string word = "spawn", int min = 1)
         {
             ok = false;
-            if (index < 0 || ReadSpawnList(text).Count <= 1) return null;
+            if (index < 0 || ReadSpawnList(text, word).Count <= min) return null;
             var lines = Lines(text);
             int n = 0;
             for (int i = 0; i < lines.Count; i++)
             {
                 if (IsComment(lines[i])) continue;
                 var p = Fields(lines[i]);
-                if (p.Length < 2 || !string.Equals(p[0], "spawn", StringComparison.OrdinalIgnoreCase) || !SpawnPoint.TryParse(p[1], out _)) continue;
+                if (p.Length < 2 || !string.Equals(p[0], word, StringComparison.OrdinalIgnoreCase) || !SpawnPoint.TryParse(p[1], out _)) continue;
                 if (n++ == index) { lines.RemoveAt(i); ok = true; return Join(lines); }
             }
             return null;

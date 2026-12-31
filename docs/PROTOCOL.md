@@ -24,12 +24,18 @@ Contratti tra client, server, NUI e altre risorse. I nomi condivisi stanno in `s
 |---|---|---|---|
 | `Ev.Ready` (`ench_core:server:ready`) | — | `ServerMain.OnReady` | Avvia la sessione legata alla license; porta nella stanza personaggi |
 | `Ev.Spawned` (`ench_core:server:spawned`) | — | `ServerMain.OnSpawned` | Conferma comparsa avvenuta |
-| `Ev.Died` (`ench_core:server:died`) | `killerId` (int), `arma` (hash) | `ServerMain.OnDied` | Vittima dichiara l'uccisore; il server verifica partita, distanza, tempi, usura e paga/rinasce |
+| `Ev.Died` (`ench_core:server:died`) | `killerId` (int), `arma` (hash), `testa` (bool, solo per l'elenco delle uccisioni) | `ServerMain.OnDied` | Vittima dichiara l'uccisore; il server verifica partita, distanza, tempi, usura e paga/rinasce |
 | `Ev.Trunk` (`ench_core:server:trunk`) | `idReteAuto` (int; `0` = cruscotto dell'auto su cui è seduto) | `ServerMain.Stash` | Apre baule/cruscotto dopo controlli (distanza, bucket, chiusura a chiave) |
 | `Ev.Deposit` (`ench_core:server:deposit`) | — | `ServerMain.Stash` | Apre il deposito personale se vicino a un punto `deposito` |
 | `Ev.StashClose` (`ench_core:server:stashClose`) | — | `ServerMain.Stash` | Chiude il contenitore aperto |
+| `Ev.Hand` (`ench_core:server:hand`) | int | `ServerMain.Hands` | Mette nell'inventario l'oggetto in mano |
+| `Ev.HandGive` (`ench_core:server:handGive`) | id giocatore | `ServerMain.Hands` | Porge l'oggetto in mano a chi è vicino (Full RP) |
+| `Ev.HandTake` (`ench_core:server:handTake`) | id giocatore | `ServerMain.Hands` | Prende in mano l'oggetto che l'altro porge |
+| `Ev.Pick` (`ench_core:server:pick`) | id oggetto a terra | `ServerMain.Hands` | Raccoglie da terra, controllando distanza, posto e peso |
 | `ench_drift:server:chain` | punti della catena (int) | `DriftMode` | Segnala punteggio drift (validato e limitato) |
 | `ench_drift:server:reset` | — | `DriftMode` | Rimette l'auto alla partenza (Backspace) |
+| `ench_pvp:server:action` | azione (`sync`, `select|mappa|formato|arma|round`, `join|mappa|formato|arma|round`, `leave`) | `PvpMode` | Menu F6 di PvP Mappe: scelta di mappa, formato 1v1/2v2/3v3 e una sola arma, coda e uscita; il server valida tutto |
+| `ench_pvpsquadre:server:action` | azione (`sync`, `select|formato|squadra|arma|mappa`, `join|formato|squadra|arma|mappa`, `vote|mappa`, `leave`) | `PvpSquadreMode` | Menu F6 di PvP Squadre: formato 3/4/5, squadra `A`/`B` (o `0`/`1`), una sola arma, mappa facoltativa (`""` = rotazione) o voto; coda per formato e squadra, uscita; il server valida tutto |
 | `ench_jobs:server:duty` | — | `JobsServer` | Inizia/finisce il turno (solo in sede) |
 | `ench_jobs:server:done` | `tappa` (int) | `JobsServer` | Segnala compito completato (verifica posizione, tempo, auto di servizio) |
 | `ench_jobs:server:revive` | `idGiocatore` (int) | `JobsServer` | Medico rianima un ferito vicino |
@@ -48,20 +54,24 @@ Contratti tra client, server, NUI e altre risorse. I nomi condivisi stanno in `s
 | `Ev.CFreeze` | millisecondi (0 = sblocca) | Blocca il movimento per l'attesa (es. 4000 nel Duello) |
 | `Ev.CLoadout` | `armi` (`"WEAPON_X:colpi,..."`), `armatura` | Equipaggiamento della modalità |
 | `Ev.CMode` | modalità | Cambio modalità lato client |
-| `Ev.CTeam` | squadra | Squadra nella Gang War |
+| `Ev.CTeam` | squadra | Squadra nella Gang War, in PvP Mappe e in PvP Squadre (`0` = A, `1` = B, `-1` = nessuna squadra) |
 | `Ev.CVehicle` | `idReteAuto`, `stock` (bool facoltativo) | Fai salire il giocatore sull'auto creata dal server; `stock = true` (veicolo di proprietà) evita i potenziamenti forzati di motore/freni/cambio/turbo |
 | `Ev.CWeapon` | `arma`, `colpi` (`0` = solo impugna, `-1` = togli) | Metti/togli arma di mano |
 | `Ev.CHurt` | danno, salute minima | Effetto colpo subito |
 | `Ev.CTeleport` | x, y, z, `sulTerreno` (bool, facoltativo) | Teletrasporto (admin, guida, ritorno). Con `sulTerreno = true` (segnaposto sulla mappa) scende in verticale sul terreno dopo il caricamento della zona |
-| `Ev.CNoclip` (`ench_core:client:noclip`) | `acceso` (bool) | Accende/spegne il volo noclip dell'admin (WASD, Spazio/Ctrl, Shift veloce, senza collisioni) |
+| `Ev.CNoclip` (`ench_core:client:noclip`) | `acceso` (bool) | Accende/spegne il volo noclip dell'admin (personaggio invisibile, WASD, E/Spazio su, Q/Ctrl giù, rotella velocità, Shift veloce, Alt lento) |
+| `Ev.CNoclipHint` (`ench_nui:client:noclip`) | `acceso`, `marcia`, `marce`, `km/h` | locale, da ench_core a ench_nui: mostra tasti e velocità del volo |
 | `Ev.CHeal` | salute da ridare (vuoto = tutto) | Cura (kit medico, admin, medico) |
 | `Ev.CJail` (`ench_core:client:jail`) | `inCella` (bool), x, y, z, direzione, secondi, motivo | Arresto (`true`: teletrasporto in cella, ammanettato, bloccato, invincibile, niente armi) o rilascio (`false`: toglie blocchi e riporta alle coordinate) — M4 |
 | `Ev.CLook` (`ench_core:client:look`) | aspetto (CSV di 69 valori) | Applica il look al personaggio (subito se è in gioco fuori dalla stanza/anteprima, e alle prossime comparse); usato da creazione/modifica, acquisti di abbigliamento (M5) e ritorno in lobby |
 | `Ev.CLook` | aspetto | Aspetto da applicare alle prossime comparse |
 | `Ev.CTrunk` | `idReteAuto`, `aperto` (bool) | Animazione portellone per gli altri |
 | `Ev.CPush` (`ench_nui:client:push`) | JSON già pronto | Messaggio del server alla NUI (`action`, ...) |
+| `ench_pvp:client:state` | JSON per la NUI (`action: "pvp"`) | Stato del menu di PvP Mappe, inoltrato dal client a `Ev.CPush` |
+| `ench_pvpsquadre:client:state` | JSON per la NUI (`action: "pvpsquadre"`) | Stato del menu di PvP Squadre (mappe, armi, scelta, coda per squadra, voti, partita), inoltrato dal client a `Ev.CPush` |
+| `ench_pvp:client:kit`, `ench_pvpsquadre:client:kit` | squadra (0, 1) o -1 | Divisa Nexo 6 da indossare in partita; -1 ridà i vestiti di prima. La scelta dei pezzi (`kit|0,1,2,-1` dal menu) resta nel client e non arriva al server |
 
-Altri eventi interni lato client: `ench_nui:client:open` (apre una schermata: `"phone"`, `"admin"`, `"shop"`, `"cloth"`, `"armory"`, ...), `ench_nui:client:rpc` (risposta RPC: `requestId`, `ok`, `risultato`), `ench_nui:client:stats`/`screens`/`hello`, `ench_core:client:spawned`/`studioReady` (bool `edit`, bool `skin`)/`camera`/`previewLook`/`turn`/`clothPreview`/`clothEnd` (M5: apre/chiude l'anteprima dal vivo del negozio di abbigliamento, con `previewLook` che applica il look mostrato senza salvarlo), `ench_jobs:client:step`/`call`, `ench_gangwar:client:zones`.
+Altri eventi interni lato client: `ench_nui:client:open` (apre una schermata: `"phone"`, `"admin"`, `"shop"`, `"cloth"`, `"armory"`, ...), `ench_nui:client:rpc` (risposta RPC: `requestId`, `ok`, `risultato`), `ench_nui:client:stats`/`screens`/`hello`, `ench_core:client:spawned`/`studioReady` (bool `edit`, bool `skin`)/`camera`/`previewLook`/`turn`/`clothPreview`/`clothEnd` (M5: apre/chiude l'anteprima dal vivo del negozio di abbigliamento, con `previewLook` che applica il look mostrato senza salvarlo), `ench_jobs:client:step`/`call`, `ench_gangwar:client:zones`, `ench_gangwar:client:npc` (ordini dei Ballas, `GangOrder`), `ench_gangwar:client:npcDown` (`net`, `effetto`), `nexo_minimappa:client:npc` (ped da mostrare sul radar, separati da virgola). Dal client: `ench_gangwar:server:seen` (id di rete dei Ballas che lo vedono) e `ench_gangwar:server:shot` (arma silenziata).
 
 ## Eventi locali (server ↔ server, con token)
 
@@ -84,6 +94,7 @@ Altri eventi interni lato client: `ench_nui:client:open` (apre una schermata: `"
 | `Ev.LReport` (`ench_core:l:report`) | id giocatore, testo | `ench_nui` (`/report` in chat o dal pannello Comandi) → `ench_core` (crea la segnalazione `report:<id>`, avvisa gli admin online e conferma al giocatore) |
 | `Ev.LSkin` (`ench_core:l:skin`) | id giocatore | `ench_nui` (`/skin` in chat o dal pannello Comandi) → `ench_core` (riapre il creatore completo sul personaggio attuale, solo nella lobby; al salvataggio RPC `char:skin`) |
 | `Ev.LDriftCar` (`ench_drift:l:car`) | id giocatore, modello (facoltativo) | `ench_nui` (`/auto <modello>` in chat o dal pannello Comandi) → `ench_drift` (cambia l'auto nel Drift; fuori dal Drift avvisa il giocatore) |
+| `Ev.LDriftRace` (`ench_drift:l:race`) | id giocatore, testo (vuoto, giri, `esci`, `stop`) | `ench_nui` (`/gara` o `/race` in chat) → `ench_drift` (gare a checkpoint; il client riceve `ench_drift:client:race` con il prossimo checkpoint) |
 | `Ev.LScreen` (`ench_nui:l:screen`) | id admin, argomento (larghezza o `via`) | `ScreenServer` di `ench_nui` (pannello Comandi `schermo`) → piazza/toglie il maxischermo davanti all'admin, come il comando in gioco |
 | `Ev.LJail` (`ench_core:l:jail`) | id giocatore | `ench_core` → `ench_jobs` (arresto: chiude il turno di lavoro attivo, M4) |
 | `Ev.LSOS` (`ench_core:l:sos`) | id giocatore | `ench_nui` (`/soccorso` in chat) → `ench_jobs` (chiamata di soccorso ai medici in turno, M4) |
@@ -111,7 +122,7 @@ Risposta: `requestId, ok (bool), risultato (stringa, JSON o messaggio d'errore)`
 | Nome | Cooldown | Permesso | Testo / numero | Risposta |
 |---|---|---|---|---|
 | `ping` | 500 | no | — | `{"ok":true}` |
-| `modes:list` | 300 | no | — | `{current, modes}` (da `gamemode` e `ench_modes`) |
+| `modes:list` | 300 | no | — | `{current, online, modes}` (da `gamemode` e `ench_modes`) |
 | `modes:set` | 1000 | no | testo = id modalità | `{}` (invia `Ev.LSetMode`) |
 | `bank:move` | 500 | no | numero = importo ± | `{}` (invia `Ev.LBank`) |
 | `phone:apps` | 500 | no | — | JSON elenco app del telefono registrate (`ench_phone_apps`) |
@@ -123,17 +134,43 @@ Risposta: `requestId, ok (bool), risultato (stringa, JSON o messaggio d'errore)`
 | `chat:send` | 800 | no | testo (max 200; `//` tutto il server, `/me ` azione, `/l ` colleghi, `/report <testo>` segnalazione agli admin, `/soccorso`/`/sos` chiamata ai medici in turno, `/skin` rifai il personaggio nella lobby, `/auto <modello>`/`/car` cambia l'auto nel Drift, `/noclip`/`/nc` vola con il permesso Noclip, `/back`/`/torna` torna al punto precedente con il permesso Teletrasporto) | `{}` (per `/report`, `/soccorso`, `/skin`, `/auto` passa un evento locale a `ench_core`/`ench_jobs`/`ench_drift`; `/noclip` e `/back` girano sul giocatore; non appaiono in chat) |
 | `admin:open` | 500 | staff | — | `{}` (apre la schermata admin) |
 | `admin:me` | 300 | staff | — | `{owner, perms, all, noclip}`: permessi effettivi (`all` = `*`) e stato del noclip |
-| `admin:players` | 500 | staff | — | `{players:[{id,name,ping,mode,money}]}` |
+| `admin:players` | 500 | staff | — | `{players:[{id,name,ping,mode,money,job,grade}],jobs:[{id,label,grades}]}` |
 | `admin:goto` / `admin:bring` | 300 | teletrasporto | numero = id giocatore | `{}` (prima memorizza il punto di chi si sposta per Torna indietro) |
 | `admin:tp` | 500 | teletrasporto | testo = `x,y,z` del segnaposto (max 15000 in x/y, -3000..8000 in z) | `{}` (memorizza il punto attuale, `Ev.CTeleport` con `sulTerreno = true`, scrive `admin:tp`; rifiutato in cella o in istanza `bucket >= 8000`) |
 | `admin:back` | 500 | teletrasporto | — | `{}` (riprende l'ultima mossa dell'admin: riporta l'admin o il giocatore portato qui al punto e bucket di prima; scrive `admin:back`; "Nessun punto precedente" se vuoto) |
+| `admin:quick` | 500 | uno qualsiasi | — | apre il menu admin rapido (F11) |
 | `admin:noclip` | 300 | noclip | — | `{on}` (accende/spegne `Ev.CNoclip`, scrive `admin:noclip`; rifiutato in cella) |
 | `admin:heal` / `admin:lobby` / `admin:kick` | 300 | giocatori | numero = id giocatore | `{}` |
 | `admin:item` | 300 | economia | testo = oggetto, numero = id | `{}` |
 | `admin:cash` | 300 | economia | testo = importo (±1..1.000.000), numero = id | `{}` |
 | `admin:resources` | 500 | risorse | — | `{resources:[{name,state,protected}]}` (tutte le risorse con stato; `protected` = `ench_core` ed `ench_nui`) |
-| `admin:resource` | 500 | risorse | testo = `azione\|risorsa` (`start`, `stop`, `restart`) | `{resources:[...]}` (esegue `ExecuteCommand`, scrive `admin:risorsa`; rifiuta risorsa inesistente, azione storta, stop/riavvio di `ench_core` ed `ench_nui` e permesso `add_ace resource.ench_nui command.*` mancante) |
+| `admin:resource` | 500 | risorse | testo = `azione\|risorsa` (`start`, `stop`, `restart`) | `{resources:[...]}` (esegue `ExecuteCommand`, scrive `admin:risorsa`; rifiuta risorsa inesistente, azione storta, stop di `ench_core` ed `ench_nui` e permesso `add_ace resource.ench_nui command.*` mancante) |
+| `admin:update` | 1000 | risorse | nessuno | `{resources:[...], update:{alive, ready, busy, last, ok}}`: chiede a `ench_aggiorna` (evento locale `ench_aggiorna:applica`) di copiare il pacchetto e riavviare le risorse cambiate. I riavvii di `admin:resource` passano da `ench_aggiorna:riavvia`, che riaccende anche chi dipende dalla risorsa |
 | `admin:command` | 500 | comandi + permesso del modulo | testo = riga di comando (max 300, senza caratteri di controllo); ammette anche i comandi della chat `/skin`, `/report <testo>`, `/soccorso`/`/sos`, `/auto <modello>`/`/car`, `/back`/`/torna`, `/noclip`/`/nc` e `schermo`/`screen` | `{}` (i comandi della chat e `schermo` girano sul giocatore admin con gli eventi locali `Ev.LSkin`/`Ev.LReport`/`Ev.LSOS`/`Ev.LDriftCar`/`Ev.LScreen`; i comandi di `ench_core` passano ad `admin:run` e `lavoro` a `jobs:admin`, che rispondono `{output}` con le righe della console o con l'errore; in console vanno solo `start`/`stop`/`restart`/`ensure <risorsa>` (permesso risorse), `refresh` ed `esempio <id>`; ogni comando chiede il permesso del suo modulo (`AdminPerms.CommandPerm`); scrive `admin:comando`) |
+
+### Eventi fra le risorse del client (`ench_nui`)
+
+| Evento | Dati | Uso |
+|---|---|---|
+| `ench_nui:client:mod:<risorsa>` | azione, testo (max 4096) | dalla pagina alla risorsa (`toMod`) |
+| `ench_nui:client:push` | JSON | dalla risorsa alla pagina |
+| `ench_nui:client:view` | motivo, acceso | mette in pausa le telecamere di `ench_camera` |
+| `ench_camera:client:first` | acceso | prima persona di Nexo a piedi (tasto I): chi disegna un'altra terza persona si ferma |
+| `ench_nui:client:hudWanted` | visibile | HUD acceso o spento dal menu di pausa o da F7: lo segue `nexo_minimappa` |
+| `ench_nui:client:mod:hud` | `posti`, testo | posti scelti da F7 per i pezzi disegnati da altre risorse: `pezzo:x,y,grandezza,rotazione,nascosto;...` (minimappa, quadrante, cruscotto) |
+| `ench_nui:client:hudAsk` | misura JSON o vuoto | una risorsa chiede di ricevere di nuovo i posti |
+| `ench_nui:client:cruscotto` | visibile | il cruscotto delle moto (`ench_mirage/html`) o del Drift (`ench_drift/html`) è a schermo: `ench_nui` toglie il suo tachimetro |
+| `ench_nui:client:mod:nos` | `leggi`, `scegli`, `salva`, `prova`; testo `stile` o `stile|grandezza|colore` | guida F1 del Drift verso `ench_drift` (`NosEffects.cs`); risponde con il messaggio NUI `nosFx` (`style`, `looks`) |
+| `ench_nui:client:mod:uccisioni` | `leggi`, `scegli` (effetto), `mostra` (`1`/`0`), `prova` | guida F1 della Gang War verso `ench_gangwar` (`KillShow.cs`); risponde con il messaggio NUI `killFx` (`style`, `on`). La cam di morte usa il messaggio `deathCam` (`card`: `by`, `team`, `weapon`, `meters`, `head`, `ms`, oppure `null`) |
+| `ench_nui:client:mod:tachimetri` | `leggi`, `scegli`, `sposta`, `prova`, `salva`, `azzera`; testo `id` o `id|x|y|grandezza` | guida F1 del Drift verso `ench_drift` (centro in millesimi, grandezza 50-200); risponde con il messaggio NUI `dials` (`style`, `places`) |
+| `ench_nui:client:torch` | acceso | torcia del telefono accesa o spenta; chi tiene il telefono in mano può restare in posa: luce e braccio li muove `NuiClient.Torch.cs` |
+| `ench_nui:client:hand` | vero, falso | il mouse muove la torcia: la prima persona di `ench_camera` tiene fermo lo sguardo |
+| `ench_nui:client:zoom` | ingrandimento (testo, da 1) | la prima persona di `ench_camera` stringe il campo (torcia: tasto destro e rotella) |
+| `ench_nui:client:aimCam` | acceso | un modulo mira con una sua telecamera in terza persona: la pagina disegna il mirino, che GTA lì non mostra |
+| `ench_nui:client:keepInput` | acceso | lascia passare i comandi di gioco con un menu aperto |
+| `ench_nui:client:phoneOutside` | vero, falso | uno script ha un suo telefono pronto: in Full RP e Semi RP F3 apre quello, le app di NEXO passano su F9. Da rimandare a ogni `ench_nui:client:ready` |
+| `ench_nui:client:phoneOutsideOpen` | vero, falso | quel telefono è aperto adesso: gli altri tasti di NEXO tacciono e F3 lo chiude |
+| `ench_nui:client:phoneKey` | nessuno | da `ench_nui` allo script: apri il telefono, o chiudilo se è aperto |
 
 ### Girate a `ench_core` (`RpcHost` in `ServerMain.Characters.cs`)
 
@@ -144,13 +181,23 @@ Risposta: `requestId, ok (bool), risultato (stringa, JSON o messaggio d'errore)`
 | `char:skin` | 1000 | nome\|cognome\|aspetto | Solo nella stanza con il creatore completo aperto da `/skin`: aggiorna nome, cognome, corpo e aspetto dello stesso personaggio (soldi, oggetti e progressi restano), scrive `personaggio:skin` e torna in lobby; `char:look` vuoto annulla |
 | `inv:get` | 150 | — | Borsa + eventuale contenitore aperto |
 | `inv:move` | 150 | numero = `da * 100 + a` (posti 0-based della borsa) | Sposta/unisce/scambia nella borsa |
-| `inv:use` / `inv:drop` | 150 | numero = posto (0-based) | Usa (cibo, acqua, kit, arma, telefono, oggetti di altri) / butta |
+| `inv:use` / `inv:drop` | 150 | numero = posto (0-based); `inv:drop`: testo = quantità, vuoto = tutto | Usa (cibo, acqua, kit, arma, telefono, oggetti di altri) / getta: a terra nei due RP, distrutto altrove |
 | `inv:put` | 150 | testo = `da|posto|a|posto|quantità|oggetto` (`b` = borsa, `s` = contenitore; posto `-1` = dove c'è spazio; quantità `0` = tutto) | Spostamento tra borsa e deposito/baule/cruscotto aperto |
+| `inv:sort` | 150 | numero = `0` borsa, `1` contenitore aperto | Riordina lo Zaino o il contenitore |
+| `inv:hand` | 500 | testo = `posto|quantità|oggetto` (quantità `0` = tutto) | Solo Full RP: prende l'oggetto in mano |
+| `inv:store` | 150 | numero = `0` nella borsa, `1` a terra | Toglie l'oggetto dalla mano |
+| `inv:near` | 150 | — | Persone abbastanza vicine per dare oggetti (Semi RP) |
+| `inv:exam` | 150 | numero = posto del contenitore | Guarda un oggetto coperto (scoperta graduale); il tempo lo tiene il server |
+| `lab:get` `lab:new` `lab:sort` `lab:put` `lab:exam` | 150 | come `inv:` | Laboratorio della lobby: borsa e cassa finte, mai gli oggetti veri |
+| `lab:set` | 150 | testo = `scoperta` o `tasche`, numero = 0/1 | Accende o spegne una regola nel laboratorio |
+| `admin:handList` `admin:handSave` | — | testo = `u:oggetto` o `h:oggetto`, `\|`, posa (`HandPose`) | Posizione degli oggetti in mano per tutti (permesso Server); pubblicata nello state bag globale `nexo_mano` |
+| `inv:give` | 500 | testo = `idServer|posto:quantità:oggetto,…` | Solo Semi RP: dà più oggetti insieme, tutto o niente |
 | `shop:list` / `shop:buy` | 150 | testo = nome oggetto, numero = quantità | Negozio (lobby, Drift, RP, con prezzi per modalità) |
 | `rp:rent` | 1000 | mezzo | Noleggio auto nell'RP |
 | `admin:ledger` | 500 | testo = filtro (conto/chi/motivo/controparte), numero = righe (default 50, max 500) | Permesso Comandi e registri (controllato da `NuiServer`); JSON dei movimenti dal più recente |
 | `admin:log` | 500 | testo = filtro (chi/azione/dettaglio), numero = righe (default 50, max 500) | Permesso Comandi e registri o Accessi e approvati; JSON delle azioni dal più recente |
 | `admin:server` | 500 | — | Stato personalizzazione server: `{weather, weathers, modes:[{id,label,resource,live,groups:[{id,name,kind,min,points:[{x,y,z,h}]}]}]}` |
+| `admin:clock` | 500 | testo = `HH:MM\|0` (fermo) o `HH:MM\|1` (scorre, un giorno in 48 minuti) | Salva `server_clock`, invia `Ev.CClock` (secondi dalla mezzanotte, scorre) a tutti, scrive `admin:orario`; risponde con `admin:server` |
 | `admin:weather` | 500 | testo = tipo di meteo (es. `RAIN`) | Salva `server_weather`, invia `Ev.CWeather` a tutti, scrive `admin:meteo`; risponde con `admin:server` |
 | `admin:spawn` | 500 | testo = `operazione\|modalità\|gruppo` (`set`, `add`, `remove`, `undo`), numero = indice del punto | Permesso Server; usa posizione e direzione dell'admin; lobby/stanza in KVP, gli altri riscrivono il `data/*.txt` della risorsa e la riavviano; scrive `admin:spawn`; risponde con `admin:server` |
 | `admin:staff` | 500 | — | Permesso Staff e permessi; `{staff:[{license, name, perms, all, by, since, when, online, id}], online:[{id, name, license, role, perms, all}]}` (`role`: `owner`, `staff` o `""`) |
@@ -271,6 +318,7 @@ Global State:
 | `ench_jobs` | `lavoro|nome|icona|colore|x,y,z,dir|rianima;...` (`*` = centro impiego) |
 | `ench_jobroles` | `lavoro|aperto(1/0)|ultimo grado|grado1~grado2~...|cassa(1/0)|grado cassa|stipendio(1/0)|secondi stipendio|nome|polizia(1/0);...` (ruoli e regole dei lavori da `lavori.cfg`; i campi dopo il quarto sono facoltativi con riserve: cassa sì, grado cassa = ultimo, stipendio sì, 600 s, nome vuoto, polizia no; il lavoro è "capo" solo se `aperto = 0` e grado = ultimo; per la cassa vale `grado >= grado cassa`; `polizia = 1` dal flag `poteri = polizia`, M4) |
 | `ench_phone_apps` | JSON `[{id, label, icon, color, rpc, modes}]` (app del telefono registrate con `RegisterPhoneApp`) |
+| `ench_showroom` | `modello|scritta|x,y,z,dir|colore1|colore2;...`: auto esposte, lette da `ShowroomClient` |
 | `ench_garages` | `tipo|id|nome|x,y,z,dir|valore;...`: `garage` (posti), `sequestro` (costo di uscita), `concessionario` (0). Letto da `RpClient` per i blip in mappa e usato da `ench_core` per distanze e tariffe |
 | `ench_shops` | stringa con i punti negozio (usata anche da `ench_core` per la distanza) |
 | `ench_deposits` | stringa con i punti deposito personale |
@@ -288,6 +336,8 @@ Inviati con `Ui.Push` / `SendNuiMessage` (JSON con campo `action`) e ascoltati i
 |---|---|
 | `setMenu` | `{menu}` (apre/chiude una schermata: `modes`, `rp`, `phone`, `inventory`, `shop`, `cloth`, `armory`, `casa`, `attivita`, `admin`, `chat`, `pause`, ...) |
 | `hud`, `hudVisible`, `stats` | valori HUD e statistiche del personaggio |
+| `settings`, `fps` | impostazioni del menu di pausa `{boost, lod, showFps, fps, hud, view, voice}` e fotogrammi al secondo |
+| `padDevice` | `{on, only}`: controller in uso, "Pad friendly" scelto |
 | `match` | stato partita (null = nessuna) |
 | `notify` | `{kind, text}` (`info`, `ok`, `warn`, `error`, `money`) |
 | `kill` | riga kill feed |
@@ -298,7 +348,7 @@ Inviati con `Ui.Push` / `SendNuiMessage` (JSON con campo `action`) e ascoltati i
 | `chat`, `chatClear`, `chatHint` | chat e suggerimenti comandi |
 | `lookLimits`, `gotItem`, `quickUse` | creatore personaggio (`lookLimits` = `{sex, look, max}`), notifica oggetto, uso rapido (tasto 1–5) |
 
-Chiamate `fetchNui` della pagina (callback C# lato client in `src/ench_nui/Client/NuiClient.cs`, strict mode attivo): `ready`, `rpc`, `close`, `open`, `pause` (azione `quit`/...), `look`, `camera`, `turn`, `screens`, `command`. In `web/src/lib/nui.ts` un 403 in strict mode **non lancia**: va controllato `response.ok`.
+Chiamate `fetchNui` della pagina (callback C# lato client in `src/ench_nui/Client/NuiClient.cs`, strict mode attivo): `ready`, `rpc`, `close`, `open`, `pause` (azione `quit`/...), `look`, `camera`, `turn`, `screens`, `command`, `setting` (`{key, value}`: `boost`, `lod`, `fps`, `hud`, `view`, `voice`, `voiceReset`, `pad`), `pauseCamera` (`{view, ms, dof}`). In `web/src/lib/nui.ts` un 403 in strict mode **non lancia**: va controllato `response.ok`.
 
 ## Export e avvisi pubblici
 

@@ -20,6 +20,12 @@ function Leggi-Appunti {
     try { return [string](Get-Clipboard -Raw -ErrorAction Stop) } catch { return '' }
 }
 
+# Aggiornamenti a server acceso: aggiorna.ps1 resta in ascolto in questa stessa finestra e si spegne con il server.
+if (-not $Cambia) {
+    $aggiorna = Join-Path $PSScriptRoot 'aggiorna.ps1'
+    try { if (Test-Path -LiteralPath $aggiorna) { Start-Process -FilePath 'powershell' -ArgumentList "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$aggiorna`" -Guarda" -NoNewWindow } } catch { }
+}
+
 try {
     $origine = if (Test-Path -LiteralPath $segreto) { $segreto } else { $esempio }
     $testo = [IO.File]::ReadAllText($origine)

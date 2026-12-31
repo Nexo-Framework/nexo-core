@@ -87,7 +87,7 @@ if (-not $SkipLua) {
     } else {
         Push-Location -LiteralPath (Join-Path $root 'test\lua')
         try {
-            Invoke-Checked $luaExe @('prova.lua') 'prova.lua'
+            foreach ($p in 'aggiorna.lua', 'moduli.lua', 'prova.lua') { Invoke-Checked $luaExe @($p) $p }
         } catch { $failures.Add("lua: $($_.Exception.Message)") } finally { Pop-Location }
     }
 }

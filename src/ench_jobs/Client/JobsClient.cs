@@ -30,11 +30,13 @@ namespace Nexo
         private Vector3 _at, _where;
         private string _text, _scenario, _scene;
         private bool _placed;
+        private string _pressed = ""; // punto di Nexo Target appena usato
 
         public JobsClient()
         {
             _bag = "player:" + GetPlayerServerId(PlayerId());
             On.Event(EventHandlers, Ev.CMode, a => Set(Ev.IsRp(a.Str(0))));
+            Target.Init(EventHandlers, id => _pressed = id);
             On.Event(EventHandlers, "ench_jobs:client:step", a =>
             {
                 bool ride = _kind == Pickup && a.Int(1) == Dropoff; // il cliente resta a bordo
@@ -66,6 +68,8 @@ namespace Nexo
             _near = null;
             _step = 0;
             _busy = false;
+            _pressed = "";
+            Target.Clear();
             Clear(true);
             foreach (int b in _blips) { int blip = b; RemoveBlip(ref blip); }
             _blips.Clear();
@@ -196,26 +200,31 @@ namespace Nexo
             int ped = PlayerPedId();
             Vector3 me = GetEntityCoords(ped, true);
             bool step = _step != 0 && Flat(me, _where) < 60f;
-            if (_near == null && !step && _downed == 0) { await Delay(250); return; }
-            if (_busy) return;
+            if (_near == null && !step && _downed == 0) { Target.Clear(); await Delay(250); return; }
+            if (_busy) { Target.Clear(); return; }
             bool walking = !IsPedInAnyVehicle(ped, false);
+            if (_near == null) Target.Remove("sede");
+            if (_downed == 0) Target.Remove("ferito");
+            if (!step) { Target.Remove("compito"); Target.Remove("fermo"); }
 
             if (_near != null)
             {
                 Circle(_near.At, 1.4f, 52, 211, 153);
-                if (walking && Vector3.Distance(me, _near.At) < 2.2f)
+                float far = Vector3.Distance(me, _near.At);
+                if (far > 8f) Target.Remove("sede");
+                else if (Target.Ready || (walking && far < 2.2f))
                 {
                     string mine = GetStateBagValue(_bag, Ev.BagJob) as object as string ?? "";
                     bool duty = GetStateBagValue(_bag, Ev.BagDuty) as object is bool b && b;
-                    if (_near.Job == "*") { if (Press(L.T("Centro impiego"))) TriggerEvent("ench_nui:client:open", "jobs"); return; }
-                    if (_near.Job != mine) { Help(L.T("Sede: {0}. Per lavorare qui vai al centro impiego", _near.Label)); return; }
-                    if (Press(duty ? L.T("Finisci il turno") : L.T("Inizia il turno"))) TriggerServerEvent("ench_jobs:server:duty");
-                    return;
+                    if (_near.Job == "*") { if (Press("sede", _near.At, L.T("Centro impiego"), L.T("Apri"))) TriggerEvent("ench_nui:client:open", "jobs"); }
+                    else if (_near.Job != mine) Tell("sede", _near.At, L.T("Sede: {0}. Per lavorare qui vai al centro impiego", _near.Label), 2.2f);
+                    else if (Press("sede", _near.At, duty ? L.T("Finisci il turno") : L.T("Inizia il turno"), _near.Label)) TriggerServerEvent("ench_jobs:server:duty");
+                    if (walking && far < 2.2f) return;
                 }
             }
             if (_downed != 0 && walking)
             {
-                if (Press(L.T("Soccorri"))) await Rescue(ped);
+                if (Press("ferito", GetEntityCoords(GetPlayerPed(_downed), true), L.T("Soccorri"), "")) await Rescue(ped);
                 return;
             }
             if (!step) return;
@@ -223,16 +232,17 @@ namespace Nexo
             if (_kind == Pickup || _kind == Dropoff)
             {
                 Circle(_where, 5f, 250, 204, 21);
-                if (walking || Flat(me, _where) > 9f) return;
-                if (GetEntitySpeed(GetVehiclePedIsIn(ped, false)) > 1.5f) { Help(L.T("Fermati")); return; }
+                if (walking || Flat(me, _where) > 9f) { Target.Remove("fermo"); return; }
+                if (GetEntitySpeed(GetVehiclePedIsIn(ped, false)) > 1.5f) { Tell("fermo", _where, L.T("Fermati"), 9f); return; }
                 if (_kind == Pickup) await Board(ped); else await GetOff();
                 return;
             }
             Circle(_where, _kind == BackToBase ? 3f : 1.2f, 250, 204, 21);
-            if (Flat(me, _where) > (_kind == BackToBase ? 8f : 2f)) return;
-            if (_kind == BackToBase) { _busy = true; Finish(); return; }
-            if (!walking) { Help(L.T("Scendi dall'auto")); return; }
-            if (Press(_text)) await Work(ped);
+            float reach = Flat(me, _where);
+            if (_kind == BackToBase) { if (reach <= 8f) { _busy = true; Finish(); } return; }
+            if (reach > (Target.Ready ? 8f : 2f)) { Target.Remove("compito"); return; }
+            if (!walking) { if (reach <= 2f) Tell("compito", _where, L.T("Scendi dall'auto"), 2f); else Target.Remove("compito"); return; }
+            if (Press("compito", _where, _text, "", 2f)) await Work(ped);
         }
 
         private static void Circle(Vector3 v, float size, int r, int g, int b)
@@ -245,10 +255,25 @@ namespace Nexo
             EndTextCommandDisplayHelp(0, false, true, -1);
         }
 
-        private static bool Press(string text)
+        /// <summary>Punto con il tasto: vero nel fotogramma in cui viene usato.</summary>
+        private bool Press(string id, Vector3 at, string text, string sub, float use = 2.2f)
         {
+            if (Target.Ready)
+            {
+                Target.Set(id, at, text, sub, use: use);
+                if (_pressed != id) return false;
+                _pressed = "";
+                return true;
+            }
             Help("~INPUT_CONTEXT~ " + text);
             return IsControlJustPressed(0, ControlUse);
+        }
+
+        /// <summary>Solo un avviso, senza tasto; vale anche in macchina.</summary>
+        private static void Tell(string id, Vector3 at, string text, float use)
+        {
+            if (Target.Ready) Target.Set(id, at, text, color: "#facc15", use: use, see: Math.Max(7f, use), aim: 1f, key: false, car: true);
+            else Help(text);
         }
 
         // ================================================================== azioni

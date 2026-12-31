@@ -1,0 +1,11 @@
+# CONCESSIONARIO SUL POSTO. Dopo una modifica riavvia il server.
+#   consegna | id del concessionario (garage.txt) | x,y,z,direzione     dove compare l'auto comprata lì
+#   posto    | id del concessionario | modello (veicoli.txt) | x,y,z,direzione     auto esposta
+# In gioco: F8, scrivi pos, copia la riga.
+# EN: showroom. delivery = where a car bought there appears; stand = car on display. type | dealer id | [model] | x,y,z,heading
+consegna|pdm|-56.8,-1109.9,26.4,71.5
+posto|pdm|zentorno|-45.7,-1093.7,25.4,69.5
+posto|pdm|dominator|-48.3,-1101.9,25.4,294.5
+posto|pdm|elegy2|-39.6,-1096.0,25.4,66.5
+posto|pdm|baller2|-51.2,-1096.8,25.4,254.5
+posto|pdm|adder|-40.2,-1104.1,25.4,338.5

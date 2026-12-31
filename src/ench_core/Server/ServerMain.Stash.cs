@@ -35,10 +35,7 @@ namespace Nexo
             _rpc["inv:put"] = (s, text, n) =>
             {
                 NeedOurBag();
-                var p = text.Split('|');
-                if (p.Length != 6 || (p[0] != "b" && p[0] != "s") || (p[2] != "b" && p[2] != "s") || !int.TryParse(p[1], out int from) || !int.TryParse(p[3], out int to) || !int.TryParse(p[4], out int count))
-                    throw new UserError(L.T("Spostamento non valido"));
-                bool fromBox = p[0] == "s", toBox = p[2] == "s";
+                if (!Mossa(text, out bool fromBox, out int from, out bool toBox, out int to, out int count, out string name)) throw new UserError(L.T("Spostamento non valido"));
                 var box = s.Open;
                 if (fromBox || toBox)
                 {
@@ -46,15 +43,13 @@ namespace Nexo
                 }
                 var a = fromBox ? box.Bag : s.Bag;
                 // In un deposito condiviso un altro puo' aver spostato le cose un attimo prima: si muove solo l'oggetto che il giocatore ha visto.
-                if (from < 0 || from >= a.Length || a[from] == null || a[from].Def.Name != p[5]) { Show(s); throw new UserError(L.T("L'oggetto non è più lì")); }
+                if (from < 0 || from >= a.Length || a[from] == null || a[from].Def.Name != name) { Show(s); throw new UserError(L.T("L'oggetto non è più lì")); }
                 var b = toBox ? box.Bag : s.Bag;
                 string moved = a[from].Def.Name, swapped = to >= 0 && to < b.Length && b[to] != null ? b[to].Def.Name : null;
                 int before = Items.Count(s.Bag, moved), before2 = Items.Count(s.Bag, swapped);
-                string error = Stash.Move(ref a, fromBox ? box.Limit : 0, from, ref b, toBox ? box.Limit : 0, to, count);
+                string error = BagRules.Put(ref s.Bag, box, KnownIn(s, box), RulesOf(s).PocketGrams, fromBox, from, toBox, to, count);
                 if (error != null) throw new UserError(error);
 
-                if (fromBox) box.Bag = a; else s.Bag = a;
-                if (toBox) box.Bag = b; else s.Bag = b;
                 if (fromBox || toBox)
                 {
                     // Prima si salva chi ha perso l'oggetto: se il server cade proprio qui, al peggio manca un oggetto, non si duplica.
@@ -181,6 +176,7 @@ namespace Nexo
             s.OpenCar = car;
             s.OpenGlove = glove;
             s.OpenAt = Srv.Position(s.Id);
+            s.LastLook = GetGameTimer();
             var p = Players[s.Id];
             if (car != 0 && !glove) p.TriggerEvent(Ev.CTrunk, NetworkGetNetworkIdFromEntity(car), true);
             p.TriggerEvent("ench_nui:client:open", "inventory");

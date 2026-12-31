@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Res>ench_danno</Res><Side>Client</Side><Compat>true</Compat></PropertyGroup>
+  <Import Project="../../Side.props" />
+</Project>

@@ -117,6 +117,8 @@
     <span class="full" aria-hidden="true" style:clip-path={`inset(-10% ${(1 - progress) * 100}% -10% 0)`}>NEXO</span>
   </div>
 
+  <p class="legacy">Legacy</p>
+
   <div class="status">
     <span>{step}</span>
     <span class="num">{Math.round(progress * 100)}%</span>
@@ -146,16 +148,16 @@
     font-weight: 100 900;
     src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
   }
-  :global(html, body) { margin: 0; height: 100%; overflow: hidden; background: #04110d; }
+  :global(html, body) { margin: 0; height: 100%; overflow: hidden; background: #080c14; }
   main {
     box-sizing: border-box;
     height: 100vh;
     padding: 5vh 5vw;
     display: flex;
     flex-direction: column;
-    color: #e7f5ef;
+    color: #eef4fb;
     font-family: "Inter Variable", system-ui, sans-serif;
-    background: linear-gradient(180deg, #04110d 0%, #07201a 62%, #0b3328 100%);
+    background: radial-gradient(ellipse at 78% 12%, rgb(56 189 248 / 0.16), transparent 46%), linear-gradient(180deg, #080c14 0%, #0b1322 62%, #10203a 100%);
     user-select: none;
   }
   .logo { position: absolute; top: 2.5vh; right: 3vw; width: min(27vw, 46vh); aspect-ratio: 16 / 9; }
@@ -163,16 +165,17 @@
     position: relative;
     width: fit-content;
     margin: auto 0 0 -0.045em;
-    font-size: min(31vw, 62vh);
+    font-size: min(25vw, 47vh);
     font-weight: 850;
     line-height: 0.82;
     letter-spacing: -0.055em;
   }
-  .empty { color: #0f3d31; }
-  .full { position: absolute; inset: 0; color: #34d399; transition: clip-path 300ms linear; }
-  .status { display: flex; justify-content: space-between; margin-top: 4.5vh; font-size: max(16px, 1.35vw); font-weight: 600; }
-  .time { margin-top: 8px; font-size: max(13px, 0.95vw); font-variant-numeric: tabular-nums; color: #a9cbbf; }
-  .num { font-variant-numeric: tabular-nums; color: #34d399; }
+  .empty { color: #16233a; }
+  .full { position: absolute; inset: 0; color: #38bdf8; transition: clip-path 300ms linear; }
+  .legacy { margin-top: 2.2vh; font-size: max(22px, 2.6vw); font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; color: #38bdf8; }
+  .status { display: flex; justify-content: space-between; margin-top: 3.2vh; font-size: max(16px, 1.35vw); font-weight: 600; }
+  .time { margin-top: 8px; font-size: max(13px, 0.95vw); font-variant-numeric: tabular-nums; color: #b3c0d2; }
+  .num { font-variant-numeric: tabular-nums; color: #38bdf8; }
   footer {
     display: flex;
     justify-content: space-between;
@@ -180,13 +183,13 @@
     gap: 40px;
     margin-top: auto;
     font-size: max(14px, 1.05vw);
-    color: #a9cbbf;
+    color: #b3c0d2;
   }
   .tip { min-height: 1.5em; }
   p { margin: 0; line-height: 1.5; }
   ul { display: flex; flex-shrink: 0; gap: 22px; margin: 0; padding: 0; list-style: none; }
   li { display: flex; align-items: center; gap: 8px; }
-  kbd { padding: 3px 8px; border: 1px solid #2b6b58; border-radius: 6px; font: 600 0.85em "Inter Variable", system-ui, sans-serif; color: #e7f5ef; }
+  kbd { padding: 3px 8px; border: 1px solid #3a4a66; border-radius: 6px; font: 600 0.85em "Inter Variable", system-ui, sans-serif; color: #eef4fb; }
   @media (max-width: 760px) { footer { flex-direction: column; align-items: flex-start; gap: 18px; } ul { flex-wrap: wrap; } }
   @media (prefers-reduced-motion: reduce) { .full { transition: none; } }
 </style>

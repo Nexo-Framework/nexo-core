@@ -1,0 +1,12 @@
+# Regole dell'inventario per modalità. Si rilegge riavviando il server.
+# EN: inventory rules per mode, read when the server starts.
+#
+# modalità | scoperta | tasche
+#   modalità  id della modalità (rpfull, rpsemi, drift...). Vale solo dove l'inventario si apre con TAB
+#   scoperta  si = depositi, bauli e casse si scoprono un oggetto alla volta (il deposito personale no); no = si vede tutto subito
+#   tasche    kg che reggono le sei Tasche; 0 = conta solo il peso totale
+#
+# Per vederle senza accenderle: laboratorio nella lobby (/laboratorio).
+
+rpfull | no | 0
+rpsemi | no | 0

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title NEXO Legacy - preparazione
+title NEXO Core Legacy - preparazione
 cd /d "%~dp0"
 where powershell >nul 2>nul
 if errorlevel 1 (

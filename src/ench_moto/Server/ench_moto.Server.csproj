@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Res>ench_moto</Res><Side>Server</Side></PropertyGroup>
+  <ItemGroup><Compile Include="../../ShModes/*.cs" /></ItemGroup>
+  <Import Project="../../Side.props" />
+</Project>

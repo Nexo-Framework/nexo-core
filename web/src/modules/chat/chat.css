@@ -1,0 +1,6 @@
+/* Righe della chat a schermo chiuso: cambiano con la modalità (looks.ts). */
+.chat-line { padding: 4px 10px; border-radius: 8px; background: rgba(2, 6, 23, 0.7); }
+.chat--glass .chat-line { background: var(--bg-panel-lite); border: 1px solid var(--border-color); border-radius: var(--radius-lg, 8px); }
+.chat--plain .chat-line { padding: 1px 0; background: none; border-radius: 0; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.8); }
+.chat--tactical .chat-line { padding: 3px 9px; background: rgba(5, 6, 8, 0.78); border-left: 2px solid var(--accent-primary); border-radius: 0; }
+.chat--neon .chat-line { padding: 3px 10px; background: rgba(4, 6, 18, 0.72); border: 1px solid var(--accent-primary); border-radius: 3px; }

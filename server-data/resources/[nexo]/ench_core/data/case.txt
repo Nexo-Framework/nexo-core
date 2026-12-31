@@ -10,7 +10,7 @@
 # Coordinate di partenza: da verificare in gioco (M0) con pos.
 # EN: houses: id|name|entrance x,y,z,heading|interior x,y,z,heading|rent|price|days
 #   rent 0 = not for rent, price 0 = not for sale, days = length of a rent period (1..365). One house per character. The wardrobe is never emptied.
-monolocale|Monolocale a Strawberry|-288.0,-1120.0,24.0,90|-34.9,-1010.0,-99.0,90|75|30000|3
+monolocale|Monolocale a Strawberry|-288.0,-1120.0,24.0,90|266.0,-1007.3,-101.0,0|75|30000|3
 bilocale|Bilocale a Vespucci|136.0,-1720.0,29.5,180|-786.9,315.8,217.6,180|200|55000|7
-attico|Attico a Del Perro|-1870.0,-600.0,11.5,320|402.9,-996.8,-99.0,180|600|0|7
+attico|Attico a Del Perro|-1870.0,-600.0,11.5,320|-786.9,315.6,187.9,180|600|0|7
 villetta|Villetta a Rockford Hills|-1050.0,-260.0,38.0,200|346.5,-1012.5,-99.2,90|450|150000|7

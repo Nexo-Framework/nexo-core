@@ -1,0 +1,47 @@
+# Moto Sprint, pista Calafia: 2,6 km dalla Route 68 al Calafia Bridge e poi lungo il lago. 1 giro.
+# Punti presi dalle strade del gioco e quote misurate sull'asfalto (collisioni di GTA).
+# EN: Moto Sprint, Calafia track: Route 68, Calafia Bridge and the lake road. Heights measured on the road surface.
+# moto = modello, nome = nome della pista, desc = descrizione breve, giri = giri della gara,
+# raggio = metri entro cui un checkpoint vale, spawn = griglia (x,y,z,direzione),
+# checkpoint = nell'ordine in cui si prendono, l'ultimo e' il traguardo. In gioco: F8, scrivi  pos  e copia la riga.
+# EN: moto = model, nome = track name, desc = short description, giri = laps, raggio = checkpoint radius in metres,
+# spawn = grid, checkpoint = in order, the last one is the finish line.
+# versione = cambiala quando rifai il percorso: i record vecchi non valgono piu'. EN: change it when the route changes, old records are dropped.
+nome|Calafia
+desc|Dalla Route 68 al Calafia Bridge e poi le curve sul lago Alamo, 2,6 km.
+moto|bati2
+giri|1
+raggio|14
+
+spawn|570.9,3506.0,33.2,98
+spawn|573.2,3510.4,33.2,98
+spawn|576.5,3506.8,33.2,98
+spawn|578.7,3511.1,33.2,98
+spawn|582.0,3507.5,33.2,98
+spawn|584.2,3511.9,33.2,98
+spawn|587.6,3508.3,33.2,98
+spawn|589.8,3512.6,33.2,98
+spawn|593.1,3509.1,33.2,98
+spawn|595.3,3513.4,33.2,98
+
+checkpoint|438.5,3484.9,33.6,103
+checkpoint|322.1,3438.6,35.4,122
+checkpoint|211.7,3393.0,37.4,88
+checkpoint|96.6,3439.3,38.7,38
+checkpoint|105.6,3559.6,38.8,15
+checkpoint|-4.2,3603.7,40.5,86
+checkpoint|-123.5,3630.4,44.0,55
+checkpoint|-193.7,3728.2,42.5,8
+checkpoint|-221.8,3850.9,38.3,15
+checkpoint|-218.8,3975.9,36.6,351
+checkpoint|-240.4,4095.7,36.8,342
+checkpoint|-199.5,4214.6,43.8,326
+checkpoint|-101.7,4292.2,44.8,303
+checkpoint|-53.1,4405.3,55.7,327
+checkpoint|55.0,4452.0,62.5,262
+checkpoint|174.4,4419.1,73.9,278
+checkpoint|262.2,4507.1,64.9,306
+checkpoint|366.7,4465.5,61.8,212
+checkpoint|436.7,4365.2,62.4,249
+checkpoint|506.2,4284.1,52.6,221
+checkpoint|619.5,4240.0,53.2,270

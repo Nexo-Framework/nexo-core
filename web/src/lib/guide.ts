@@ -19,6 +19,8 @@ export interface GuideItem {
   /** comando per amministratori; {id} diventa il numero del giocatore */
   command?: { label: string; text: string };
   menu?: { label: string; name: MenuName };
+  /** tabella con dati del server sotto i passi */
+  table?: 'danno';
 }
 
 export interface GuideGroup { title: string; items: GuideItem[] }
@@ -30,8 +32,8 @@ export const GUIDE: GuideGroup[] = [
     items: [
       { id: 'personaggio', title: tr('Creare il personaggio'), where: 'any', steps: [tr('Si fa entrando, oppure dal telefono (F3), app Personaggio.'), tr('Prova Tutto a caso, poi Precedente per ritrovare quello di prima.'), tr('Accendi e spegni cappello, occhiali e collana.'), tr('Salva, esci dal server e rientra: deve essere uguale.')] },
       { id: 'citta', title: tr('Entrare in città'), where: 'any', steps: [tr('Premi F4 e scegli Full RP o Semi RP.'), tr('Polizia, case, lavori, garage e negozi sono solo lì: nella lobby non ci sono.'), tr('Per tornare indietro premi di nuovo F4 e scegli Torna alla lobby.')], menu: { label: tr('Apri la scelta della città'), name: 'rp' } },
-      { id: 'schermo', title: tr('Soldi, salute, fame e sete a schermo'), where: 'any', steps: [tr('F7 nasconde e rimostra le informazioni.'), tr('Mangia e bevi dall\'inventario: i valori salgono.')] },
-      { id: 'pausa', title: tr('Menu pausa e mappa'), where: 'any', steps: [tr('Premi ESC.'), tr('Apri la mappa: in città ci sono i simboli di negozi, garage, case e lavori.')] },
+      { id: 'schermo', title: tr('Soldi, salute, fame e sete a schermo'), where: 'any', steps: [tr('Premi F7: sposti, ingrandisci, ruoti o nascondi ogni pezzo, in una modalità o in tutte.'), tr('Mangia e bevi dall\'inventario: i valori salgono.')] },
+      { id: 'pausa', title: tr('Mappa sul tablet'), where: 'any', steps: [tr('Premi M: si apre il tablet con i luoghi della modalità in cui sei.'), tr('Scegli Nexo o Satellite, e i livelli da vedere.'), tr('Tocca un punto e premi Portami qui.'), tr('M oppure ESC, una volta sola, per chiudere.')] },
       { id: 'chat', title: tr('Chat'), where: 'any', steps: [tr('Premi T e scrivi.'), tr('In città ti legge chi è vicino. Con // davanti ti leggono tutti, con /me descrivi un\'azione.')] },
       { id: 'inventario', title: tr('Inventario e oggetti rapidi'), where: 'any', steps: [tr('Premi TAB.'), tr('Trascina un oggetto in un altro posto.'), tr('Usa i primi cinque con i tasti da 1 a 5.')] },
     ],
@@ -39,7 +41,7 @@ export const GUIDE: GuideGroup[] = [
   {
     title: tr('Telefono'),
     items: [
-      { id: 'telefono', title: tr('Aprire il telefono'), where: 'any', steps: [tr('Premi F3.'), tr('In città compaiono più app che nella lobby: Garage, Lavoro, Polizia, Casa e altre.'), tr('Apri ogni app e torna indietro.')], menu: { label: tr('Apri il telefono'), name: 'phone' } },
+      { id: 'telefono', title: tr('Aprire il telefono'), where: 'any', steps: [tr('Premi F3.'), tr('In città compaiono più app che nella lobby: Garage, Lavoro, Polizia, Casa e altre.'), tr('Apri ogni app e torna indietro.'), tr('In città, se il server ha lo smartphone di un altro script, F3 apre quello: le app di NEXO (Lavoro, Polizia, Fatture) si aprono con F9.')], menu: { label: tr('Apri il telefono'), name: 'phone' } },
       { id: 'banca', title: tr('Banca'), where: 'any', steps: [tr('Telefono, app Banca.'), tr('Versa una parte dei contanti e poi prelevala.')] },
       { id: 'messaggi', title: tr('Messaggi e rubrica'), where: 'any', two: true, steps: [tr('Telefono, app Messaggi: in alto c\'è il tuo numero.'), tr('Aggiungi l\'altro giocatore nella Rubrica e scrivigli.'), tr('Il messaggio arriva anche se lui è scollegato: lo trova al rientro.')] },
       { id: 'chiamate', title: tr('Chiamate'), where: 'any', two: true, steps: [tr('Dalla chat del telefono premi Chiama.'), tr('All\'altro giocatore arriva lo squillo.')], limit: tr('C\'è solo lo squillo: la voce non è ancora collegata.') },
@@ -60,7 +62,7 @@ export const GUIDE: GuideGroup[] = [
     title: tr('Auto'),
     items: [
       { id: 'noleggio', title: tr('Noleggiare un\'auto'), where: 'rp', steps: [tr('Telefono, app Noleggio: l\'auto compare e ci sei sopra.')] },
-      { id: 'concessionario', title: tr('Comprare un\'auto'), where: 'rp', command: { label: tr('Dammi 20.000 $'), text: 'soldi {id} 20000' }, steps: [tr('Telefono, app Concessionario.'), tr('Scegli un\'auto e conferma: finisce nel tuo garage.')] },
+      { id: 'concessionario', title: tr('Comprare un\'auto'), where: 'rp', command: { label: tr('Dammi 20.000 $'), text: 'soldi {id} 20000' }, steps: [tr('Vai al Concessionario Premium (icona sulla mappa): dentro ci sono le auto esposte.'), tr('Avvicinati a un\'auto o al punto verde e premi E: scegli, guardala e compra. La trovi davanti all\'ingresso.'), tr('In alternativa: telefono, app Concessionario. Così finisce nel tuo garage.')] },
       { id: 'garage', title: tr('Garage'), where: 'rp', place: 'garage', steps: [tr('Vai vicino a un garage, telefono, app Garage, Richiama.'), tr('Fai un giro, torna al garage e premi Parcheggia.')] },
       { id: 'sequestro', title: tr('Auto sequestrata'), where: 'rp', place: 'sequestro', steps: [tr('Richiama la tua auto e torna alla lobby lasciandola fuori.'), tr('Rientra in città: nell\'app Garage risulta sequestrata.'), tr('Paga e ritirala.')] },
       { id: 'baule', title: tr('Baule e cruscotto'), where: 'rp', steps: [tr('Dietro all\'auto premi K: si apre il baule.'), tr('Seduto in auto premi TAB: si apre il cruscotto.'), tr('Metti un oggetto, chiudi e riapri.')] },
@@ -96,17 +98,19 @@ export const GUIDE: GuideGroup[] = [
   {
     title: tr('Modalità (F5)'),
     items: [
-      { id: 'arena', title: tr('Arena PvP'), where: 'any', two: true, menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Premi F5 e scegli Arena.'), tr('Tutti contro tutti: vince chi arriva a 25 eliminazioni.')] },
+      { id: 'arena', title: tr('Arena PvP'), where: 'any', two: true, menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Premi F5 e scegli Arena.'), tr('Tutti contro tutti: vince chi arriva a 25 eliminazioni.'), tr('In basso a sinistra c\'è la minimappa: il radar mostra gli altri per un secondo a ogni giro. Premi Z per vedere più lontano per 2 secondi.')] },
+      { id: 'armipvp', title: tr('Danno delle armi PvP'), where: 'any', two: true, table: 'danno', menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Quando colpisci qualcuno in Arena, vicino al punto colpito compare il danno che gli hai fatto: giallo se è in testa, rosso se lo elimini.'), tr('Da lontano, su braccia e gambe il danno è più basso di quello in tabella.')] },
       { id: 'gungame', title: tr('Gungame'), where: 'any', two: true, menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Ogni eliminazione ti dà l\'arma successiva.'), tr('Col coltello rubi un livello.')] },
       { id: 'duello', title: tr('Duello'), where: 'any', two: true, menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Entrate in coda in due: la partita parte da sola.')] },
-      { id: 'drift', title: tr('Drift'), where: 'any', menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Derapa senza interrompere: i punti si moltiplicano.'), tr('Backspace rimette l\'auto in pista.')] },
-      { id: 'gangwar', title: tr('Gang War'), where: 'any', two: true, menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Due squadre e tre zone: resta in una zona per conquistarla.')] },
+      { id: 'drift', title: tr('Drift'), where: 'any', menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Derapa senza interrompere: i punti si moltiplicano.'), tr('Backspace rimette l\'auto in pista.'), tr('Tieni premuto Shift per il NOS: si ricarica guidando, più in fretta in derapata.'), tr('In chat scrivi /gara per aprire una gara a checkpoint o entrarci, /gara esci per ritirarti.')] },
+      { id: 'moto', title: tr('Moto Sprint e Moto Cross'), where: 'any', menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Da F5 scegli Moto Sprint o Moto Cross: in Moto Sprint, appena entri, scegli la pista (Osservatorio, Ponte, Calafia o RB Ring); la cambi con F6 fino alla partenza.'), tr('La gara parte da sola dopo 20 secondi: tre giri in Osservatorio, un giro su Ponte e Calafia, due giri su RB Ring, da soli o in dieci.'), tr('Backspace rimette la moto all\'ultimo checkpoint.'), tr('Dentro Moto Sprint F1 mostra la guida della modalità: piste, marce, frizione e tasti del pad.')] },
+      { id: 'gangwar', title: tr('Gang War'), where: 'any', two: true, menu: { label: tr('Apri le modalità'), name: 'modes' }, steps: [tr('Scegli Viola, Verdi o Rossi: ogni gang ha la sua zona nel ghetto.'), tr('Prendi un\'auto alla base: i tuoi tre uomini salgono con te. Elimina chi difende una zona e restaci per conquistarla.'), tr('Premi F3 e apri Auto per chiamare un\'auto.'), tr('Dentro la Gang War F1 mostra la guida della modalità e gli effetti delle uccisioni.')] },
     ],
   },
   {
     title: tr('Amministrazione'),
     items: [
-      { id: 'admin', title: tr('Pannello admin'), where: 'any', steps: [tr('Premi F10.'), tr('Guarda giocatori, ban, segnalazioni, accessi e personaggi.')], limit: tr('Si apre solo se il tuo account è amministratore.') },
+      { id: 'admin', title: tr('Pannello admin'), where: 'any', steps: [tr('Premi F10.'), tr('Guarda giocatori, ban, segnalazioni, accessi e personaggi.'), tr('F11 apre il menu rapido: noclip, segnaposto, cura. Valgono anche i tasti da 1 a 5.')], limit: tr('Si apre solo se il tuo account è amministratore.') },
       { id: 'segnalazioni', title: tr('Segnalazioni dei giocatori'), where: 'any', steps: [tr('In chat scrivi /report e il motivo.'), tr('La segnalazione compare in F10, scheda Segnalazioni. Chiudila.')] },
     ],
   },

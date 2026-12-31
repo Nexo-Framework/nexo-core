@@ -1,0 +1,32 @@
+# Parole nascoste in chat con gli asterischi: una per riga, solo parole intere.
+# File vuoto = nessun filtro. Dopo una modifica: restart ench_nui.
+cazzo
+cazzi
+cazzone
+merda
+merde
+stronzo
+stronza
+stronzi
+troia
+troie
+puttana
+puttane
+vaffanculo
+fanculo
+fottiti
+fottere
+minchia
+porcodio
+porcoddio
+diocane
+negro
+negri
+frocio
+froci
+ricchione
+fuck
+fucking
+shit
+bitch
+asshole

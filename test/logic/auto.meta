@@ -1,0 +1,6 @@
+<fDriveBiasFront value="0.000000" />
+<fInitialDragCoeff value="4.000000" />
+<fInitialDriveForce value="0.340000" />
+<fInitialDriveMaxFlatVel value="190.000000" />
+<fTractionCurveMin value="2.350000" />
+<nInitialDriveGears value="6" />

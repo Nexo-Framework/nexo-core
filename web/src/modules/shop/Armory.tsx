@@ -28,7 +28,7 @@ export default function Armory() {
   const noLicense = !!data && data.licenseOn && !data.licensed;
   return (
     <Shell title={tr('Armeria')} subtitle={tr('Armi, munizioni e kit di riparazione')} icon={<Crosshair size={18} />} className="w-[760px]"
-      actions={data && <span className="mr-2 text-lg font-bold tabular-nums text-emerald-300">$ {fmt(data.money)}</span>}>
+      actions={data && <span className="mr-2 text-lg font-bold tabular-nums text-accent-300">$ {fmt(data.money)}</span>}>
       {data && !data.open && <p className="mb-3 rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-200">{data.why}</p>}
       {noLicense && (
         <p className="mb-3 flex items-center gap-2 rounded-lg bg-amber-500/15 px-3 py-2 text-xs text-amber-200">
@@ -59,7 +59,7 @@ function Item({ name, price, money, open, blocked, onBuy }: { name: string; pric
         <button aria-label={tr('Meno')} disabled={n <= 1} onClick={() => setN(n - 1)} className="rounded-lg bg-white/10 p-1.5 enabled:hover:bg-white/20 disabled:opacity-40"><Minus size={13} /></button>
         <span className="w-5 text-center text-sm tabular-nums">{n}</span>
         <button aria-label={tr('Più')} disabled={n >= 20} onClick={() => setN(n + 1)} className="rounded-lg bg-white/10 p-1.5 enabled:hover:bg-white/20 disabled:opacity-40"><Plus size={13} /></button>
-        <button disabled={!open || blocked || price * n > money} onClick={() => onBuy(n)} className="flex-1 rounded-lg bg-emerald-500 py-1.5 text-xs font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400">
+        <button disabled={!open || blocked || price * n > money} onClick={() => onBuy(n)} className="flex-1 rounded-lg bg-accent-500 py-1.5 text-xs font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:bg-white/10 disabled:text-dim">
           {blocked ? tr("Serve il porto d'armi") : tr('Compra')}
         </button>
       </div>

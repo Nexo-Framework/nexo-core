@@ -1,0 +1,1 @@
+import{En as e,Zn as n}from"./start-Dwg5-Dtr.js";import{t}from"./Shell-DSbnYHmJ.js";import{t as r}from"./CasaPanel-P8mcqyDS.js";import{d as i}from"./index-e6NFwbfI.js";var a=e();function o(){return a.jsx(t,{title:i(`Casa`),subtitle:i(`Contratto, entra ed esci, armadio`),icon:a.jsx(n,{size:18}),className:`w-[440px]`,children:a.jsx(r,{})})}export{o as default};

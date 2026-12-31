@@ -1,0 +1,7 @@
+# PvP Mappe: mappa|id|nome|categoria|spawn squadra 1|spawn squadra 2|confine|minZ|maxZ
+# Luoghi di GTA: non serve nessuna mappa scaricata. Almeno 3 spawn per squadra; categoria: lungo, corto, duello, ffa, gov.
+# EN: PvP Maps on GTA places, no downloaded map needed. At least 3 spawns per team.
+mappa|grove|Grove Street|corto|114.0,-1950.0,20.7,45;114.3,-1961.0,21.3,25;126.7,-1929.9,21.4,120|72.3,-1938.9,21.4,230;85.0,-1922.0,20.8,225;100.9,-1912.2,21.4,155|25,-1985;150,-1985;150,-1865;25,-1865|5|60
+mappa|legion|Legion Square|lungo|180.0,-960.0,30.1,330;150.0,-985.0,29.4,320;205.0,-1000.0,29.3,350|205.0,-905.0,30.7,150;228.0,-880.0,30.5,160;175.0,-880.0,30.6,200|125,-1025;265,-1025;265,-855;125,-855|15|70
+mappa|sandy|Pista di Sandy Shores|lungo|1700.0,3252.0,41.0,285;1650.0,3240.0,40.6,285;1700.0,3225.0,41.0,20|1745.0,3264.0,41.1,105;1770.0,3239.0,42.0,100;1747.0,3273.0,41.1,100|1615,3190;1805,3190;1805,3335;1615,3335|30|75
+mappa|aeroporto|Aeroporto di Los Santos|duello|-1350,-3036,13.9,240;-1336,-3044,13.9,240;-1322,-3052,13.9,240|-1280,-3076,13.9,60;-1294,-3068,13.9,60;-1308,-3060,13.9,60|-1385,-3105;-1245,-3105;-1245,-3005;-1385,-3005|5|45

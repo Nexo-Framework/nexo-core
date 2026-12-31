@@ -1,0 +1,5 @@
+// <cartella dds> <uscita .ytd> : una texture per mezzo, col nome del mezzo; poi rilegge e controlla.
+using CodeWalker.GameFiles; using CodeWalker.Utils;
+var l=new List<Texture>(); foreach(var f in Directory.GetFiles(args[0],"*.dds")){ var t=DDSIO.GetTexture(File.ReadAllBytes(f)); t.Name=Path.GetFileNameWithoutExtension(f); t.NameHash=JenkHash.GenHash(t.Name); t.Usage=TextureUsage.DIFFUSE; t.UsageFlags=TextureUsageFlags.UNK24; l.Add(t); }
+var y=new YtdFile(){TextureDict=new TextureDictionary()}; y.TextureDict.BuildFromTextureList(l); File.WriteAllBytes(args[1],y.Save());
+var r=new YtdFile(); r.Load(File.ReadAllBytes(args[1])); foreach(var t in r.TextureDict.Textures.data_items) Console.WriteLine($"{t.Name} {t.Width}x{t.Height} {t.Format} mip {t.Levels} {t.Data.FullData.Length}");

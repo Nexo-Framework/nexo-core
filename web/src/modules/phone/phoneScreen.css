@@ -1,0 +1,6 @@
+/* Pagina #telefono, disegnata dal gioco sullo schermo del modello. */
+html.is-telefono, html.is-telefono body { background: #05070d; }
+/* La tastiera sta nell'altra pagina: qui il cursore di scrittura non lampeggia, si vede quale casella e' attiva. */
+html.is-telefono .is-writing { outline: 2px solid var(--color-accent-400); outline-offset: 1px; }
+/* Tastiera a schermo del pad: la pagina e' larga 1024 punti ma il telefono e' piccolo. */
+html.is-telefono .pad-overlay__box { zoom: 1.7; }

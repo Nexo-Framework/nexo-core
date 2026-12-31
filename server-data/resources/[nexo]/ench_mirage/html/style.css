@@ -1,0 +1,42 @@
+@font-face { font-family: Barlow; font-weight: 600; src: url(barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(barlow-condensed-latin-700-normal.woff2) format('woff2'); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+
+/* Misure in altezza dello schermo: stesso aspetto da 1080p a 4K e sui monitor larghi. */
+#moto { position: fixed; left: 50%; bottom: 0; height: 27vh; max-width: 66vw; transform: translateX(-50%); overflow: visible; transition: opacity .18s ease-out; }
+#moto.off { opacity: 0; visibility: hidden; transition: opacity .18s ease-out, visibility 0s .18s; }
+#bars { transform-origin: 500px 272px; }
+#clutch { transform-origin: 314px 227px; }
+#brake { transform-origin: 686px 227px; }
+#shifter { transform-origin: -14px 240px; }
+#pedal { transform-origin: 1014px 244px; }
+.arrow { fill: #2a313b; }
+.arrow.on { fill: #4ade80; }
+#rear.on { fill: #fb7185; }
+
+text { font-family: Barlow, sans-serif; font-weight: 700; fill: #f5f7fa; }
+.num { font-variant-numeric: tabular-nums; }
+.r { text-anchor: end; }
+.m { text-anchor: middle; }
+.lab { font-size: 15px; font-weight: 600; fill: #a3adbb; }
+#gear.n { fill: #4ade80; }
+#gear.cut { fill: #fb7185; }
+
+#tacho path { fill: #1c2129; }
+#tacho path.on { fill: #f5f7fa; }
+#tacho path.on.hi { fill: #fbbf24; }
+#tacho path.on.red { fill: #f43f5e; }
+#tacho path.red { fill: #4a1420; }
+#scale text { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #c3cad4; }
+#scale text.red { fill: #fb7185; }
+#leds circle { fill: #20262f; }
+#leds circle.on { fill: #4ade80; }
+#leds circle.on.hi { fill: #fbbf24; }
+#leds circle.on.red { fill: #f43f5e; }
+
+#lamps rect { fill: #171b22; }
+#lamps text { font-size: 15px; text-anchor: middle; fill: #7d8896; }
+#lamps g.on text { fill: #0a0c10; }
+#l-clutch.on rect { fill: #fb923c; }
+#l-brake.on rect { fill: #fb7185; }
+#l-stop.on rect { fill: #facc15; }

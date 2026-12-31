@@ -1,0 +1,81 @@
+/* Calcio: tabellone, barra del tiro e campo visto dall'alto (da ENCH 2). */
+.sport-root {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+}
+.sport-team-strip {
+  width: 6px;
+  flex: none;
+}
+.sport-team-strip--red { background: var(--team-red); }
+.sport-team-strip--blue { background: var(--team-blue); }
+.sport-score {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sport-timer {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Radar 2D: campo orizzontale 105x68. I pallini si muovono con transform (transizione 50 ms lineare). */
+.sport-radar {
+  position: relative;
+  width: 232px;
+  aspect-ratio: 105 / 68;
+  overflow: hidden;
+  background-color: rgba(9, 34, 20, 0.86);
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 23px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.sport-radar__line {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+.sport-radar__circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sport-radar__box {
+  position: absolute;
+  top: 50%;
+  height: 46%;
+  width: 15%;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+.sport-radar__box--left { left: -1px; border-left: none; }
+.sport-radar__box--right { right: -1px; border-right: none; }
+.sport-radar__dots { position: absolute; inset: 0; }
+.radar-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  will-change: transform;
+  transition: transform 90ms linear;
+}
+.radar-dot--me { background: #f8fafc; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.95), 0 0 10px rgba(34, 197, 94, 0.8); z-index: 3; }
+.radar-dot--red { background: var(--team-red); box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); z-index: 2; }
+.radar-dot--blue { background: var(--team-blue); box-shadow: 0 0 6px rgba(56, 189, 248, 0.7); z-index: 2; }
+.radar-dot--ball {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+  z-index: 4;
+}

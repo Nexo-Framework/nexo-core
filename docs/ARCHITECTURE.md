@@ -21,7 +21,8 @@ NEXO è un server **FiveM Legacy** il cui framework è scritto interamente in **
 | `web/loading/` | Sorgenti Svelte della schermata di caricamento (`ench_loading`), nessun C# |
 | `src/ench_rp/`, `src/ench_jobs/` | Modalità RP e lavori |
 | `src/ench_arena/`, `ench_gungame/`, `ench_duel/`, `ench_drift/`, `ench_gangwar/` | Modalità PvP |
-| `web/` | Sorgenti NUI: `web/src/modules/...` (React + 4 moduli Svelte: chat, pausa, lavori, "In arrivo"), `web/loading/` (Svelte), `web/screen/` (maxischermi, Svelte), `web/src/dev/` (anteprima) |
+| `web/` | Sorgenti NUI: `web/src/modules/...` (React + 3 moduli Svelte: chat, pausa, lavori), `web/loading/` (Svelte), `web/screen/` (maxischermi, Svelte), `web/schermi/` (schermi animati della Cyber Bar: ingressi, cabinato arcade e loghi, Svelte), `web/src/dev/` (anteprima) |
+| `src/ench_arena/`, `ench_gungame/`, `ench_duel/`, `ench_pvp/`, `ench_pvpsquadre/`, `ench_drift/`, `ench_gangwar/` | Modalità PvP |
 | `server-data/` | `server.cfg`, `compat.cfg`, `secrets.cfg.example`, `resources/[nexo]` (una cartella per risorsa, con `fxmanifest.lua`, `dist/`, `data/`), `resources/[compat]` e `resources/[esempio]/esempio_nexo/` (risorsa di esempio spenta di serie) |
 | `test/` | `logic/` (.NET 10), `sim/` (stub CitizenFX + `Sim.exe` + `Load.cs`), `lua/` (FiveM finto in Lua 5.4), `load.ps1` (carico), `run.sh` |
 | `docs/` | Documentazione (vedi `AGENTS.md`), con le guide per autori esterni in `docs/templates/` |
@@ -30,7 +31,7 @@ NEXO è un server **FiveM Legacy** il cui framework è scritto interamente in **
 
 - `src/Directory.Build.props`: `net452`, `LangVersion 12`, `TreatWarningsAsErrors`, build deterministico, niente informazioni assembly generate.
 - `src/Side.props` (importato da ogni `.csproj`): nome assembly `$(Res).$(Side).net` (FiveM carica solo `.net.dll`), output direttamente in `server-data/resources/[nexo]/$(Res)/dist/`, e include automaticamente `*.cs` della cartella + `Logic/*.cs` + `Shared/*.cs` (+ `Shared/Server/*.cs` lato server). Pacchetti: `CitizenFX.Core.Client|Server 1.0.26803` (`ExcludeAssets="runtime"`: il gioco fornisce la sua copia) e `Microsoft.NETFramework.ReferenceAssemblies 1.0.3`.
-- 15 progetti: 9 server (`ench_core`, `ench_nui`, `ench_jobs`, `ench_rp`, `ench_arena`, `ench_gungame`, `ench_duel`, `ench_drift`, `ench_gangwar`) e 6 client (`ench_core`, `ench_nui`, `ench_jobs`, `ench_rp`, `ench_drift`, `ench_gangwar`).
+- Progetti di partenza (più quelli arrivati da ENCH 2: `ench_aimlab`, `ench_rush`, `ench_ipower`, `ench_extraction`, `ench_royale`, `ench_zombie`, `ench_radio`, `ench_camera`, `ench_sport`, `ench_gta1`): 9 server (`ench_core`, `ench_nui`, `ench_jobs`, `ench_rp`, `ench_arena`, `ench_gungame`, `ench_duel`, `ench_drift`, `ench_gangwar`) e 6 client (`ench_core`, `ench_nui`, `ench_jobs`, `ench_rp`, `ench_drift`, `ench_gangwar`).
 - `web/`: `npm run build` = `tsc -b` + tre build Vite:
   - `ench_nui/ui` (NUI principale, target `chrome103`),
   - `ench_nui/ui/screen` (maxischermi),
@@ -48,6 +49,12 @@ NEXO è un server **FiveM Legacy** il cui framework è scritto interamente in **
 | `ench_rp` | Full RP (istanza 0) e Semi RP (istanza 610): morte/ospedale, negozi, abbigliamento, armerie, depositi personali, noleggio, posizione salvata | `data/citta.txt` (punti pubblicati in GlobalState e usati da blip/tasto E in `RpClient`) |
 | `ench_jobs` | Lavori RP: corriere, netturbino, tassista, meccanico, medico, polizia; turni, tappe, paghe con intervallo configurabile, deposito di lavoro, assunzioni, armi/armatura di servizio (polizia), chiamata di soccorso (`/soccorso`), cura e rianimazione; pubblica ruoli e regole (`ench_jobroles`: permessi, cassa, grado cassa, stipendio, flag polizia) | Tutto in `config/lavori.cfg`; RPC via `RpcHost` |
 | `ench_arena`, `ench_gungame`, `ench_duel`, `ench_drift`, `ench_gangwar` | Modalità PvP (ereditano `ModeBase`/`FfaMode`) | Si spengono commentando la riga `ensure` in `server.cfg` |
+| `ench_arena`, `ench_gungame`, `ench_duel`, `ench_pvp`, `ench_pvpsquadre`, `ench_drift`, `ench_gangwar` | Modalità PvP (ereditano `ModeBase`/`FfaMode`) | Si spengono commentando la riga `ensure` in `server.cfg` |
+| `ench_camera` | Telecamere per arma e veicolo, prima persona; sezioni salvate in KVP e modificate da F10 una alla volta (`Visuals.With`) | Si mette in pausa con `ench_nui:client:view` |
+| `ench_sport`, `ench_gta1` | Calcio (bucket 800) e vista dall'alto (bucket 1400) | Il pallone lo muove il server |
+| `nexo_telefono`, `nexo_sporgenza` | Lua, solo client più uno state bag: telefono tenuto in mano con lo schermo vero (render target) e sporgenza Q / E in Arena; usano gli agganci di `ench_nui` | `config.lua`; modello 3D originale, sorgenti in `tools/telefono-3d`; prove in `test/lua/moduli.lua` |
+| `moduli.cfg` | Le risorse di chi gestisce il server, una riga `ensure` ciascuna | Gli aggiornamenti non lo toccano |
+| `ench_vinewood` | Insegna, Lua, facoltativa | GPL-3.0 |
 | `ench_bridge`, `es_extended`, `qb-core`, `qbx_core` (`[compat]`) | Ponti Lua per script ESX/QBCore/Qbox, database (`oxmysql`), inventari esterni; copia solo andata dei veicoli NEXO in `owned_vehicles`/`player_vehicles` | Spenti di default (`exec compat.cfg` commentato) |
 
 Ordine in `server.cfg`: `ench_loading` → `ench_core` → `ench_nui` → (eventuale `compat.cfg`, prima delle modalità) → modalità e `ench_rp` → `ench_jobs`.
@@ -82,6 +89,8 @@ Ordine in `server.cfg`: `ench_loading` → `ench_core` → `ench_nui` → (event
 | `20000 + indice` | Casa (una per casa di `data/case.txt`, anche il giocatore è da solo salvo il proprietario; M6) |
 | definito dal costruttore della modalità (es. `100` per Arena) | Modalità PvP |
 | `701+` | Un bucket per ogni partita di Duello (`FirstBucket = 701`), liberato alla fine |
+| `1600` + `50000+` | PvP Mappe: `1600` per l'attesa e i menu; un bucket per ogni partita (`FirstBucket = 50000`), liberato alla fine |
+| `1700` + `51000+` | PvP Squadre: `1700` per l'attesa e i menu; un bucket per ogni partita (`FirstMatchBucket = 51000`), liberato alla fine |
 
 Per ogni bucket il core imposta popolazione (traffico) e lockdown entità: `strict` di default, `relaxed` con traffico, `inactive` in RP solo con `ench_rp_lockdown "inactive"` (`compat.cfg`).
 
@@ -136,7 +145,7 @@ I bauli/cruscotti delle auto create da garage o concessionari si salvano con la 
 ## Web (NUI)
 
 - `web/index.html` → `web/src/main.tsx`: un unico listener `message` (`onNuiMessage`) smistato per `action`; `web/src/bridge.ts` traduce i messaggi del server negli store degli store (`store/ui.ts`, `store/hud.ts`) e chiama le RPC con `fetchRpc` (`lib/nui.ts`, che in strict mode controlla `response.ok`).
-- Moduli React: personaggi, creatore, HUD, momenti, inventario, negozi, telefono (con app interne Messaggi, Rubrica, Notifiche, Banca, Garage, Concessionario, Fatture, Lavoro, Polizia, Soccorso, Casa, Noleggio, Impostazioni, ... e app esterne da `phone:apps`, con badge dei non letti), negozio (`Shop`), abbigliamento con anteprima (`Cloth`), armeria (`Armory`), casa (`Casa` + `CasaPanel` condiviso col telefono), attività (`Attivita`), admin (schede Giocatori, Ban, Segnalazioni, Accessi, Personaggi), modalità, RP, maxischermi. Moduli **Svelte**: `chat/Chat.svelte`, `pause/Pause.svelte`, `jobs/Jobs.svelte` (elenco lavori, menu capo, cassa, colleghi online, emissione fatture), `modes/ComingSoon.svelte`; la schermata di caricamento e i maxischermi sono Svelte a parte.
+- Moduli React: personaggi, creatore, HUD, momenti, inventario, negozi, telefono (con app interne Messaggi, Rubrica, Notifiche, Banca, Garage, Concessionario, Fatture, Lavoro, Polizia, Soccorso, Casa, Noleggio, Impostazioni, ... e app esterne da `phone:apps`, con badge dei non letti), negozio (`Shop`), abbigliamento con anteprima (`Cloth`), armeria (`Armory`), casa (`Casa` + `CasaPanel` condiviso col telefono), attività (`Attivita`), admin (schede Giocatori, Ban, Segnalazioni, Accessi, Personaggi), modalità, RP, maxischermi. Moduli **Svelte**: `chat/Chat.svelte`, `pause/Pause.svelte`, `jobs/Jobs.svelte` (elenco lavori, menu capo, cassa, colleghi online, emissione fatture); la schermata di caricamento e i maxischermi sono Svelte a parte.
 - `web/src/dev/` + `PreviewBar.tsx` + `mocks.ts`: anteprima nel browser senza FiveM (`npm run dev`, `npm run preview:build`); non entra nel pacchetto di gioco.
 - Target Chromium `chrome103` (FiveM Legacy): evitare funzionalità CSS/JS più recenti; niente sfocature pesanti (vedi `LEGGIMI.md`).
 - I tipi e i testi di oggetti/livelli/aspetto sono **duplicati** tra C# e TypeScript: vedi i mirror in `docs/CONVENTIONS.md`.

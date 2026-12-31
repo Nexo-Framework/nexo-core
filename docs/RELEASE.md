@@ -29,8 +29,6 @@ Cosa fa:
 
 `release/` è in `.gitignore`: si rigenera, non si committa. La cartella `server-data\secrets.cfg`, `backups\`, `server\` non vengono mai lette né copiate.
 
-Contenuto tipico (versione 0.1.0-beta.1): 143 file, ~6,7 MB, zip ~2,5 MB.
-
 ## `txadmin/`
 
 | File | Ruolo |
@@ -55,7 +53,7 @@ Si può usare subito come **Remote URL Template** (URL raw di `recipe.yaml`) o *
 
 ## Prima di aprire il repository
 
-- [ ] Scegliere una licenza e aggiungere `LICENSE` (oggi non c'è).
+- [x] Licenza GPL-3.0 in `LICENSE`.
 - [ ] Controllare che nel repository e nella cronologia git non siano mai finiti `secrets.cfg`, `backups/`, `db/`, `cache/`, chiavi o dati personali (sono in `.gitignore`, ma va verificato prima di pubblicare).
 - [ ] Provare la release in una cartella pulita con FXServer Legacy e txAdmin veri: deploy, avvio senza errori, accesso con il master admin, F10 con permessi, secondo account senza ACE che non apre F10 e riceve i permessi dalla scheda Permessi.
 - [ ] Provare anche senza txAdmin: copiare `secrets.cfg.example` in `secrets.cfg`, mettere la chiave, avviare `FXServer.exe +exec server.cfg` dalla cartella della release e aggiungere la propria licenza come `add_principal`.

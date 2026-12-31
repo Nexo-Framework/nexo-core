@@ -173,7 +173,18 @@ namespace Nexo
             s.LastSpot = null;
             PrepareBucket(StudioBucket + s.Id);
             SetPlayerRoutingBucket(p.Handle, StudioBucket + s.Id);
-            p.TriggerEvent(Ev.CStudio, _studio.X, _studio.Y, _studio.Z, _studio.H, edit ? s.Look : "", edit, skin);
+            p.TriggerEvent(Ev.CStudio, _studio.X, _studio.Y, _studio.Z, _studio.H, edit ? s.Look : FirstLook(s), edit, skin);
+        }
+
+        /// <summary>Aspetto del primo personaggio salvato, lo stesso che la pagina sceglie all'apertura: il gioco lo veste prima di mostrarlo. "" = nessuno.</summary>
+        private string FirstLook(Session s)
+        {
+            for (int i = 0; i < MaxChars; i++)
+            {
+                var c = Read(s.Key, i);
+                if (c != null) return c.Look ?? "";
+            }
+            return "";
         }
 
         private void Play(Session s, int slot, CharData c)
@@ -182,6 +193,7 @@ namespace Nexo
             s.CharName = c.CharName;
             s.Look = c.Look;
             s.Bag = c.Bag;
+            BagLayout.Tidy(s.Bag);
             s.Cash = c.Cash;
             s.Bank = c.Bank;
             s.Kills = c.Kills;

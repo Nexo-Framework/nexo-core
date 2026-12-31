@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<!-- Mappa satellitare con cornice olografica. Tutto si muove con transform: niente filtri, niente sfocature. -->
+<style>
+  :root { --c: 56, 225, 255; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #m { --d: 0px; position: fixed; width: var(--d); height: var(--d); opacity: 0; transition: opacity 200ms ease-out; pointer-events: none; }
+  #m.si { opacity: 1; }
+  #m > * { position: absolute; }
+  #taglio { inset: 0; border-radius: 50%; overflow: hidden; background: #06182a repeating-linear-gradient(0deg, rgba(var(--c), .12) 0 1px, transparent 1px 18px); }
+  #taglio > * { position: absolute; }
+  #foto, #mondo { left: 0; top: 0; transform-origin: 0 0; will-change: transform; display: none; }
+  /* Velo leggero: la foto resta realistica, il bordo sfuma nella cornice. */
+  #velo { inset: 0; border-radius: 50%;
+    background: repeating-linear-gradient(0deg, rgba(var(--c), .05) 0 1px, transparent 1px 4px),
+                radial-gradient(circle, rgba(6, 24, 42, .10) 0 55%, rgba(var(--c), .14) 82%, rgba(4, 18, 34, .78) 100%);
+    box-shadow: inset 0 0 18px rgba(var(--c), .35); }
+  /* La linea parte dalla freccia del giocatore, che sta sotto il centro. Scia dietro, bordo netto davanti. */
+  #raggio { left: 50%; width: 290%; height: 290%; margin: -145% 0 0 -145%; border-radius: 50%; will-change: transform;
+    background: conic-gradient(from 0deg, transparent 0 80%, rgba(var(--c), .05) 82%, rgba(var(--c), .42) 99.6%, rgba(200, 250, 255, .95) 99.8% 100%); }
+  #anello { inset: 0; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(var(--c), .95), 0 0 16px rgba(var(--c), .45); }
+  #fisso, #gira, #nord { inset: -9%; }
+  #gira { will-change: transform; }
+  #punti { inset: 0; }
+  /* Puntini pieni con contorno scuro: si leggono su qualunque sfondo. Al bordo (lontani) sono piu' piccoli. */
+  #punti i { --p: clamp(10px, 5%, 15px); position: absolute; left: 50%; top: 50%; width: var(--p); height: var(--p); border-radius: 50%; background: var(--a);
+    box-shadow: 0 0 0 1.5px rgba(3, 10, 20, .95), 0 0 0 2.5px rgba(255, 255, 255, .8), 0 0 10px 3px var(--a); }
+  #punti i.amico { background: var(--b); box-shadow: 0 0 0 1.5px rgba(3, 10, 20, .95), 0 0 0 2.5px rgba(255, 255, 255, .8), 0 0 10px 3px var(--b); }
+  #punti i.npc { background: var(--n); box-shadow: 0 0 0 1.5px rgba(3, 10, 20, .95), 0 0 0 2.5px rgba(255, 255, 255, .8), 0 0 10px 3px var(--n); }
+  #punti i.lontano { --p: clamp(8px, 3.8%, 11px); }
+  #io { left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #m.si #gira { animation: giro 40s steps(480) infinite reverse; }
+  @keyframes giro { to { transform: rotate(360deg); } }
+  #n { position: absolute; left: 50%; top: 7.6%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #041322;
+       box-shadow: 0 0 0 1.5px rgb(var(--c)), 0 0 10px rgba(var(--c), .8); color: #dffaff; font: 700 11px/20px "Segoe UI", sans-serif; text-align: center; }
+</style>
+<div id="m">
+  <div id="taglio"><img id="mondo" alt=""><img id="foto" alt=""><div id="velo"></div><div id="raggio"></div></div>
+  <div id="anello"></div>
+  <div id="fisso"><svg viewBox="-59 -59 118 118" fill="none" stroke="rgb(56,225,255)">
+    <circle r="51.6" stroke="rgba(4,18,34,.8)" stroke-width="3.2"/>
+    <circle r="51.6" stroke-width="1.8" stroke-opacity=".55" pathLength="360" stroke-dasharray=".7 4.3"/>
+    <circle cy="19.5" r="10.4" stroke-width=".4" stroke-opacity=".5"/><circle cy="19.5" r="20.7" stroke-width=".4" stroke-opacity=".5"/>
+    <path d="M0-50V-43M0 50V43M-50 0H-43M50 0H43" stroke-width=".9" stroke-opacity=".9"/>
+  </svg></div>
+  <div id="gira"><svg viewBox="-59 -59 118 118" fill="none" stroke="rgb(56,225,255)">
+    <circle r="56" stroke-width="1.3" stroke-opacity=".9" pathLength="360" stroke-dasharray="62 28 18 12"/>
+  </svg></div>
+  <div id="punti"></div>
+  <div id="io"><svg viewBox="-11 -11 22 22"><path d="M0-9L7 8L0 4L-7 8Z" fill="#fff" stroke="#041322" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+  <div id="nord"><div id="n">N</div></div>
+</div>
+<script>
+  const el = (id) => document.getElementById(id), m = el('m'), foto = el('foto'), mondo = el('mondo'), raggio = el('raggio'), io = el('io'), nord = el('nord'), n = el('n'), box = el('punti');
+  const SOTTO = .39, BORDO = .91, SFUMA = 200; // quanto sotto il centro sta la freccia, dove si fermano i puntini lontani (in raggi), ms della dissolvenza
+  let conf, mia, metri, meta, prima = 0, lato = 0; // configurazione, ultimo stato ricevuto, metri dal centro al bordo adesso e a cui arrivare
+  const visti = new Map(); // id -> { x, y, fine, nodo }: posizione di quando la linea e' passata
+
+  // Da metri nel mondo a posizione nel cerchio (centro 0,0, bordo 1). Chi e' oltre il bordo ci resta sopra, nella direzione giusta vista dalla freccia.
+  function nelCerchio(dx, dy, gradi, metri) {
+    const a = gradi * Math.PI / 180, x = (dx * Math.cos(a) + dy * Math.sin(a)) / metri, su = (dy * Math.cos(a) - dx * Math.sin(a)) / metri;
+    if (x * x + (su - SOTTO) ** 2 <= BORDO * BORDO) return [x, su - SOTTO, false];
+    const q = x * x + su * su, b = su * SOTTO, t = (b + Math.sqrt(b * b + q * (BORDO * BORDO - SOTTO * SOTTO))) / q;
+    return [x * t, su * t - SOTTO, true];
+  }
+  const fuori = (f) => Math.max(Math.abs(mia.x - f.x), Math.abs(mia.y - f.y)) - f.meta; // metri oltre il bordo della foto, negativi se dentro
+  function metti(foto, f, r) {
+    foto.style.display = f ? 'block' : 'none';
+    if (!f) return;
+    if (foto.dataset.f !== f.file) { foto.dataset.f = f.file; foto.src = `foto/${f.file}.webp`; }
+    if (!foto.naturalWidth) return;
+    const k = 2 * f.meta / foto.naturalWidth, s = k * r / metri; // metri per pixel della foto, poi pixel dello schermo
+    // Il punto della foto dove sto va sotto la freccia; la foto gira quanto la visuale.
+    foto.style.transform = `translate(${r}px, ${r * (1 + SOTTO)}px) rotate(${mia.g}deg) scale(${s}) translate(${-(mia.x - f.x + f.meta) / k}px, ${-(f.y + f.meta - mia.y) / k}px)`;
+  }
+  function disegna() {
+    if (!mia || !conf) return;
+    if (!lato) lato = m.offsetWidth;
+    const r = lato / 2, ora = performance.now();
+    metri += (meta - metri) * (1 - Math.exp(-Math.min(100, ora - prima) / 80)); // zoom morbido, circa un quarto di secondo
+    prima = ora;
+    metti(mondo, conf.mondo, r);
+    // La foto nitida in cui si e' piu' dentro; resta finche' se ne vede un pezzo.
+    const vicina = conf.foto.reduce((a, b) => (fuori(b) < fuori(a) ? b : a));
+    metti(foto, fuori(vicina) < metri * 1.5 ? vicina : null, r);
+    raggio.style.transform = `rotate(${mia.linea + mia.g}deg)`;
+    io.style.transform = `rotate(${mia.g - mia.h}deg)`;
+    nord.style.transform = `rotate(${mia.g}deg)`;
+    n.style.transform = `rotate(${-mia.g}deg)`;
+    for (const [id, v] of visti) {
+      const resta = v.fine - ora;
+      if (resta <= 0) { v.nodo.remove(); visti.delete(id); continue; }
+      const [x, y, lontano] = nelCerchio(v.x - mia.x, v.y - mia.y, mia.g, metri);
+      v.nodo.className = (v.npc ? 'npc ' : v.amico ? 'amico ' : '') + (lontano ? 'lontano' : '');
+      v.nodo.style.opacity = Math.min(1, resta / SFUMA);
+      v.nodo.style.transform = `translate(-50%, -50%) translate(${x * r}px, ${-y * r}px)`;
+    }
+  }
+  function pulisci() { for (const v of visti.values()) v.nodo.remove(); visti.clear(); }
+  function misura() { lato = 0; m.style.setProperty('--d', Math.min(conf.cerchio.massimo, innerHeight * conf.cerchio.parte) + 'px'); }
+  addEventListener('message', ({ data }) => {
+    if (data.tipo === 'mostra') { m.classList.toggle('si', data.si); if (!data.si) pulisci(); }
+    else if (data.tipo === 'posto') { // da F7; opacity di #m serve alla dissolvenza, quindi qui si usa filter
+      m.style.transform = data.x || data.y || data.r || data.s !== 100 ? `translate(${data.x / 10}vw, ${data.y / 10}vh) rotate(${data.r}deg) scale(${data.s / 100})` : '';
+      m.style.filter = data.off ? `opacity(${data.off === 2 ? .3 : 0})` : '';
+    }
+    else if (data.tipo === 'lontano') { if (conf) meta = data.si ? conf.zoom.lontano : conf.zoom.normale; }
+    else if (data.tipo === 'giro') {
+      mia = data;
+      for (const p of data.visti || []) {
+        visti.get(p.id)?.nodo.remove();
+        visti.set(p.id, { x: p.x, y: p.y, amico: p.amico, npc: p.npc, fine: performance.now() + conf.visibile * 1000, nodo: box.appendChild(document.createElement('i')) });
+      }
+      disegna();
+    }
+  });
+  function avvia(dati) {
+    conf = dati;
+    m.style.left = conf.cerchio.sinistra + 'px';
+    m.style.bottom = conf.cerchio.basso + 'px';
+    raggio.style.top = io.style.top = 50 * (1 + SOTTO) + '%';
+    m.style.setProperty('--a', conf.colori.avversario);
+    m.style.setProperty('--b', conf.colori.compagno);
+    m.style.setProperty('--n', conf.colori.npc);
+    metri = meta = conf.zoom.normale;
+    misura();
+    addEventListener('resize', misura);
+  }
+  if (window.GetParentResourceName) fetch(`https://${GetParentResourceName()}/pronta`, { method: 'POST', body: '{}' }).then((x) => x.json()).then(avvia);
+</script>
+</html>

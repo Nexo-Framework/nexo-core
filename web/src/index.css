@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./themes.css";
 
 /* Inter variabile, solo latino + latino esteso (italiano): ~130 KB locali, nessuna richiesta a internet. */
 @font-face {
@@ -18,10 +19,44 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Colore d'accento e superfici: i valori qui sono quelli della lobby, i temi delle altre modalita' li cambiano piu' sotto. */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  --color-accent-100: #e0f2fe;
+  --color-accent-200: #bae6fd;
+  --color-accent-300: #7dd3fc;
+  --color-accent-400: #38bdf8;
+  --color-accent-500: #0ea5e9;
+  --color-accent-600: #0284c7;
+  --color-accent-950: #082f49;
 }
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-numeric);
+  --color-line: var(--border-color);
+  --color-slot: var(--bg-slot);
+  --color-slot-hover: var(--bg-slot-hover);
+  --color-inset: var(--bg-inset);
+  --color-main: var(--text-primary);
+  --color-dim: var(--text-secondary);
+  --color-faint: var(--text-muted);
+}
+[data-theme="nopixel"] {
+  --color-accent-100: #d1fae5; --color-accent-200: #a7f3d0; --color-accent-300: #6ee7b7; --color-accent-400: var(--accent-primary);
+  --color-accent-500: #10b981; --color-accent-600: #059669; --color-accent-950: #022c22;
+  --radius-lg: 7px; --radius-xl: 8px; --radius-2xl: 10px;
+}
+[data-theme="cyber"] {
+  --color-accent-100: #cffafe; --color-accent-200: #a5f3fc; --color-accent-300: #67e8f9; --color-accent-400: #22d3ee;
+  --color-accent-500: #06b6d4; --color-accent-600: #0891b2; --color-accent-950: #083344;
+  --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 4px;
+}
+[data-theme="esport"] {
+  --color-accent-100: #fef9c3; --color-accent-200: #fef08a; --color-accent-300: #fde047; --color-accent-400: #facc15;
+  --color-accent-500: #eab308; --color-accent-600: #ca8a04; --color-accent-950: #1a1503;
+  --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px;
+}
+/* Il telefono e' un oggetto: resta tondo e con il suo carattere in ogni modalita'. */
+.phone { --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px; --radius-2xl: 16px; --font-body: "Inter Variable", system-ui, sans-serif; --font-numeric: "Inter Variable", system-ui, sans-serif; }
 
 /* La NUI e' un overlay: sfondo sempre trasparente, nessuna selezione testo accidentale. */
 html, body, #root {
@@ -32,6 +67,8 @@ html, body, #root {
   overflow: hidden;
   user-select: none;
   -webkit-font-smoothing: antialiased;
+  font-family: var(--font-body);
+  color: var(--text-primary);
 }
 
 /* Fuori da FiveM (npm run dev): sfondo finto per valutare vetro e contrasti. */
@@ -44,17 +81,20 @@ body.nui-browser {
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-active); }
 
 @layer components {
-  /* Pannello in vetro: bordo sottile, luce dall'alto, ombra profonda. */
-  /* Versione leggera per PC lenti: nessuna sfocatura, sfondo piu' pieno. */
+  /* Pannello del tema attivo. Niente backdrop-filter: su pannelli grandi costa FPS a ogni fotogramma. */
   .glass {
-        position: relative;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.97));
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    position: relative;
+    color: var(--text-primary);
+    background-color: var(--bg-panel-solid);
+    background-image: var(--panel-pattern);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-panel);
+    clip-path: var(--clip-panel);
+    box-shadow: var(--panel-shadow);
   }
   /* Riflesso sul bordo superiore. */
   .glass::before {
@@ -63,13 +103,13 @@ body.nui-browser {
     inset: 0 12% auto 12%;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    opacity: var(--sheen-opacity);
     pointer-events: none;
   }
-  /* Vetro "leggero" per gli elementi sempre a schermo (HUD): niente backdrop-filter = costo GPU minimo. */
   .glass-lite {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(2, 6, 23, 0.78));
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background-color: var(--bg-panel-lite);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--hud-shadow);
   }
 }
 
@@ -107,6 +147,18 @@ body.nui-browser {
 }
 .hud-critical { animation: hud-critical 900ms ease-in-out infinite; }
 
+/* L'HUD di Nexo Legacy resta con i suoi colori, angoli e caratteri in ogni modalita': qui i temi non arrivano. */
+.hud-nexo {
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  --radius-lg: 0.5rem; --radius-xl: 0.75rem; --radius-2xl: 1rem;
+}
+.hud-nexo .glass-lite {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(2, 6, 23, 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
 @keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 .slide-in { animation: slide-in 160ms ease-out both; }
 
@@ -121,7 +173,21 @@ body.nui-browser {
 
 /* Cursori del creatore. */
 .slider { appearance: none; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); cursor: pointer; }
-.slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #34d399; border: 2px solid #020617; }
-.slider:focus-visible { outline: 2px solid #34d399; outline-offset: 6px; }
+.slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-primary); border: 2px solid #020617; }
+.slider:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 6px; }
 /* Solo anteprima: lascia posto alla barra delle schermate. */
 .nui-browser .creator { top: 64px; }
+
+/* Lampo della fotocamera del telefono. */
+.photo-flash { opacity: 0; animation: photo-flash 260ms ease-out; }
+@keyframes photo-flash { from { opacity: 0.9; } to { opacity: 0; } }
+
+/* Pezzi dell'HUD (modules/hud/Spot.tsx). data-ghost: vuoto in questo momento, nella schermata F7 si vede il suo riquadro. */
+.hud-spot[data-ghost] { min-width: var(--hw); min-height: var(--hh); }
+.hud-spot.w-fit[data-ghost] { width: var(--hw); }
+/* I pezzi che crescono con le righe restano fermi dal lato da cui partono, a qualunque grandezza. */
+[data-hud='partita'], [data-hud='avvisi'] { transform-origin: top left; }
+[data-hud='uccisioni'] { transform-origin: top right; }
+[data-hud='chat'] { transform-origin: bottom left; }
+[data-hud='soldi'] { transform-origin: left; }
+[data-hud='munizioni'] { transform-origin: bottom right; }

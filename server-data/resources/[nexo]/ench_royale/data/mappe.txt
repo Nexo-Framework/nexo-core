@@ -1,0 +1,7 @@
+# Battle Royale: mappa | nome | centro x,y | raggio iniziale in metri
+# EN: map | name | center x,y | starting radius in meters
+mappa|Sandy Shores|1700,3700|650
+mappa|Grapeseed|1950,4900|600
+mappa|Mirror Park|1100,-600|550
+# Dove si aspetta la partita: x,y,z,direzione
+attesa|110.6,6626.2,31.8,0

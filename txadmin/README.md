@@ -1,4 +1,4 @@
-# Ricetta txAdmin di NEXO Legacy
+# Ricetta txAdmin di NEXO Core Legacy
 
 Questa cartella contiene la ricetta per il **Server Deployer** di txAdmin. Nota: il deploy vero con txAdmin è ancora da provare.
 

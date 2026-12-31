@@ -18,9 +18,9 @@ Non servono .NET SDK, Node, Python, MariaDB, Visual Studio né compilare: i file
 1. Scompatta questa cartella, per esempio in `C:\nexo_legacy` (non dentro OneDrive).
 2. Il server FiveM lo scarica da solo `avvia_server.bat` la prima volta, dal sito ufficiale. Se non riesce: scaricalo da https://docs.fivem.net/docs/server-download/ scegliendo **FiveM/RedM** (non Enhanced), **Windows**, **Recommended** (`server.7z`) e scompatta tutto dentro `server\`: deve esistere `server\FXServer.exe`.
 3. Crea una chiave gratuita nuova su https://portal.cfx.re.
-4. Doppio clic su **`prepara_server.bat`** (facoltativo: lo fa anche `avvia_server.bat`): controlla cosa manca e crea sul Desktop i due collegamenti con l'icona NEXO: **Avvia server NEXO** e **NEXO Legacy - FiveM**. Se il client FiveM non è ancora installato, il collegamento FiveM compare al primo avvio dopo l'installazione.
-5. Doppio clic su **`avvia_server.bat`** (o su **Avvia server NEXO**): la prima volta chiede la chiave nella finestra (la prende dagli appunti dopo **Copy Key** sul portale), la salva in `server-data\secrets.cfg` e avvia il server. Per cambiarla: `cambia_chiave.bat`. A ogni avvio fa il backup in `backups\` e rifà i collegamenti sul Desktop.
-6. Per giocare: doppio clic su **NEXO Legacy - FiveM** (apre FiveM e si collega a `fivem://connect/127.0.0.1:30120`) oppure in FiveM premi `F8` e scrivi `connect 127.0.0.1`.
+4. Doppio clic su **`prepara_server.bat`** (facoltativo: lo fa anche `avvia_server.bat`): controlla cosa manca e mette sul Desktop l'icona **Avvia Nexo Core Legacy** e in questa cartella **NEXO Core Legacy - FiveM**. Se il client FiveM non è ancora installato, il collegamento FiveM compare al primo avvio dopo l'installazione.
+5. Doppio clic su **`avvia_server.bat`** (o su **Avvia Nexo Core Legacy**): la prima volta chiede la chiave nella finestra (la prende dagli appunti dopo **Copy Key** sul portale), la salva in `server-data\secrets.cfg` e avvia il server. Per cambiarla: `cambia_chiave.bat`. A ogni avvio fa il backup in `backups\` e rifà i collegamenti sul Desktop.
+6. Per giocare: doppio clic su **NEXO Core Legacy - FiveM** in questa cartella (apre FiveM e si collega a `fivem://connect/127.0.0.1:30120`) oppure in FiveM premi `F8` e scrivi `connect 127.0.0.1`.
 7. Per diventare admin: nella console del server compare la tua license quando entri. Mettila in `secrets.cfg` come spiegato nel file e riavvia. Da F10, oltre a giocatori, ban, segnalazioni e accessi, trovi **Permessi** (dai a qualsiasi giocatore online tutto come te oppure solo alcuni permessi: teletrasporto, noclip, giocatori, soldi, ban, risorse, server), **Risorse** (avvia, ferma o riavvia le risorse), **Comandi** (moduli con elenchi, menu a tendina e pulsanti per tutti i comandi del server e della chat: soldi, oggetti, lavori, ban, `/skin`, `/report`, `/soccorso`, `/auto`, maxischermi, risorse e altro) e **Server** (meteo e punti di spawn di ogni modalità). In alto ci sono **Vai al segnaposto** (metti un segnaposto sulla mappa con ESC > Mappa, tasto destro, poi premi il pulsante o scrivi `/tp` in chat), **Torna indietro** (`/back` o `/torna`) e **Noclip** (`/noclip`).
 8. Chi può entrare (Steam, Discord, ruolo, lista approvati) e l'anti-cheat si scelgono in `server-data\sicurezza.cfg`: ogni voce è spiegata lì. Di fabbrica entra chiunque e l'anti-cheat avvisa soltanto.
 
@@ -34,17 +34,24 @@ Se la stanza dei personaggi è nel posto sbagliato, correggi `ench_studio` in `s
 
 | Tasto | Cosa fa |
 |---|---|
-| F5 | scelta modalità; la scheda "In arrivo" è fatta in Svelte (`web/src/modules/modes/ComingSoon.svelte`) |
+| F5 | scelta modalità; griglia con foto e filtri (`web/src/modules/modes/Hub.tsx`) |
 | F4 | Full RP e Semi RP, pagina a parte |
 | K | nell'RP: baule dell'auto, stando dietro |
 | E | nell'RP: negozi, depositi, centro impiego, sedi e compiti di lavoro |
 | F3 | telefono: banca, statistiche, classifiche, negozio (lobby e Drift), noleggio auto (RP), impostazioni |
+| F9 | in Full RP e Semi RP, se c'è lo smartphone di un altro script (che prende F3): le app di NEXO |
 | TAB o F2 | inventario (lobby, Drift e RP); in auto, nell'RP, si apre anche il cruscotto |
 | da 1 a 5 | in lobby, Drift e RP usa l'oggetto in quel posto dell'inventario |
 | T | chat; TAB cambia canale (vicino, tutti, lavoro) |
 | ESC o P | menu pausa: personaggio, mappa, tasti, regolamento, opzioni |
 | F7 | mostra o nasconde l'HUD |
 | F10 | pannello admin (giocatori, ban, segnalazioni, accessi, permessi, risorse, comandi, server: meteo e spawn; strumenti teletrasporto, Torna indietro e noclip) |
+| F6 | menu della modalità in cui sei (esercizi, squadre, sfide) |
+| Q | in auto: radio (tienilo premuto per scegliere la stazione) |
+| I | prima persona, nelle modalità che la permettono |
+| Controller | freccia su: telefono; freccia giù tenuta: ruota dei menu; nei menu frecce, A, B, LB e RB |
+| Q / E mentre miri, tasto sopra TAB | sporgenza e riparo in Arena |
+| V a telefono aperto | cambia visuale: spalla, prima persona, di fronte (`/telefono` per scegliere il modello) |
 | Backspace | rimette l'auto alla partenza (solo Drift) |
 | numeri, rotellina | cambio arma nelle modalità |
 
@@ -64,18 +71,58 @@ Ogni modalità è una risorsa. Per spegnerla metti `#` davanti alla sua riga in 
 | ench_arena | Arena PvP, 25 eliminazioni o 10 minuti | `data/arene.txt` |
 | ench_gungame | Gungame, 15 livelli | `data/arene.txt` |
 | ench_duel | Duello, primo a 3 round | `data/campi.txt` |
+| ench_camera | telecamere per arma e auto, prima persona (I); si regolano da F10, Visuali | F10 |
+| ench_sport | Sport: calcio a squadre con palla vera | |
+| ench_gta1 | GTA alle origini: vista dall'alto | `data/` |
 | ench_drift | Drift | `data/partenze.txt` |
 | ench_gangwar | Gang War, due squadre e tre zone | `data/zone.txt` |
+| ench_aimlab | Aim Lab: allenamento da soli (F6 esercizi) | |
+| ench_rush | Rush District: rapine, bottino e rifugi | `data/rush.json` |
+| ench_ipower | iPower: sfide in auto con EMP e Overcharge (F6) | `data/percorsi.txt` |
+| ench_extraction | Extraction: casse, zaino e zona di estrazione | `data/raid.txt` |
+| ench_royale | Battle Royale | `data/mappe.txt` |
+| ench_zombie | Zombie, a ondate | `data/luoghi.txt` |
+| ench_pvp | PvP Mappe: scegli mappa, una sola arma e 1v1, 2v2 o 3v3, su luoghi di GTA | `data/mappe.txt` |
+| ench_pvpsquadre | PvP Squadre: 3v3, 4v4 o 5v5, squadra A o B, mappa in rotazione o votata (luoghi di GTA) | `data/mappe.txt` |
+| ench_danno | danno delle armi in PvP (F10) | `data/armi.txt` |
+| ench_moto, ench_mirage | Moto Sprint e Moto Cross con moto di GTA, assetto e cambio | `data/` |
+| ench_vinewood | insegna sulla collina (F10, Insegna). Licenza GPL-3.0, si può togliere | F10 |
+| nexo_mappa, nexo_minimappa | mappa sul tablet (M) e minimappa rotonda | `config.lua` |
+| nexo_zone | zone verdi e di emergenza | `zone.lua`, `config.lua` |
+| nexo_target, nexo_consumi | interazioni con pallino e scheda, animazioni di cibo e bevande | `config.lua` |
+| nexo_regole_pvp, nexo_corpi, nexo_visuali | regole del PvP, corpi degli NPC a terra, visuali | `config.lua` |
+| nexo_livree | livree Nexo 6 su auto e moto di GTA nelle gare | `config.lua` |
+| nexo_effetti, nexo_effetti_gara | effetti del noclip, delle gare, del NOS e delle uccisioni | |
+| nexo_cyber, nexo_cyberbar, nexo_internetcafe, nexo_rbring | Cyber Bar, cartelli dell'Internet Café e di RB Ring (spenti: servono le mappe dei loro autori, vedi `docs/MAPPE.md`) | `config.lua` |
+| ench_radio | radio in auto (Q) e `/radio`: l'elenco è vuoto, le stazioni le aggiungi tu (vedi [Radio](#radio)) | `data/stazioni.json` |
+| nexo_telefono | il personaggio tiene in mano il telefono F3, visibile anche agli altri | `config.lua` |
+| nexo_sporgenza | sporgenza con Q / E mentre si mira e riparo, in Arena | `config.lua` |
 | ench_jobs | lavori dell'RP: corriere, netturbino, tassista, meccanico, medico, polizia | `config/lavori.cfg` |
 | ench_bridge, es_extended, qb-core, qbx_core | script e inventari di altri, spenti di serie | `compat.cfg`, `ench_bridge/dati/` |
 | esempio_nexo (`[esempio]`) | risorsa di esempio commentata in `server.cfg`: usa export, `nexo:playerLoaded`, `RegisterPhoneApp` e la RPC esterna `esempio:scheda` senza toccare `src/` | `[esempio]/esempio_nexo/README.md`; guide in `docs/templates/` |
+| ench_aggiorna | aggiornamenti e riavvii a server acceso, senza far uscire nessuno (F10 > Risorse) | nessuno: i file li copia `aggiorna.ps1 -Guarda`, acceso con il server |
 | ench_rp | Full RP e Semi RP | `data/citta.txt`; regole in `src/ench_rp/Server/RpModes.cs`, prezzi in `src/Logic/Items.cs` |
 
-I punti di comparsa si correggono senza compilare: vai nel posto giusto, F8, `pos`, copia la riga nel file e nella console scrivi `restart ench_arena`.
+Le tue risorse si accendono in `server-data/moduli.cfg`, una riga `ensure` ciascuna: gli aggiornamenti della base non lo toccano.
+
+
+I punti di comparsa si correggono senza compilare: vai nel posto giusto, F8, `pos`, copia la riga nel file e nella console scrivi `restart ench_arena`. Per `ench_core` ed `ench_nui` usa invece `aggiorna ench_core` (o F10 > Risorse > Riavvia): `restart` spegne anche tutte le risorse che ne dipendono e non le riaccende.
 
 ## Lavori
 
 Ci si fa assumere al centro impiego (icona sulla mappa), poi si va in sede e si preme E. Il medico e la polizia si assumono solo su invito: per averne uno, `lavoro <id> medico 2` oppure `lavoro <id> police 0`. Paghe, gradi, sedi e tappe stanno in `ench_jobs/config/lavori.cfg`. Nell'RP il telefono ha le app Polizia (arresto in cella con timer, multa, scarcerazione anticipata per i gradi superiori) e Soccorso (chiama i medici in turno, come `/soccorso` in chat). Regolamento e link Discord del menu pausa: `ench_nui/data/pausa.json`. Come usare NEXO da altri script e come passare a Enhanced: [FRAMEWORK.md](FRAMEWORK.md).
+
+## Radio
+
+La radio in auto è pronta ma senza stazioni: aggiungi in `ench_radio/data/stazioni.json` solo dirette che hai il permesso di usare. Servono indirizzi `https` in formato mp3, aac o m3u8. Poi `restart ench_radio`.
+
+```json
+{ "stazioni": [ { "id": "mia", "nome": "La mia radio", "genere": "Dance", "colore": "#4da3ff", "url": "https://esempio.it/diretta.mp3" } ] }
+```
+
+## Concessionario
+
+Nel Concessionario Premium ci sono auto esposte: vicino a un'auto o al punto del catalogo premi E, scegli il modello (compare in sala) e compra. L'auto ti aspetta davanti all'ingresso; se ne hai già una fuori va in garage. Dal telefono si compra come prima. Auto esposte e punto di consegna in `ench_core/data/concessionario.txt`, catalogo in `ench_core/data/veicoli.txt`. Gli interni di GTA che il gioco non carica da solo stanno in `ench_core/data/interni.txt`.
 
 ## Abbigliamento e armerie
 
@@ -83,7 +130,7 @@ Nell'RP sulla mappa trovi i negozi di abbigliamento e le armerie (blip e marker,
 
 ## Telefono: messaggi, rubrica, notifiche
 
-Nel telefono (F3) hai le app **Messaggi**, **Rubrica** e **Notifiche** con i pallini dei non letti. Il tuo numero è il codice del personaggio (lo leggi in Messaggi o Rubrica): scrivendo a quel numero il messaggio arriva anche se sei offline e lo trovi al rientro. In Rubrica salvi i contatti con un nome tuo; in Notifiche trovi messaggi, fatture, stipendi, sequestri e avvisi della casa. "Chiama" manda solo uno squillo al telefono del destinatario: per parlare serve una risorsa voce esterna (es. `pma-voice`), NEXO la voce non la gestisce.
+Nel telefono (F3) ci sono anche **GPS** (mappa e destinazione), **Fotocamera**, **Galleria** e **Mirino** (forma, colore e misure; lo stesso editor si apre con `/mirino`); le foto restano sul PC di chi le scatta. Hai poi le app **Messaggi**, **Rubrica** e **Notifiche** con i pallini dei non letti. Il tuo numero è il codice del personaggio (lo leggi in Messaggi o Rubrica): scrivendo a quel numero il messaggio arriva anche se sei offline e lo trovi al rientro. In Rubrica salvi i contatti con un nome tuo; in Notifiche trovi messaggi, fatture, stipendi, sequestri e avvisi della casa. "Chiama" manda solo uno squillo al telefono del destinatario: per parlare serve una risorsa voce esterna (es. `pma-voice`), NEXO la voce non la gestisce.
 
 ## Case
 
@@ -126,6 +173,7 @@ Un admin si mette dove starà chi legge, guarda il punto giusto e scrive in F8 `
 
 ## Se il PC fatica
 
+- Versione nuova: si mette `nexo-legacy-aggiornamento.zip` accanto alla cartella. A server acceso si applica da sola dopo un avviso di 10 secondi, senza far uscire nessuno; con `set ench_aggiorna_auto 0` in `server.cfg` aspetta F10 > Risorse > Applica, o `aggiorna` nella finestra del server. Chiave e dati restano; i file sostituiti sono in `aggiornamenti\`.
 - F3 > Impostazioni: spegni icone animate, animazioni grandi o maxischermi.
 - Logo 3D del caricamento: metti `false` in `ench_loading\ui\config.js`.
 

@@ -1,0 +1,21 @@
+/* Ruota delle armi, dal menu radiale di ENCH 2: i colori sono quelli del tema della modalità. */
+.wheel { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; pointer-events: none; font-family: var(--font-body); color: var(--text-primary); background: radial-gradient(circle, transparent 28%, rgba(0, 0, 0, 0.45) 100%); animation: wheel-fade 130ms ease-out; }
+.wheel-in { position: relative; width: min(78vh, 700px); aspect-ratio: 1; animation: wheel-in 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.wheel svg { overflow: visible; }
+.wheel-in > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel-ring { fill: none; stroke: var(--border-strong); stroke-width: 1.4; }
+.wheel-ring--dash { stroke: var(--accent-secondary); stroke-dasharray: 5 12; opacity: 0.7; transform-origin: 300px 300px; animation: wheel-spin 30s linear infinite; }
+.wheel-wedge { fill: var(--bg-panel-solid); fill-opacity: 0.84; stroke: var(--border-color); stroke-width: 1.4; transform-origin: 300px 300px; transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), fill 110ms; }
+.wheel-wedge.is-on { fill: var(--accent-primary); fill-opacity: 0.34; stroke: var(--accent-primary); stroke-width: 2.8; transform: scale(1.035); }
+.wheel-item { position: absolute; display: flex; width: 116px; flex-direction: column; align-items: center; gap: 6px; text-align: center; transform: translate(-50%, -50%); opacity: 0.8; transition: transform 140ms, opacity 110ms; }
+.wheel-item b { font-size: 13px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.wheel--many .wheel-item { width: 88px; gap: 3px; }
+.wheel--many .wheel-item b { font-size: 11px; }
+.wheel-item.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+.wheel-core { position: absolute; left: 34%; top: 34%; display: flex; width: 32%; height: 32%; flex-direction: column; align-items: center; justify-content: center; padding: 8px; text-align: center; background: var(--bg-panel-solid); border: 1px solid var(--border-strong); border-radius: 50%; }
+.wheel-core strong { font-family: var(--font-display); font-size: clamp(16px, 2.3vh, 24px); line-height: 1.1; text-transform: uppercase; }
+.wheel-core span { margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
+@keyframes wheel-fade { from { opacity: 0; } }
+@keyframes wheel-in { from { opacity: 0; transform: scale(0.88); } }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wheel, .wheel-in, .wheel-ring--dash { animation: none; } }

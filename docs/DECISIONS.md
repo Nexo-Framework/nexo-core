@@ -67,7 +67,7 @@ Registro delle scelte che non si cambiano per caso: chi le vuole ribaltare deve 
 
 ## D10 — Interfaccia: una NUI, React + Svelte + Tailwind, target Chromium 103
 
-- **Decisione**: `ench_nui` carica una sola pagina `ui/index.html` (React 19 + TypeScript, Tailwind 4, Vite 8) con alcuni moduli in Svelte 5 (chat, pausa, lavori, "In arrivo"), più due bundle separati per maxischermi e schermata di caricamento. Un solo listener `onNuiMessage`, smistamento per `action`; RPC via `fetchRpc`. Target `chrome103`.
+- **Decisione**: `ench_nui` carica una sola pagina `ui/index.html` (React 19 + TypeScript, Tailwind 4, Vite 8) con alcuni moduli in Svelte 5 (chat, pausa, lavori), più due bundle separati per maxischermi e schermata di caricamento. Un solo listener `onNuiMessage`, smistamento per `action`; RPC via `fetchRpc`. Target `chrome103`.
 - **Perché**: CEF di FiveM Legacy è vecchio (Chromium 103): niente sfocature (`backdrop-filter`) né animazioni pesanti, che su PC modesti costano. Svelte è usato dove il codice è più semplice e leggero; React resta per le schermate esistenti. L'anteprima nel browser (`web/src/dev/`, `preview:build`) permette di lavorare sulla grafica senza avviare FiveM.
 - **Conseguenze**: `vite.config.ts`, `vite.screen.config.ts`, `vite.loading.config.ts` scrivono direttamente nelle cartelle delle risorse; i bundle sono generati e non si editano; chi aggiunge CSS/JS verifica la compatibilità Chromium 103; niente framework di terze parti con runtime pesante.
 - **Alternative scartate**: HTML/CSS/JS senza build (difficile da mantenere con tante schermate); Svelte ovunque (riscrittura inutile); librerie di animazione pesanti (già escluse da `LEGGIMI.md`).

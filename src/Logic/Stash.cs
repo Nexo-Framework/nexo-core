@@ -57,6 +57,7 @@ namespace Nexo
             if (count <= 0 || count > it.Count) count = it.Count;
             bool toBox = !same && limitB > 0;
             if (toBox && it.Def.Keep) return L.T("Questo oggetto resta con te");
+            if (to >= 0 && (limitB == 0 && !BagLayout.Allows(to, it.Def) || limitA == 0 && y[to] != null && !BagLayout.Allows(from, y[to].Def))) return L.T("Qui va solo il suo oggetto");
 
             if (to == -1)
             {

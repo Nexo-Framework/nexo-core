@@ -1,5 +1,6 @@
 {
   "discord": "",
+  "telecamera": { "vista": "figura", "transizioneMs": 600, "sfocatura": true },
   "regole": [
     { "titolo": "Valgono sempre", "righe": ["Rispetta tutti: niente insulti, discriminazioni o minacce.", "Niente trucchi, macro o bug: se ne trovi uno, segnalalo.", "Le decisioni degli admin si discutono dopo, non durante il gioco."] },
     { "titolo": "Full RP", "righe": ["Resta sempre nel personaggio.", "Ogni azione deve avere un motivo: niente uccisioni a caso.", "Dai valore alla vita: con un'arma puntata addosso non si scappa come se niente fosse.", "Usa solo quello che il tuo personaggio sa davvero."] },

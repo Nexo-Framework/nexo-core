@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Notifiche a tema: colori, forme e font seguono il tema HUD attivo
+   ([data-theme] su <html>: minimal, nopixel, cyber, esport, tactical, sport).
+   In Arena PvP (esport) usano lo stesso giallo/arancio del menu radiale armi.
+   Solo transform e opacity per entrata/uscita (nessuna sfocatura).
+   ========================================================================== */
+
+:root,
+[data-theme='minimal'] {
+  --notify-accent: #38bdf8;
+  --notify-accent-2: #60a5fa;
+  --notify-bg: rgba(10, 14, 22, 0.94);
+  --notify-border: rgba(255, 255, 255, 0.14);
+  --notify-radius: 12px;
+  --notify-clip: none;
+  --notify-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --notify-pattern: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 45%);
+  --notify-icon-radius: 10px;
+  --notify-icon-clip: none;
+  --notify-stripe: 3px;
+  --notify-glow: none;
+}
+
+[data-theme='nopixel'] {
+  --notify-accent: #10b981;
+  --notify-accent-2: #2dd4bf;
+  --notify-bg: rgba(8, 12, 22, 0.96);
+  --notify-border: rgba(45, 212, 191, 0.34);
+  --notify-radius: 8px;
+  --notify-clip: none;
+  --notify-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(45, 212, 191, 0.14);
+  --notify-pattern: radial-gradient(120% 120% at 0% 0%, rgba(16, 185, 129, 0.16), transparent 55%);
+  --notify-icon-radius: 6px;
+  --notify-icon-clip: none;
+  --notify-stripe: 3px;
+  --notify-glow: 0 0 14px rgba(16, 185, 129, 0.22);
+}
+
+[data-theme='cyber'] {
+  --notify-accent: #06b6d4;
+  --notify-accent-2: #ec4899;
+  --notify-bg: rgba(7, 7, 14, 0.95);
+  --notify-border: rgba(6, 182, 212, 0.55);
+  --notify-radius: 0;
+  --notify-clip: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  --notify-shadow: 0 0 18px rgba(6, 182, 212, 0.3), inset 0 0 18px rgba(236, 72, 153, 0.08), 0 16px 34px rgba(0, 0, 0, 0.6);
+  --notify-pattern:
+    repeating-linear-gradient(0deg, rgba(6, 182, 212, 0.055) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(236, 72, 153, 0.04) 0 1px, transparent 1px 36px);
+  --notify-icon-radius: 0;
+  --notify-icon-clip: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  --notify-stripe: 3px;
+  --notify-glow: 0 0 12px rgba(6, 182, 212, 0.45);
+}
+
+/* Arena PvP / Gungame / Battle Royale / Duello: stesso giallo del menu radiale armi. */
+[data-theme='esport'] {
+  --notify-accent: #eab308;
+  --notify-accent-2: #f97316;
+  --notify-bg: rgba(15, 17, 21, 0.95);
+  --notify-border: rgba(234, 179, 8, 0.55);
+  --notify-radius: 0;
+  --notify-clip: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  --notify-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(234, 179, 8, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --notify-pattern: linear-gradient(135deg, rgba(234, 179, 8, 0.12), transparent 46%);
+  --notify-icon-radius: 0;
+  --notify-icon-clip: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  --notify-stripe: 4px;
+  --notify-glow: 0 0 14px rgba(234, 179, 8, 0.4);
+}
+
+
+
+.notify-stack {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+  font-family: var(--font-body);
+}
+
+.notify-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 16px 12px 18px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  background-color: var(--notify-bg);
+  background-image: var(--notify-pattern);
+  border: 1px solid var(--notify-border);
+  border-radius: var(--notify-radius);
+  clip-path: var(--notify-clip);
+  box-shadow: var(--notify-shadow), var(--notify-glow);
+  animation: notify-in 320ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+/* Barra laterale col colore del tema (in PvP: giallo -> arancio come la ruota armi). */
+.notify-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--notify-stripe);
+  background: linear-gradient(180deg, var(--notify-accent), var(--notify-accent-2));
+  pointer-events: none;
+}
+
+.notify-card.is-leaving { animation: notify-out 220ms ease-in both; }
+
+.notify-stack[data-dir='left'] { --from: translateX(-60px); }
+.notify-stack[data-dir='right'] { --from: translateX(60px); }
+.notify-stack[data-dir='top'] { --from: translateY(-40px); }
+.notify-stack[data-dir='bottom'] { --from: translateY(40px); }
+.notify-stack[data-dir='zoom'] { --from: scale(0.75); }
+
+.notify-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--notify-icon-radius);
+  clip-path: var(--notify-icon-clip);
+  color: var(--notify-accent);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--notify-border);
+}
+
+.notify-icon svg { animation: notify-pop 480ms cubic-bezier(0.2, 1.6, 0.4, 1) 90ms both; }
+.notify-icon--warning svg, .notify-icon--error svg { animation-name: notify-shake; }
+.notify-icon--pvp svg { animation-name: notify-spin; }
+
+.notify-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-transform);
+  color: var(--notify-accent);
+}
+
+.notify-message {
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.notify-time {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--notify-accent), var(--notify-accent-2));
+  transform-origin: left;
+  animation: notify-time linear both;
+}
+
+/* Dettagli per tema: cyber = titolo spaziato. */
+
+[data-theme='esport'] .notify-title {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='esport'] .notify-message {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+[data-theme='cyber'] .notify-title { letter-spacing: 0.14em; }
+
+
+@keyframes notify-in { from { opacity: 0; transform: var(--from); } }
+@keyframes notify-out { to { opacity: 0; transform: var(--from); } }
+@keyframes notify-pop { from { opacity: 0; transform: scale(0.4) rotate(-25deg); } }
+@keyframes notify-spin { from { opacity: 0; transform: scale(0.4) rotate(-180deg); } }
+@keyframes notify-shake {
+  from { opacity: 0; transform: scale(0.5); }
+  45% { transform: rotate(-14deg); }
+  70% { transform: rotate(10deg); }
+}
+@keyframes notify-time { to { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .notify-card, .notify-icon svg { animation-duration: 1ms; animation-delay: 0ms; }
+}
+
+/* Avvisi ed errori hanno sempre lo stesso colore, qualunque sia il tema. */
+.notify-card--money, .notify-card--ok { --notify-accent: #34d399; --notify-accent-2: #10b981; }
+.notify-card--warn { --notify-accent: #fbbf24; --notify-accent-2: #f97316; }
+.notify-card--error { --notify-accent: #fb7185; --notify-accent-2: #ef4444; --notify-border: rgba(251, 113, 133, 0.5); }
+.notify-icon--warn svg, .notify-icon--error svg { animation-name: notify-shake; }

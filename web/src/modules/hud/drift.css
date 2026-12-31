@@ -1,0 +1,522 @@
+/* Tachimetro del Drift, preso da ENCH 2. Il DOM si aggiorna via ref: nessun re-render di React durante la guida. */
+
+.drift-speedo {
+  width: max-content;
+  --ds-primary: #00f0ff;
+  --ds-secondary: #8b5cf6;
+  --ds-glow: rgba(0, 240, 255, 0.45);
+  pointer-events: none;
+  user-select: none;
+  transform-origin: top left;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+  color: #f8fafc;
+  font-family: var(--font-numeric, 'Rajdhani', 'Orbitron', 'Inter', sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.drift-speedo.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* --------------------------------------------------------------------------
+   Banner punteggio / incasso combo
+   -------------------------------------------------------------------------- */
+.drift-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 402px;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--ds-primary);
+  background: rgba(8, 11, 20, 0.88);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 160ms ease, transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.drift-banner.is-hidden {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.drift-banner__combo {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--ds-secondary);
+  white-space: nowrap;
+}
+
+.drift-banner__points {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.drift-banner__angle {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ds-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Riga principale: gomme + quadrante + NOS
+   -------------------------------------------------------------------------- */
+.drift-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drift-dial-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 300px;
+}
+
+.drift-dial {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.07), transparent 46%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 5px),
+    rgba(7, 10, 18, 0.9);
+  box-shadow:
+    0 0 30px var(--ds-glow),
+    inset 0 0 26px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 160ms ease;
+}
+
+.drift-dial__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.drift-dial__ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 1.5;
+}
+
+.drift-arc-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.085);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.drift-redzone {
+  fill: none;
+  stroke: #ff1e42;
+  stroke-opacity: 0.32;
+  stroke-width: 10;
+  stroke-linecap: butt;
+  transition: stroke-opacity 140ms ease;
+}
+
+.drift-redzone-active {
+  fill: none;
+  stroke: #ff1e42;
+  stroke-width: 10;
+  stroke-linecap: butt;
+  filter: drop-shadow(0 0 6px rgba(255, 30, 66, 0.85));
+  transition: stroke-dashoffset 70ms linear;
+}
+
+.drift-arc-rpm {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 70ms linear;
+  filter: drop-shadow(0 0 5px var(--ds-glow));
+}
+
+.drift-arc-angle-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.065);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.drift-arc-angle {
+  fill: none;
+  stroke: #64748b;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 85ms ease-out, stroke 150ms ease, filter 150ms ease;
+}
+
+.drift-tick {
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.drift-tick.is-red {
+  stroke: #ff1e42;
+}
+
+/* --------------------------------------------------------------------------
+   Letture centrali
+   -------------------------------------------------------------------------- */
+.drift-dial__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 18px;
+  box-sizing: border-box;
+}
+
+.drift-leds {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.drift-led {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 80ms linear, box-shadow 80ms linear;
+}
+
+.drift-led.is-on {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.drift-led.is-red.is-on {
+  background: #ff1e42;
+  box-shadow: 0 0 10px #ff1e42;
+}
+
+.drift-speed__value {
+  display: block;
+  font-size: 62px;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), 0 0 18px var(--ds-glow);
+}
+
+.drift-speed__unit {
+  margin-top: 4px;
+  font-family: var(--font-body, 'Rajdhani', sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #94a3b8;
+}
+
+.drift-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.drift-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--ds-primary);
+  color: #061018;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 0 14px var(--ds-glow);
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.drift-gear.is-redline {
+  background: #ff1e42;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 30, 66, 0.7);
+}
+
+.drift-gear.is-reverse {
+  background: #f59e0b;
+  color: #1c1203;
+}
+
+.drift-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.28);
+  font-family: var(--font-body, 'Rajdhani', sans-serif);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.drift-flag--hb.is-on {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+}
+
+.drift-angle-readout {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--font-body, 'Rajdhani', sans-serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #64748b;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.drift-angle-readout strong {
+  font-family: var(--font-numeric, 'Rajdhani', sans-serif);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  transition: color 150ms ease;
+}
+
+.drift-speedo.is-drifting .drift-angle-readout,
+.drift-speedo.is-drifting .drift-angle-readout strong {
+  color: #34d399;
+}
+
+/* --------------------------------------------------------------------------
+   Gomme, NOS e turbo
+   -------------------------------------------------------------------------- */
+.drift-tires {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 92px;
+  padding: 9px 8px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(8, 11, 20, 0.86);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.025);
+}
+
+.drift-tires__title {
+  font-family: var(--font-body, 'Rajdhani', sans-serif);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+}
+
+.drift-tires__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+  padding: 4px 2px;
+}
+
+.drift-tires__grid::before {
+  content: '';
+  position: absolute;
+  inset: 20px 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.drift-tire {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.drift-tire__bar {
+  width: 12px;
+  height: 22px;
+  border-radius: 3px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+
+.drift-tire__temp {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+.drift-flag--bst.is-on {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.65);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.drift-nos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 11, 20, 0.84);
+}
+
+.drift-nos__label {
+  font-family: var(--font-body, 'Rajdhani', sans-serif);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ds-primary);
+}
+
+.drift-nos__bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.drift-nos__fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--ds-primary), var(--ds-secondary));
+  box-shadow: 0 0 8px var(--ds-glow);
+  transition: transform 80ms linear;
+}
+
+.drift-nos__val {
+  width: 36px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+.drift-speedo.is-boosting .drift-nos {
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+}
+
+.drift-speedo.is-boosting .drift-nos__fill {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
+/* --------------------------------------------------------------------------
+   Redline / limiter
+   -------------------------------------------------------------------------- */
+.drift-speedo.is-redline .drift-dial {
+  animation: drift-redline-pulse 240ms ease-in-out infinite alternate;
+}
+
+.drift-speedo.is-redline .drift-redzone {
+  stroke-opacity: 0.85;
+}
+
+.drift-speedo.is-redline .drift-led.is-red.is-on {
+  animation: drift-led-blink 160ms steps(2, start) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Animazioni (solo transform/opacity/filter/box-shadow)
+   -------------------------------------------------------------------------- */
+@keyframes drift-redline-pulse {
+  from {
+    box-shadow:
+      0 0 26px var(--ds-glow),
+      inset 0 0 26px rgba(0, 0, 0, 0.78),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  to {
+    box-shadow:
+      0 0 42px rgba(255, 30, 66, 0.78),
+      inset 0 0 30px rgba(255, 30, 66, 0.18),
+      inset 0 0 0 1px rgba(255, 30, 66, 0.42);
+  }
+}
+
+@keyframes drift-led-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-speedo,
+  .drift-banner,
+  .drift-arc-rpm,
+  .drift-redzone-active,
+  .drift-arc-angle,
+  .drift-flag,
+  .drift-led,
+  .drift-gear,
+  .drift-dial,
+  .drift-angle-readout,
+  .drift-angle-readout strong {
+    transition: none;
+  }
+  .drift-speedo.is-redline .drift-dial,
+  .drift-speedo.is-redline .drift-led.is-red.is-on {
+    animation: none;
+  }
+}

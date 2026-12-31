@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Res>ench_pvpsquadre</Res><Side>Server</Side></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../ShModes/*.cs" />
+    <Compile Include="../Shared/*.cs" />
+  </ItemGroup>
+  <Import Project="../../Side.props" />
+</Project>

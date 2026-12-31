@@ -1,0 +1,63 @@
+@font-face { font-family: Barlow; font-weight: 600; src: url(barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(barlow-condensed-latin-700-normal.woff2) format('woff2'); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+
+/* Misure in altezza dello schermo: stesso aspetto da 1080p a 4K. */
+/* Posto e grandezza li scrive seat() in script.js. */
+#auto { position: fixed; transition: opacity .18s ease-out; }
+#vista, #luce { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+#luce { display: none; }
+#auto[data-style="olografico"] #luce { display: block; }
+#auto.off { opacity: 0; visibility: hidden; transition: opacity .18s ease-out, visibility 0s .18s; }
+.dial { display: none; }
+.dial.show { display: inline; }
+
+text { font-family: Barlow, sans-serif; font-weight: 700; fill: #f5f7fa; font-variant-numeric: tabular-nums; }
+.m { text-anchor: middle; } .r { text-anchor: end; }
+.lab { font-weight: 600; font-size: 16px; fill: #b4bdc9; }
+.panel { fill: #080a0e; fill-opacity: .82; }
+.track { fill: none; stroke: #262c36; }
+.lamp rect { fill: #1b2028; } .lamp text { font-size: 15px; text-anchor: middle; fill: #8b96a5; }
+.lamp.on text { fill: #0a0c10; }
+.lamp.on.c rect { fill: #fb923c; } .lamp.on.b rect { fill: #fb7185; } .lamp.on.h rect { fill: #f43f5e; } .lamp.on.e rect { fill: #facc15; }
+
+/* 1. Corsa: arco pieno, marcia al centro */
+#corsa .fill { fill: none; stroke: #f5f7fa; }
+#corsa .hot .fill, #corsa .fill.hot { stroke: #f43f5e; }
+#corsa .red { fill: none; stroke: #8f1d34; }
+#corsa .tick { stroke: #dfe4ea; } #corsa .tick.x { stroke: #fb7185; }
+#corsa .n { font-size: 21px; fill: #dfe4ea; } #corsa .n.x { fill: #fb7185; }
+
+/* 2. Doppio quadrante: lancette, avorio e arancio */
+#doppio .face { fill: #0d0e10; stroke: #8b8f96; stroke-width: 3; }
+#doppio .tick { stroke: #ece5d3; } #doppio .tick.x, #doppio .band { stroke: #e2492f; }
+#doppio .band { fill: none; }
+#doppio .n { font-size: 17px; fill: #ece5d3; } #doppio .n.x { fill: #f0715a; }
+#doppio .hand { fill: #ff7a1a; } #doppio .hub { fill: #24272c; stroke: #4c5159; stroke-width: 2; }
+#doppio .lab { fill: #c9c2b0; }
+
+/* 3. Olografico: la luce e' nel canvas, qui solo cifre e spie */
+#olografico text { fill: #dffaff; }
+#olografico .g1 { fill: #ff3d9a; opacity: .5; } #olografico .g2 { fill: #2f7bff; opacity: .65; }
+#olografico .lab { fill: #8fdcec; font-size: 15px; } #olografico .lab.x { fill: #ff8a9c; }
+#olografico .lamp rect { fill: #062430; fill-opacity: .7; stroke: #1c6a7e; stroke-width: 1; } #olografico .lamp text { fill: #7fb9c6; }
+#olografico .lamp.on text { fill: #04121a; }
+#olografico .lamp.on.c rect { fill: #fb923c; stroke: #ffc38c; } #olografico .lamp.on.b rect { fill: #fb7185; stroke: #ffb3be; } #olografico .lamp.on.h rect { fill: #ff4d6d; stroke: #ffa3b3; } #olografico .lamp.on.e rect { fill: #facc15; stroke: #ffe985; }
+#olografico.hot .gear:not(.g1):not(.g2) { fill: #ffd3da; }
+#olografico .seg { fill: #0b3442; } #olografico .seg.on { fill: #25dcff; } #olografico .seg.x { fill: #4a1420; } #olografico .seg.x.on { fill: #ff2f55; }
+#auto[data-style="olografico"] #strip .panel { fill: #03121c; fill-opacity: .74; stroke: #1fb6d6; stroke-opacity: .55; stroke-width: 1; }
+#auto[data-style="olografico"] #strip .bar { fill: #0c3442; }
+
+/* 4. Touge: ambra, inclinato, si accende ai giri alti */
+#touge text { fill: #ffb938; }
+#touge .lab { fill: #d09a3e; }
+#touge .lamp text { fill: #a08350; } #touge .lamp.on text { fill: #0a0c10; }
+#touge .panel { fill: #0c0905; fill-opacity: .88; stroke: #59401a; stroke-width: 2; }
+#touge .seg { fill: #33260f; } #touge .seg.on { fill: #ffb938; } #touge .seg.x { fill: #4d170d; } #touge .seg.x.on { fill: #ff4a2b; }
+#touge .ghost { fill: #2b200d; }
+#touge.hot .panel { stroke: #ff4a2b; } #touge.hot .gear { fill: #ff4a2b; }
+
+/* striscia comune: punti, angolo, NOS, gomme, pedali */
+#strip .bar { fill: #262c36; }
+#nos { fill: #38bdf8; } #nos.boost { fill: #fb923c; }
+#p-clutch { fill: #fb923c; } #p-brake { fill: #fb7185; } #p-gas { fill: #4ade80; }

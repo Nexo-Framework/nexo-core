@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Cruscotto moto</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="moto" class="off" viewBox="-230 0 1460 340" aria-hidden="true">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ee"/><stop offset=".45" stop-color="#98a2af"/><stop offset="1" stop-color="#4b535f"/></linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a525e"/><stop offset=".4" stop-color="#2a2f38"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+    <linearGradient id="clamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4551"/><stop offset="1" stop-color="#15181d"/></linearGradient>
+    <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34383f"/><stop offset=".5" stop-color="#1b1d21"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+    <pattern id="ribs" width="11" height="9" patternUnits="userSpaceOnUse"><path d="M0 2h7M5.5 6.5h7" stroke="#000" stroke-opacity=".6" stroke-width="2.4"/></pattern>
+    <clipPath id="gripR"><rect x="770" y="236" width="178" height="35" rx="8"/></clipPath>
+  </defs>
+
+  <!-- piede sinistro: pedale del cambio, visto dal lato della moto -->
+  <g id="foot-gear" transform="translate(20 272) scale(1.32) translate(-28 -265)">
+    <rect x="-60" y="246" width="88" height="19" rx="7" fill="url(#rubber)" stroke="#39414d"/><rect x="-60" y="246" width="88" height="19" rx="7" fill="url(#ribs)"/>
+    <g id="shifter"><path d="M-14 247c-30-2-62-6-98-2l-4-13c38-5 74-3 104 0z" fill="url(#metal)" stroke="#20252c"/><rect x="-152" y="225" width="44" height="22" rx="10" fill="url(#rubber)" stroke="#59626f"/><rect x="-148" y="225" width="36" height="22" fill="url(#ribs)"/></g>
+    <circle cx="-14" cy="240" r="13" fill="url(#clamp)" stroke="#59626f"/><circle cx="-14" cy="240" r="5.5" fill="url(#metal)"/>
+    <path id="s-up" class="arrow" d="M-130 178l15 19h-30z"/><path id="s-down" class="arrow" d="M-130 294l15-19h-30z"/>
+    <text x="-16" y="292" class="lab m">SHIFT</text>
+  </g>
+  <!-- piede destro: disco e pedale del freno dietro -->
+  <g id="foot-brake" transform="translate(980 272) scale(1.32) translate(-972 -268)">
+    <circle cx="1014" cy="196" r="38" fill="none" stroke="#7d8896" stroke-width="13"/><circle id="disc" cx="1014" cy="196" r="38" fill="none" stroke="#f43f5e" stroke-width="13" opacity="0"/>
+    <circle cx="1014" cy="196" r="38" fill="none" stroke="#1b1f26" stroke-width="5" stroke-dasharray="4 11"/><circle cx="1014" cy="196" r="13" fill="url(#metal)"/>
+    <path d="M1029 150a48 48 0 0 1 32 34l-20 6a28 28 0 0 0-19-20z" fill="url(#clamp)" stroke="#59626f"/>
+    <rect x="972" y="250" width="88" height="19" rx="7" fill="url(#rubber)" stroke="#39414d"/><rect x="972" y="250" width="88" height="19" rx="7" fill="url(#ribs)"/>
+    <g id="pedal"><path d="M1014 251c30-2 62-6 98-2l4-13c-38-5-74-3-104 0z" fill="url(#metal)" stroke="#20252c"/><rect x="1104" y="227" width="50" height="15" rx="5" fill="url(#rubber)" stroke="#59626f"/><rect x="1108" y="227" width="42" height="15" fill="url(#ribs)"/></g>
+    <circle cx="1014" cy="244" r="13" fill="url(#clamp)" stroke="#59626f"/><circle cx="1014" cy="244" r="5.5" fill="url(#metal)"/>
+    <text id="rear" x="1016" y="296" class="lab m">REAR</text>
+  </g>
+
+  <g id="bars">
+    <!-- lato sinistro: tubo, manopola, blocchetto, leva della frizione -->
+    <g transform="rotate(-5 360 262)">
+      <rect x="60" y="245" width="360" height="17" rx="8" fill="url(#tube)"/>
+      <rect x="52" y="236" width="178" height="35" rx="8" fill="url(#rubber)"/>
+      <rect x="52" y="236" width="178" height="35" rx="8" fill="url(#ribs)"/>
+      <rect x="38" y="240" width="17" height="27" rx="5" fill="url(#metal)"/>
+      <rect x="234" y="230" width="60" height="47" rx="8" fill="url(#clamp)" stroke="#59626f"/>
+      <rect x="243" y="240" width="17" height="9" rx="3" fill="#1d4ed8"/><circle cx="277" cy="245" r="5.5" fill="#d97706"/><rect x="243" y="257" width="40" height="9" rx="4" fill="#0b0d10"/>
+      <g id="clutch"><path d="M318 220c-16-9-38-15-62-19-54-8-115-9-176-4-9 1-9 12 0 12 63 0 118 3 168 12 24 4 42 10 56 17z" fill="url(#metal)" stroke="#20252c"/><path d="M96 201c55-3 106-1 152 6" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/></g>
+      <rect x="297" y="212" width="35" height="50" rx="8" fill="url(#clamp)" stroke="#59626f"/><circle cx="314" cy="227" r="6.5" fill="url(#metal)"/>
+    </g>
+    <!-- lato destro: tubo, gas, blocchetto, leva del freno davanti -->
+    <g transform="rotate(5 640 262)">
+      <rect x="580" y="245" width="360" height="17" rx="8" fill="url(#tube)"/>
+      <rect x="770" y="236" width="178" height="35" rx="8" fill="url(#rubber)"/>
+      <g clip-path="url(#gripR)"><rect id="gas" x="770" y="218" width="178" height="72" fill="url(#ribs)"/></g>
+      <rect x="945" y="240" width="17" height="27" rx="5" fill="url(#metal)"/>
+      <rect x="706" y="230" width="60" height="47" rx="8" fill="url(#clamp)" stroke="#59626f"/>
+      <rect id="kill" x="717" y="239" width="38" height="13" rx="4" fill="#dc2626"/><circle cx="736" cy="265" r="5.5" fill="#22c55e"/>
+      <g id="brake"><path d="M682 220c16-9 38-15 62-19 54-8 115-9 176-4 9 1 9 12 0 12-63 0-118 3-168 12-24 4-42 10-56 17z" fill="url(#metal)" stroke="#20252c"/><path d="M904 201c-55-3-106-1-152 6" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/></g>
+      <rect x="668" y="212" width="35" height="50" rx="8" fill="url(#clamp)" stroke="#59626f"/><circle cx="686" cy="227" r="6.5" fill="url(#metal)"/>
+    </g>
+    <!-- piastra di sterzo -->
+    <path d="M345 262c0-16 12-26 28-26h254c16 0 28 10 28 26 0 20-14 32-32 34l-72 9c-34 4-68 4-102 0l-72-9c-18-2-32-14-32-34z" fill="url(#clamp)" stroke="#59626f"/>
+    <circle cx="383" cy="265" r="17" fill="url(#metal)"/><circle cx="383" cy="265" r="9" fill="#1f242b"/>
+    <circle cx="617" cy="265" r="17" fill="url(#metal)"/><circle cx="617" cy="265" r="9" fill="#1f242b"/>
+    <path d="M500 251l18 10.500v21L500 293l-18-10.500v-21z" fill="url(#metal)"/><circle cx="500" cy="272" r="8" fill="#1f242b"/>
+
+    <!-- strumento -->
+    <g id="dash">
+      <rect x="312" y="8" width="376" height="226" rx="20" fill="#0a0c10" stroke="#39414d" stroke-width="3"/>
+      <rect x="323" y="19" width="354" height="204" rx="12" fill="#05070a"/>
+      <g id="leds"></g>
+      <g id="tacho"></g>
+      <g id="scale"></g>
+      <text id="rpm" x="428" y="147" class="num r" font-size="29">0</text><text x="434" y="147" class="lab">rpm</text>
+      <text id="speed" x="428" y="199" class="num r" font-size="58">0</text><text x="434" y="199" class="lab">km/h</text>
+      <text id="gear" x="535" y="198" class="num m" font-size="98">N</text>
+      <g id="lamps">
+        <g id="l-clutch"><rect x="591" y="122" width="74" height="22" rx="5"/><text x="628" y="138.500">CLUTCH</text></g>
+        <g id="l-brake"><rect x="591" y="150" width="74" height="22" rx="5"/><text x="628" y="166.500">BRAKE</text></g>
+        <g id="l-stop"><rect x="591" y="178" width="74" height="22" rx="5"/><text x="628" y="194.500">ENGINE</text></g>
+      </g>
+      <text id="mode" x="628" y="215" class="lab m">AUTO</text>
+    </g>
+  </g>
+</svg>
+<script src="script.js"></script>
+</body>
+</html>

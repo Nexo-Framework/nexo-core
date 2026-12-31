@@ -4,7 +4,7 @@ game 'gta5'
 name 'ench_loading'
 author 'NEXO'
 description 'Schermata di caricamento (Svelte 5)'
-version '0.1.0-beta.1'
+version '0.2.0-beta.1'
 
 loadscreen 'ui/index.html'
 loadscreen_cursor 'yes'

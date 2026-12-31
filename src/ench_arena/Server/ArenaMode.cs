@@ -1,3 +1,5 @@
+using static CitizenFX.Core.Native.API;
+
 namespace Nexo
 {
     public sealed class ArenaMode : FfaMode
@@ -17,7 +19,12 @@ namespace Nexo
 
         public ArenaMode() : base("arena", "Arena PvP", L.T("Tutti contro tutti. Vince chi arriva a 25 eliminazioni."), 100, 24, true, 600, 50) { }
 
-        internal override string Arms(Member m) => Kits[_kit];
+        /// <summary>Un modulo di armi (nexo_armi) mette qui le sue: si hanno tutte, si scelgono con TAB. Vuoto = i kit qui sopra.</summary>
+        internal override string Arms(Member m)
+        {
+            string own = GetConvar("ench_arena_armi", "");
+            return own.Length > 0 ? own : Kits[_kit];
+        }
         protected override void OnNewMatch() => _kit = (_kit + 1) % Kits.Length;
 
         internal override bool Score(Member victim, Member killer, int weapon)

@@ -27,7 +27,7 @@ export default function Shop() {
 
   return (
     <Shell title={tr('Negozio')} subtitle={tr('Paghi con i contanti, poi con la banca')} icon={<ShoppingCart size={18} />} className="w-[760px]"
-      actions={shop && <span className="mr-2 text-lg font-bold tabular-nums text-emerald-300">$ {fmt(shop.money)}</span>}>
+      actions={shop && <span className="mr-2 text-lg font-bold tabular-nums text-accent-300">$ {fmt(shop.money)}</span>}>
       {shop && !shop.open && <p className="mb-3 rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-200">{shop.why}</p>}
       <div className="grid grid-cols-3 gap-3">
         {shop?.items.map((i) => <Item key={i.name} {...i} money={shop.money} open={shop.open} onBuy={(n) => buy(i.name, n)} />)}
@@ -53,7 +53,7 @@ function Item({ name, price, money, open, onBuy }: { name: string; price: number
         <button aria-label={tr('Meno')} disabled={n <= 1} onClick={() => setN(n - 1)} className="rounded-lg bg-white/10 p-1.5 enabled:hover:bg-white/20 disabled:opacity-40"><Minus size={13} /></button>
         <span className="w-5 text-center text-sm tabular-nums">{n}</span>
         <button aria-label={tr('Più')} disabled={n >= 20} onClick={() => setN(n + 1)} className="rounded-lg bg-white/10 p-1.5 enabled:hover:bg-white/20 disabled:opacity-40"><Plus size={13} /></button>
-        <button disabled={!open || price * n > money} onClick={() => onBuy(n)} className="flex-1 rounded-lg bg-emerald-500 py-1.5 text-xs font-semibold text-emerald-950 enabled:hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400">{tr('Compra')}</button>
+        <button disabled={!open || price * n > money} onClick={() => onBuy(n)} className="flex-1 rounded-lg bg-accent-500 py-1.5 text-xs font-semibold text-accent-950 enabled:hover:bg-accent-400 disabled:bg-white/10 disabled:text-dim">{tr('Compra')}</button>
       </div>
     </div>
   );

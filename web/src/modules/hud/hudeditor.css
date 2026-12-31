@@ -1,0 +1,40 @@
+/* Schermata F7: riquadri sui pezzi dell'HUD e pannello al centro. Tutto si muove con transform. */
+.hud-edit { position: fixed; inset: 0; z-index: 70; font-family: var(--font-body); color: var(--text-primary); background: rgba(4, 8, 16, 0.28); user-select: none; }
+.hud-edit-box { position: absolute; cursor: move; touch-action: none; border: 1px dashed rgba(255, 255, 255, 0.55); border-radius: 8px; }
+.hud-edit-box:hover { border-color: #fff; background: rgba(255, 255, 255, 0.07); }
+.hud-edit-box.is-on { border: 2px solid var(--accent-primary); background: rgba(255, 255, 255, 0.05); }
+.hud-edit-box.is-off { border-style: dotted; opacity: 0.6; }
+.hud-edit-name { position: absolute; left: 50%; bottom: 100%; display: none; padding: 1px 7px; font-size: 12px; font-weight: 600; white-space: nowrap; background: rgba(6, 10, 18, 0.92); border-radius: 5px; transform: translate(-50%, -4px); }
+.hud-edit-box:hover .hud-edit-name, .hud-edit-box.is-on .hud-edit-name { display: block; }
+/* Vuoto adesso, o disegnato da un'altra risorsa: il nome si legge sempre. */
+.hud-edit-box.is-empty:not(.is-on) .hud-edit-name { bottom: auto; top: 4px; left: 4px; display: block; transform: none; }
+.hud-edit-box.is-on .hud-edit-name { color: var(--text-on-accent); background: var(--accent-primary); }
+.hud-edit-size, .hud-edit-turn { position: absolute; width: 18px; height: 18px; background: var(--accent-primary); border: 2px solid #fff; touch-action: none; }
+.hud-edit-size { right: -10px; bottom: -10px; border-radius: 4px; cursor: nwse-resize; }
+/* La maniglia per ruotare sta di lato all'etichetta, sopra il pezzo. */
+.hud-edit-turn { left: 50%; top: -52px; margin-left: -9px; border-radius: 50%; cursor: grab; }
+.hud-edit-turn::after { content: ''; position: absolute; left: 6px; top: 16px; width: 2px; height: 14px; background: #fff; }
+
+.hud-edit-panel { position: absolute; left: 50%; top: 46%; width: 330px; padding: 14px 16px; }
+.hud-edit-panel header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: move; touch-action: none; }
+.hud-edit-panel h1 { font-size: 16px; font-weight: 700; }
+.hud-edit-panel header span { margin-left: auto; font-size: 13px; color: var(--text-secondary); }
+.hud-edit-where { display: grid; grid-template-columns: 3fr 2fr; margin-bottom: 8px; overflow: hidden; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 8px; }
+.hud-edit-where button { padding: 6px; }
+.hud-edit-where button[aria-pressed='true'] { font-weight: 600; color: var(--text-on-accent); background: var(--accent-primary); }
+.hud-edit-panel ul { max-height: min(250px, 26vh); overflow-y: auto; }
+.hud-edit-panel li { display: flex; font-size: 14px; border-radius: 6px; }
+.hud-edit-panel li:hover { background: rgba(255, 255, 255, 0.07); }
+.hud-edit-panel li.is-on { font-weight: 600; background: rgba(255, 255, 255, 0.16); }
+.hud-edit-panel li button { padding: 5px 9px; }
+.hud-edit-panel li .is-name { flex: 1; text-align: left; }
+.hud-edit-tune { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; font-size: 13px; border-top: 1px solid var(--border-strong); }
+.hud-edit-tune label { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 8px; }
+.hud-edit-tune input { min-width: 0; }
+.hud-edit-tune b { text-align: right; font-variant-numeric: tabular-nums; }
+.hud-edit-tune .ui-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; font-size: 13px; }
+.hud-edit-panel p { margin: 10px 0; font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+.hud-edit-all { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.hud-edit-all input { width: 16px; height: 16px; accent-color: var(--accent-primary); }
+.hud-edit-panel footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.hud-edit-panel footer .ui-btn { padding: 8px 4px; font-size: 13px; }

@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "loading", "screen", "vite.config.ts"]
+  "include": ["src", "loading", "screen", "target", "schermi", "bancone", "selettore", "mappa", "vite.config.ts"]
 }

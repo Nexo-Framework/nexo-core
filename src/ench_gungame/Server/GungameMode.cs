@@ -1,3 +1,4 @@
+using System;
 using static CitizenFX.Core.Native.API;
 
 namespace Nexo
@@ -19,6 +20,13 @@ namespace Nexo
         internal override int Rank(Member m) => m.Tag;
         internal override string ValueOf(Member m) => (m.Tag >= Ladder.Length ? Ladder.Length : m.Tag + 1) + "/" + Ladder.Length;
         internal override int Armor => 0;
+
+        internal override string Panel(Member m)
+        {
+            int at = Math.Min(m.Tag, Ladder.Length - 1);
+            return Json.Obj("kind", "gungame", "level", at + 1, "max", Ladder.Length, "weapon", Weapons.Label(GetHashKey(Ladder[at])),
+                "next", at + 1 < Ladder.Length ? Weapons.Label(GetHashKey(Ladder[at + 1])) : "");
+        }
 
         internal override string Arms(Member m)
         {

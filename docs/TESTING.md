@@ -139,7 +139,7 @@ Da fare su un server avviato con `avvia_server.bat` (o `FXServer.exe +exec serve
 - [ ] Rientro: soldi, borsa, posizione in città e aspetto ritrovati.
 
 ### B. HUD, tasti, chat, pausa
-- [ ] F7 mostra/nasconde l'HUD; i valori (soldi, banca, fame, sete, nome, modalità) si aggiornano.
+- [ ] F7 apre "Il tuo HUD": un pezzo spostato, ruotato e ingrandito resta così dopo essere usciti e rientrati, in quella modalità o in tutte; i valori (soldi, banca, fame, sete, nome, modalità) si aggiornano.
 - [ ] T apre la chat; TAB cambia canale (vicino, tutti, lavoro); messaggi lunghi/vuoti/raffica bloccati; `/me` funziona.
 - [ ] ESC/P apre il menu pausa (personaggio, mappa, tasti, regolamento da `pausa.json`, opzioni); F3 apre il telefono.
 - [ ] Preferenze grafiche (F3 > Impostazioni) sopravvivono al rientro.
@@ -151,7 +151,7 @@ Da fare su un server avviato con `avvia_server.bat` (o `FXServer.exe +exec serve
 - [ ] Fame e sete scendono nel tempo (lobby, Drift, RP) e non nelle partite.
 
 ### D. Modalità (F5)
-- [ ] F5 elenca le 5 modalità (+ "In arrivo" in Svelte); cambiare modalità porta nel posto giusto con armi/kit corretti.
+- [ ] F5 elenca le 5 modalità con foto e filtri; cambiare modalità porta nel posto giusto con armi/kit corretti.
 - [ ] Arena: riscaldamento, partita in due, eliminazione pagata (tetto orario), 25 eliminazioni = vittoria e premio XP.
 - [ ] Gungame: arma successiva dopo l'uccisione, coltello ruba un livello, vittoria e ripartenza.
 - [ ] Duello: coda, bucket privato per la coppia, 3 round, uscita che libera l'altro.

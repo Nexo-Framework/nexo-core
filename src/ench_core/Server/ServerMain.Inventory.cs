@@ -17,15 +17,8 @@ namespace Nexo
                 // n = posto di partenza * 100 + posto di arrivo
                 int from = (int)(n / 100), to = (int)(n % 100);
                 if (n < 0 || from >= Items.Slots || to >= Items.Slots || from == to || s.Bag[from] == null) throw new UserError(L.T("Spostamento non valido"));
-                ItemStack a = s.Bag[from], b = s.Bag[to];
-                if (b != null && b.Def == a.Def && b.Meta == a.Meta && b.Count < b.Def.Max)
-                {
-                    int moved = Math.Min(a.Count, b.Def.Max - b.Count);
-                    b.Count += moved;
-                    a.Count -= moved;
-                    if (a.Count == 0) s.Bag[from] = null;
-                }
-                else { s.Bag[from] = b; s.Bag[to] = a; }
+                string error = BagRules.Put(ref s.Bag, null, null, RulesOf(s).PocketGrams, false, from, false, to, 0);
+                if (error != null) throw new UserError(error);
                 BagChanged(s);
                 return Bag(s);
             };
@@ -68,6 +61,7 @@ namespace Nexo
                     Players[s.Id].TriggerEvent(Ev.CHeal, it.Def.Heal);
                 }
                 if (it.Def.Repairs) Ui.Notify(Players[s.Id], "ok", L.T("Riparato: {0}", Repair(s)));
+                if (it.Def.Food > 0 || it.Def.Water > 0 || it.Def.Heal > 0) Players[s.Id].TriggerEvent(Ev.CConsumed, it.Def.Name);
                 if (--it.Count == 0) s.Bag[n] = null;
                 BagChanged(s);
                 return Bag(s);
@@ -77,8 +71,10 @@ namespace Nexo
                 NeedOurBag();
                 var it = At(s, n);
                 if (it.Def.Keep) throw new UserError(L.T("Questo oggetto non si può gettare"));
-                s.Bag[n] = null;
-                if (Items.Weight(s.Bag) > Items.MaxWeight(s.Bag)) { s.Bag[n] = it; throw new UserError(L.T("Senza lo zaino porteresti troppo peso")); }
+                bool ground = CanGround(s);
+                if (ground) RoomOnGround();
+                var gone = TakeOut(s, (int)n, int.TryParse(text, out int some) ? some : 0);
+                if (ground) { PutOnGround(s, gone); Save(s, false); }
                 BagChanged(s);
                 return Bag(s);
             };
@@ -93,12 +89,15 @@ namespace Nexo
         }
 
         /// <summary>Borsa del giocatore e, se ne ha uno aperto, il contenitore accanto.</summary>
-        private static string Bag(Session s) => Json.Obj("slots", Slots(s.Bag), "grams", Items.Weight(s.Bag), "maxGrams", Items.MaxWeight(s.Bag),
-            "box", s.Open == null ? null : new Json.Raw(Json.Obj("label", s.Open.Label, "temporary", s.Open.Temporary, "slots", Slots(s.Open.Bag), "grams", Items.Weight(s.Open.Bag), "maxGrams", s.Open.Limit)));
+        private string Bag(Session s) => Json.Obj("slots", Slots(s.Bag), "grams", Items.Weight(s.Bag), "maxGrams", Items.MaxWeight(s.Bag),
+            "give", !s.InCity || !s.Alive || s.Jailed ? null : s.Mode == Ev.RpFull ? "hand" : "many", "ground", CanGround(s), "hand", s.Hand == null ? null : Slots(new[] { s.Hand }), "pocketGrams", RulesOf(s).PocketGrams,
+            "box", s.Open == null ? null : BoxJson(s.Open, KnownIn(s, s.Open)));
 
-        private static Json.Raw Slots(ItemStack[] bag) => Json.Arr(bag.Select(i =>
+        /// <summary>known = posti gia' guardati (vedi BagRules): gli altri partono senza dire che cosa sono. null = tutto visibile.</summary>
+        private static Json.Raw Slots(ItemStack[] bag, HashSet<string> known = null) => Json.Arr(bag.Select((i, at) =>
         {
             if (i == null) return "null";
+            if (BagRules.Hidden(bag, known, at)) return Json.Obj("name", "?", "count", 1, "hidden", BagRules.MsOf(i));
             var f = new List<object> { "name", i.Def.Name, "count", i.Count };
             double? wear = Wear.Read(i.Meta) ?? (i.Def.WearHit > 0 || i.Def.WearLoad > 0 ? 100 : (double?)null);
             if (wear != null) f.AddRange(new object[] { "wear", wear.Value });

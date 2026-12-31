@@ -1,0 +1,31 @@
+/* Divisa Nexo 6 nei menu di PvP Mappe e PvP Squadre. */
+.kit-open { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px 6px 6px; color: #fff; background: rgba(255, 255, 255, 0.08); transition: background-color 0.15s; }
+.kit-open:hover:not(:disabled) { background: rgba(255, 255, 255, 0.17); }
+.kit-open:disabled { cursor: default; opacity: 0.6; }
+.kit-mini { display: grid; place-items: center; width: 50px; height: 50px; }
+.kit-mini img { width: 100%; height: 100%; object-fit: contain; }
+.kit-mini small { font-size: 12px; font-weight: 700; text-align: center; color: #aab3c4; }
+.kit-open__go { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 15px; font-weight: 700; }
+.kit-layer { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; padding: 26px 30px; color: #fff; background: #0b0e16; }
+.kit-dolls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+.kit-dolls figure { display: flex; flex-direction: column; min-height: 0; margin: 0; background: radial-gradient(ellipse at 50% 92%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 62%), rgba(255, 255, 255, 0.04); border-bottom: 3px solid var(--accent); transition: opacity 0.2s; }
+.kit-dolls figure.is-other { opacity: 0.45; }
+.kit-doll { position: relative; flex: 1; min-height: 0; margin: 14px 0 4px; }
+.kit-doll img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.kit-dolls figcaption { padding: 8px; font-size: 19px; font-weight: 700; text-align: center; color: var(--accent); }
+.kit-rows { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.kit-rows header h2 { margin: 0 0 10px; font: 700 20px/1.2 "Orbitron Variable", sans-serif; color: #fff; }
+.kit-sets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #c3c9d6; }
+.kit-sets span { margin-right: 6px; }
+.kit-sets button { padding: 5px 14px; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.1); }
+.kit-row h3 { margin: 0 0 5px; font-size: 16px; font-weight: 700; color: #d5dae4; }
+.kit-row > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.kit-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 104px; padding: 5px 4px 6px; font-size: 14px; font-weight: 600; color: #c3c9d6; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px transparent; transition: background-color 0.15s; }
+.kit-row button img { width: 74px; height: 74px; object-fit: contain; }
+.kit-row button b { padding: 0 4px; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
+.kit-sets button:hover, .kit-row button:hover { background: rgba(255, 255, 255, 0.17); }
+.kit-sets button[aria-pressed='true'] { color: #0b0e16; background: #fff; }
+.kit-row button[aria-pressed='true'] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 2px #fff; }
+.kit-done { align-self: flex-end; padding: 10px 30px; margin-top: auto; font-size: 17px; font-weight: 700; color: #0b0e16; background: #fff; }
+.kit-done:hover { background: #dfe5f0; }
+@media (prefers-reduced-motion: reduce) { .kit-open, .kit-row button, .kit-dolls figure { transition: none; } }

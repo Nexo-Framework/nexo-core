@@ -1,6 +1,10 @@
 # Solo nella radice: senza la "/" iniziale "server/" ignorerebbe anche src/*/Server/!
 /server/
 /backups/
+/.icona-desktop
+/*.lnk
+# Risorse di altri autori: restano su questo PC
+/server-data/resources/\[terzi\]/
 /server-data/secrets.cfg
 /server-data/cache/
 /server-data/db/
@@ -14,6 +18,7 @@
 *.tsbuildinfo
 /preview/
 /release/
+/prepara_github.py
 /.tools/
 # Dati dei giocatori scritti dal server: mai nel repository
 /server-data/resources/*/ench_core/data/backup-*.txt
@@ -21,3 +26,8 @@
 /video/out/
 /video/render/node_modules/
 /video/render/.remotion/
+/aggiornamenti/
+/server-data/resources/*/ench_aggiorna/coda/stato.txt
+/server-data/resources/*/ench_aggiorna/coda/richiesta.txt
+/server-data/resources/*/ench_aggiorna/coda/esito.txt
+/server-data/resources/*/ench_aggiorna/coda/riavvia.txt

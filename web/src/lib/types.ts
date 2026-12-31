@@ -1,6 +1,6 @@
 // Contratti dei messaggi C# -> NUI: devono combaciare con i Json.Obj(...) in src/ (C#).
 
-export type MenuName = 'modes' | 'phone' | 'admin' | 'inventory' | 'characters' | 'creator' | 'skin' | 'chat' | 'shop' | 'cloth' | 'armory' | 'casa' | 'attivita' | 'rp' | 'pause' | 'jobs' | 'guide';
+export type MenuName = 'modes' | 'phone' | 'admin' | 'adminquick' | 'inventory' | 'characters' | 'creator' | 'skin' | 'chat' | 'shop' | 'cloth' | 'armory' | 'dealer' | 'casa' | 'attivita' | 'rp' | 'pause' | 'notify' | 'jobs' | 'guide' | 'aimlab' | 'ipower' | 'pvp' | 'pvpsquadre' | 'motopick' | 'gangpick' | 'radio' | 'mirino' | 'hud' | 'lab' | 'handedit';
 
 export interface HudValues {
   health: number; // 0..100
@@ -11,7 +11,12 @@ export interface HudValues {
   inVehicle: boolean;
   speed: number; // km/h
   rpm: number; // 0..100
-  gear: number;
+  gear: number; // 0 = retro, -1 = folle
+  /** cambio manuale (Moto Mirage) */
+  manual?: boolean;
+  /** solo nel Drift: angolo di derapata in gradi e freno a mano tirato */
+  angle: number;
+  handbrake: boolean;
 }
 
 export interface Stats { id: number; cash: number; bank: number; kills: number; deaths: number; mode: string; name: string; xp: number; wins: number; drift: number; food: number; water: number; job: string; msgUnread: number; noticesUnread: number }
@@ -22,11 +27,36 @@ export interface Match {
   /** secondi rimasti, -1 = nessun timer */
   seconds: number;
   rows: { id: number; name: string; value: string }[];
+  panel?: GungamePanel | DuelPanel | TurfPanel | null;
 }
+/** Riquadri propri di una modalità, sopra la classifica. */
+export interface GungamePanel { kind: 'gungame'; level: number; max: number; weapon: string; next: string }
+/** Gang War: conquista della zona piu' vicina. owner e taker = squadra (0 viola, 1 verde, 2 rosso, -1 nessuna); gang = nome di chi la difende; total = quanti sono, 0 se non ne ha. */
+export interface TurfPanel {
+  kind: 'gangwar'; zone: string; gang: string; state: 'gang' | 'contest' | 'take' | 'steal' | 'held' | 'home' | 'free';
+  owner: number; taker: number; progress: number; left: number; inside: boolean; meters: number; total: number; killed: number; mine: number;
+}
+/** Scelta della banda nella Gang War (menu "gangpick"). */
+export interface GangPickView { mine: number; teams: { id: number; name: string; npc: string; points: number; players: number; zone: string; zones: number }[] }
+export interface DuelPanel { kind: 'duel'; mine: number; theirs: number; enemy: string; round: number; to: number }
+/** Gara a checkpoint del Drift e gare di moto. I tempi sono in millisecondi, wait in secondi. */
+export interface RaceView {
+  phase: 'choose' | 'open' | 'grid' | 'run' | 'done';
+  wait: number; position: number; racers: number; lap: number; laps: number; checkpoint: number; checkpoints: number; lapMs: number; bestMs: number;
+  /** nome della pista (Moto Sprint): Osservatorio, Ponte, Calafia o RB Ring */
+  track?: string;
+  rows: { id: number; name: string; value: string }[];
+}
+/** Scelta della moto e della pista di Moto Sprint (menu "motopick"). */
+export interface MotoTrackView { id: string; name: string; desc: string; laps: number; recordMs: number; recordName: string }
+export interface MotoBikeView { id: string; name: string; desc: string; horses: number; weight: number; top: number; rpm: number }
+export interface MotoPickView { tracks: MotoTrackView[]; current: string; bikes?: MotoBikeView[]; bike?: string }
+/** NOS 0..100, turbo in pressione, gradi delle gomme (davanti sinistra e destra, dietro sinistra e destra). */
+export interface DriftCar { nos: number; boost: boolean; turbo: boolean; tyres: number[] }
 
 export type NoticeKind = 'info' | 'ok' | 'warn' | 'error' | 'money';
-export interface Notice { key: number; kind: NoticeKind; text: string }
-export interface Kill { key: number; killer: string | null; victim: string; weapon: string; killerId: number; victimId: number }
+export interface Notice { key: number; kind: NoticeKind; text: string; ms: number; leaving: boolean }
+export interface Kill { key: number; killer: string | null; victim: string; weapon: string; head?: boolean; killerId: number; victimId: number }
 export type AnnounceKind = 'info' | 'enter' | 'win' | 'lose' | 'record' | 'level';
 export interface Announce { key: number; title: string; sub: string; ms: number; kind: AnnounceKind }
 export interface Welcome { name: string; xp: number; kills: number; deaths: number; wins: number; drift: number; rank: number; of: number }
@@ -34,14 +64,26 @@ export interface Drift { score: number; mult: number; active: boolean }
 
 export interface Mode { id: string; label: string; desc: string; max: number; players: number }
 export interface ModesResult { current: string; modes: Mode[] }
-export interface AdminPlayer { id: number; name: string; ping: number; mode: string; money: number }
+export interface AdminPlayer { id: number; name: string; ping: number; mode: string; money: number; /** '' = nessun lavoro */ job?: string; grade?: number }
+/** Lavoro di lavori.cfg; i gradi sono in ordine, da 0. */
+export interface AdminJob { id: string; label: string; grades: string[] }
 
 /** I campi facoltativi arrivano solo per gli oggetti aggiunti da altri script: quelli di casa sono in items.ts. */
-export interface ItemStack { name: string; count: number; label?: string; grams?: number; usable?: boolean; about?: string; image?: string; weapon?: boolean; /** 0..100, solo per gli oggetti che si consumano */ wear?: number }
+export interface ItemStack { name: string; count: number; label?: string; grams?: number; usable?: boolean; about?: string; image?: string; weapon?: boolean; /** non ancora guardato (scoperta graduale): millisecondi che ci vogliono */ hidden?: number; /** 0..100, solo per gli oggetti che si consumano */ wear?: number }
 export interface Bag {
   slots: (ItemStack | null)[];
   grams: number;
   maxGrams: number;
+  /** come si danno gli oggetti qui: a mano (Full RP), più insieme (Semi RP), null = non si può */
+  give?: 'hand' | 'many' | null;
+  /** true = quello che si getta resta a terra e si raccoglie; false = sparisce */
+  ground?: boolean;
+  /** oggetto tenuto in mano (Full RP) */
+  hand?: ItemStack | null;
+  /** grammi che reggono le sole Tasche, 0 = conta solo il peso totale */
+  pocketGrams?: number;
+  /** solo nel laboratorio della lobby: che cosa è acceso, e se può aprire l'editor degli oggetti in mano */
+  lab?: { discover: boolean; pockets: boolean; editor: boolean };
   /** deposito, baule o cruscotto aperto accanto alla borsa; temporary = il contenuto sparisce con l'auto */
   box?: { label: string; temporary: boolean; slots: (ItemStack | null)[]; grams: number; maxGrams: number } | null;
 }
@@ -49,7 +91,7 @@ export interface Bag {
 export interface Character { slot: number; name: string; cash: number; bank: number; kills: number; deaths: number; xp: number; look: string }
 export interface CharList { max: number; look: string | null; first: string | null; last: string | null; maleLook: string; femaleLook: string; slots: (Character | null)[] }
 
-export interface ChatLine { key: number; from: string; id: number; admin: boolean; text: string; kind: 'all' | 'near' | 'me' | 'job' | 'system' }
+export interface ChatLine { key: number; from: string; id: number; admin: boolean; text: string; at: number; kind: 'all' | 'near' | 'me' | 'do' | 'try' | 'dice' | 'ooc' | 'job' | 'system' }
 
 export interface JobGrade { name: string; wage: number; bonus: number; needs: number }
 export interface Job { id: string; label: string; desc: string; open: boolean; kind: 'consegne' | 'corse' | 'interventi' | 'libero'; pay: number; km: number; end: number; workers: number; every: number; cassa: boolean; cashGrade: number; salary: boolean; grades: JobGrade[] }
@@ -88,12 +130,14 @@ export interface FeedbackList {
 export interface ReportList { open: number; reports: ReportInfo[] }
 /** Scheda Risorse dell'F10 (admin:resources / admin:resource). */
 export interface ResourceInfo { name: string; state: string; protected: boolean }
-export interface ResourcesList { resources: ResourceInfo[] }
+/** Aggiornamento a server acceso (ench_aggiorna): alive = chi copia i file risponde, ready = c'è un pacchetto da applicare. */
+export interface UpdateState { alive: boolean; ready: boolean; busy: boolean; last: string; ok: boolean }
+export interface ResourcesList { resources: ResourceInfo[]; update: UpdateState | null }
 /** Scheda Server dell'F10 (admin:server / admin:weather / admin:spawn). */
 export interface SpawnPoint { x: number; y: number; z: number; h: number }
 export interface SpawnGroup { id: string; name: string; kind: 'single' | 'list' | 'fixed'; min: number; points: SpawnPoint[] }
 export interface SpawnMode { id: string; label: string; resource: string; live: boolean; groups: SpawnGroup[] }
-export interface ServerState { undo: string; weather: string; weathers: string[]; modes: SpawnMode[] }
+export interface ServerState { undo: string; weather: string; weathers: string[]; /** secondi di gioco dalla mezzanotte */ clock: number; clockRuns: boolean; modes: SpawnMode[] }
 
 export interface PoliceTarget { id: number; name: string; distance: number; near: boolean; jailed: boolean; jailLeft: number; canRelease: boolean }
 export interface PoliceInfo { open: boolean; why: string | null; duty: boolean; job: string; jobLabel: string; jailed: boolean; jailLeft: number; jailTotal: number; jailReason: string; near: PoliceTarget[] }
